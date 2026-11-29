@@ -13,6 +13,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useFurigana } from '../context/FuriganaContext';
 
 interface JLPTScorecardModalProps {
   result: JLPTDetailedScoreResult;
@@ -26,6 +27,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
   onRetake
 }) => {
   const { t, language } = useLanguage();
+  const { renderFurigana } = useFurigana();
   const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'correct'>('all');
 
   const filteredQuestions = result.questionEvaluations.filter(q => {
@@ -89,7 +91,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="font-jp text-xs font-bold text-stone-900 dark:text-stone-100 mr-2">{titleJp}</span>
+            <span className="font-jp text-xs font-bold text-stone-900 dark:text-stone-100 mr-2">{renderFurigana(titleJp)}</span>
             <span className="text-xs font-semibold text-stone-600 dark:text-stone-400">{titleLocal}</span>
           </div>
           <div className="flex items-center gap-2">
@@ -188,7 +190,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                 {language === 'id' ? 'Hasil Evaluasi Latihan' : 'Diagnostic Verdict'}
               </div>
               <div className="text-xl sm:text-2xl font-black tracking-tight">
-                {result.verdictJp} ({language === 'id' ? result.verdictId : result.verdictEn})
+                {renderFurigana(result.verdictJp)} ({language === 'id' ? result.verdictId : result.verdictEn})
               </div>
             </div>
           </div>
@@ -200,9 +202,11 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
             <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <div className="text-sm font-extrabold text-red-700 dark:text-red-300">
-                {language === 'id'
-                  ? '不合格 (TIDAK LULUS) — Nilai di bawah ambang batas minimum seksi (19/60)'
-                  : '不合格 (FAILED) — Sectional Score Below 19/60 Minimum Cutoff'}
+                {renderFurigana(
+                  language === 'id'
+                    ? '不合格 (TIDAK LULUS) — Nilai di bawah ambang batas minimum seksi (19/60)'
+                    : '不合格 (FAILED) — Sectional Score Below 19/60 Minimum Cutoff'
+                )}
               </div>
               <p className="text-xs text-red-700/90 dark:text-red-300/90 leading-relaxed">
                 {language === 'id' ? result.cutoffAlertId : result.cutoffAlertEn}

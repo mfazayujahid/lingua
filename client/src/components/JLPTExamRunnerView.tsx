@@ -607,7 +607,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-vermilion-500">
-                      読解 • {language === 'id' ? 'Naskah Bacaan' : 'Reading Passage'}
+                      {renderText('読解')} • {language === 'id' ? 'Naskah Bacaan' : 'Reading Passage'}
                     </span>
                     <h3 className="font-jp text-base font-bold text-stone-900 dark:text-stone-100">
                       {renderText(currentPassage.titleJp)}

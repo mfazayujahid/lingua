@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { LevelCode } from '../../../shared/types';
 import { useLanguage } from '../context/LanguageContext';
+import { useFurigana } from '../context/FuriganaContext';
 import {
   GraduationCap,
   BookOpen,
@@ -541,6 +542,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
   onNavigateToSRS
 }) => {
   const { language, t } = useLanguage();
+  const { renderFurigana } = useFurigana();
   const isJapaneseTrack = activeTrack.startsWith('jlpt_') || activeTrack.startsWith('ja_');
 
   // Filter modules matching current track
@@ -615,10 +617,10 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
         {/* Module Title */}
         <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
-          {language === 'id' ? activeModule.titleId : activeModule.title}
+          {renderFurigana(language === 'id' ? activeModule.titleId : activeModule.title)}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-          {activeModule.subtitle}
+          {renderFurigana(activeModule.subtitle)}
         </p>
 
         {/* Module Switcher Pills */}
@@ -735,17 +737,17 @@ export const LectureView: React.FC<LectureViewProps> = ({
                       {idx + 1}
                     </span>
                     <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100">
-                      {tech.title}
+                      {renderFurigana(tech.title)}
                     </h3>
                   </div>
                   <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                    {tech.desc}
+                    {renderFurigana(tech.desc)}
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-washi-200 dark:border-sumi-800 bg-amber-50/50 dark:bg-amber-950/20 -mx-4 -mb-4 p-3 rounded-b-xl">
                   <div className="text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span><strong>Tips Penguji:</strong> {tech.tip}</span>
+                    <span><strong>Tips Penguji:</strong> {renderFurigana(tech.tip)}</span>
                   </div>
                 </div>
               </div>
@@ -762,7 +764,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
               {activeModule.strategyOverview.commonPitfalls.map((pitfall, pIdx) => (
                 <li key={pIdx} className="text-xs text-red-900 dark:text-red-200 flex items-start gap-2">
                   <span className="text-red-500 font-bold">•</span>
-                  <span>{pitfall}</span>
+                  <span>{renderFurigana(pitfall)}</span>
                 </li>
               ))}
             </ul>
@@ -780,15 +782,15 @@ export const LectureView: React.FC<LectureViewProps> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-3">
                 <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100">
-                  {gram.topic}
+                  {renderFurigana(gram.topic)}
                 </h3>
                 <span className="px-2.5 py-1 rounded bg-stone-100 dark:bg-sumi-800 text-[11px] font-mono text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-sumi-700">
-                  Pola: {gram.pattern}
+                  Pola: {renderFurigana(gram.pattern)}
                 </span>
               </div>
 
               <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-                {gram.explanationId}
+                {renderFurigana(gram.explanationId)}
               </p>
 
               {/* Examples Breakdown */}
@@ -802,13 +804,13 @@ export const LectureView: React.FC<LectureViewProps> = ({
                     className="p-3.5 rounded-lg bg-washi-100/70 dark:bg-sumi-850 border border-washi-300/80 dark:border-sumi-750 space-y-1.5"
                   >
                     <div className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100 font-serif">
-                      "{ex.englishOrJp}"
+                      "{renderFurigana(ex.englishOrJp)}"
                     </div>
                     <div className="text-xs text-stone-600 dark:text-stone-400">
                       <strong>Arti:</strong> {ex.indonesian}
                     </div>
                     <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-mono pt-1">
-                      ➔ {ex.breakdown}
+                      ➔ {renderFurigana(ex.breakdown)}
                     </div>
                   </div>
                 ))}
@@ -817,7 +819,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
               {/* Pitfall Note */}
               <div className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg border border-amber-200 dark:border-amber-900/40 flex items-start gap-2">
                 <Lightbulb className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
-                <span><strong>Catatan Penting:</strong> {gram.pitfallNote}</span>
+                <span><strong>Catatan Penting:</strong> {renderFurigana(gram.pitfallNote)}</span>
               </div>
             </div>
           ))}
@@ -851,7 +853,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100">
-                      {voc.term}
+                      {renderFurigana(voc.term)}
                     </h3>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400">
                       {voc.partOfSpeech}
@@ -868,10 +870,10 @@ export const LectureView: React.FC<LectureViewProps> = ({
                 <div className="space-y-1.5 pt-2 border-t border-washi-200 dark:border-sumi-800 text-xs">
                   <div className="text-stone-600 dark:text-stone-400">
                     <span className="font-semibold text-stone-800 dark:text-stone-200">Kolokasi:</span>{' '}
-                    <span className="font-mono text-indigo-600 dark:text-indigo-400">{voc.collocation}</span>
+                    <span className="font-mono text-indigo-600 dark:text-indigo-400">{renderFurigana(voc.collocation)}</span>
                   </div>
                   <div className="bg-washi-100/60 dark:bg-sumi-850 p-2.5 rounded text-[11px] text-stone-700 dark:text-stone-300 italic">
-                    "{voc.exampleSentence}"
+                    "{renderFurigana(voc.exampleSentence)}"
                   </div>
                   <div className="text-[11px] text-stone-500 dark:text-stone-400">
                     {voc.translationId}
@@ -935,7 +937,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
                           Teks Asli (English Stimulus):
                         </span>
                         <div className="p-3.5 rounded-lg bg-stone-100/70 dark:bg-sumi-950 font-serif text-xs sm:text-sm text-stone-900 dark:text-stone-100 leading-relaxed border border-stone-200 dark:border-sumi-800">
-                          {para.text}
+                          {renderFurigana(para.text)}
                         </div>
                       </div>
 

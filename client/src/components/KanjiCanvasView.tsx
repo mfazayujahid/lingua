@@ -21,6 +21,7 @@ import {
   playCharacterCompleteSound
 } from '../lib/sound';
 import { ensureVectorsLoaded } from '../lib/kanjiVgLoader';
+import { useFurigana } from '../context/FuriganaContext';
 import confetti from 'canvas-confetti';
 import {
   Feather,
@@ -73,6 +74,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 }) => {
   const { theme } = useTheme();
   const { t, language } = useLanguage();
+  const { renderFurigana } = useFurigana();
   const [kanjiList, setKanjiList] = useState<any[]>([]);
   const [category, setCategory] = useState<'HIRAGANA' | 'KATAKANA' | 'KANJI'>(initialCategory || 'HIRAGANA');
   const [subFilter, setSubFilter] = useState<string>('ALL');
@@ -732,7 +734,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             <span>{language === 'id' ? 'Studio Penulisan Vektor Huruf & 2.136 Kanji Joyo' : 'Interactive Kana & Complete 2,136 Jōyō Kanji Studio'}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex items-center gap-2">
-            <span>漢字・仮名 習得スタジオ</span>
+            <span>{renderFurigana('漢字・仮名 習得スタジオ')}</span>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-semibold border border-vermilion-500/20">
               {language === 'id' ? 'Rumus 4 Langkah' : '4-Step Mastery Formula'}
             </span>
@@ -752,7 +754,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            平仮名 (Hiragana • 46)
+            {renderFurigana('平仮名 (Hiragana • 46)')}
           </button>
           <button
             onClick={() => handleCategoryChange('KATAKANA')}
@@ -762,7 +764,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            片仮名 (Katakana • 46)
+            {renderFurigana('片仮名 (Katakana • 46)')}
           </button>
           <button
             onClick={() => handleCategoryChange('KANJI')}
@@ -772,7 +774,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            <span>{language === 'id' ? '常用漢字 (2.136 Kanji)' : '常用漢字 (2,136 Kanji)'}</span>
+            <span>{renderFurigana(language === 'id' ? '常用漢字 (2.136 Kanji)' : '常用漢字 (2,136 Kanji)')}</span>
             <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
               category === 'KANJI' ? 'bg-white/20 text-white' : 'bg-vermilion-500/10 text-vermilion-600'
             }`}>
@@ -905,7 +907,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     }`}
                     title={`${joyoItem.meanings.join(', ')} • ${joyoItem.jlptLevel} • ${joyoItem.strokeCount} strokes${isMastered ? (language === 'id' ? ' • Selesai Dikuasai ✓' : ' • Mastered ✓') : ''}`}
                   >
-                    <span className="font-bold">{joyoItem.character}</span>
+                    <span className="font-bold">{renderFurigana(joyoItem.character)}</span>
                     <span className="text-[10px] opacity-75">{joyoItem.meanings[0]}</span>
                     {isMastered && (
                       <span
@@ -935,7 +937,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-xl bg-vermilion-500/10 border border-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400 font-jp text-4xl font-bold flex items-center justify-center shadow-inner">
-                  {kanjiData?.character || joyoDetail?.character || '字'}
+                  {renderFurigana(kanjiData?.character || joyoDetail?.character || '字')}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -943,11 +945,11 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       {kanjiData?.jlptLevel || joyoDetail?.jlptLevel || 'N5'}
                     </span>
                     <span className="text-xs text-stone-500">
-                      {kanjiData?.strokeCount || joyoDetail?.strokeCount} 画 ({language === 'id' ? 'Goresan' : 'Strokes'})
+                      {kanjiData?.strokeCount || joyoDetail?.strokeCount} {renderFurigana('画')} ({language === 'id' ? 'Goresan' : 'Strokes'})
                     </span>
                     {(kanjiData?.radical || joyoDetail?.primaryRadical) && (
                       <span className="text-xs px-2 py-0.5 rounded bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300">
-                        部首: {kanjiData?.radical || joyoDetail?.primaryRadical}
+                        {renderFurigana(`部首: ${kanjiData?.radical || joyoDetail?.primaryRadical}`)}
                       </span>
                     )}
                     {(masteredCharacters.has(kanjiData?.character || '') || masteredCharacters.has(joyoDetail?.character || '')) && (
@@ -961,8 +963,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     {joyoDetail?.meanings?.join(', ') || (language === 'id' ? (kanjiData?.englishGloss?.replace(/HIRAGANA syllable:\s*/i, 'Suku kata Hiragana: ')?.replace(/KATAKANA syllable:\s*/i, 'Suku kata Katakana: ') || 'Penguasaan Karakter') : (kanjiData?.englishGloss || 'Character Mastery'))}
                   </h2>
                   <div className="text-xs text-stone-600 dark:text-stone-400 mt-0.5 flex flex-wrap gap-2">
-                    {joyoDetail?.onYomi?.length > 0 && <span>音: {joyoDetail.onYomi.join('、')}</span>}
-                    {joyoDetail?.kunYomi?.length > 0 && <span>訓: {joyoDetail.kunYomi.join('、')}</span>}
+                    {joyoDetail?.onYomi?.length > 0 && <span>{renderFurigana('音')}: {joyoDetail.onYomi.join('、')}</span>}
+                    {joyoDetail?.kunYomi?.length > 0 && <span>{renderFurigana('訓')}: {joyoDetail.kunYomi.join('、')}</span>}
                   </div>
                 </div>
               </div>
@@ -975,7 +977,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                   title="Directly schedule this character into your active FSRS spaced repetition deck"
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>FSRSデッキに追加</span>
+                  <span>{renderFurigana('FSRSデッキに追加')}</span>
                 </button>
                 <div className="flex items-center gap-1 text-[11px] text-stone-500">
                   <span>ペース:</span>
@@ -983,7 +985,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     onClick={() => setSrsPacing(srsPacing === 'SUSTAINABLE' ? 'SPRINT' : 'SUSTAINABLE')}
                     className="text-vermilion-600 dark:text-vermilion-400 font-semibold underline"
                   >
-                    {srsPacing === 'SUSTAINABLE' ? '習慣 (3-6字/日)' : '加速 (10-25字/日)'}
+                    {renderFurigana(srsPacing === 'SUSTAINABLE' ? '習慣 (3-6字/日)' : '加速 (10-25字/日)')}
                   </button>
                 </div>
               </div>
@@ -1003,7 +1005,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 }`}
               >
                 <span className="text-[10px] text-stone-400 font-mono">{language === 'id' ? 'LANGKAH 1' : 'STEP 1'}</span>
-                <span>{language === 'id' ? 'Radikal (部首)' : '部首分解 (Radicals)'}</span>
+                <span>{renderFurigana(language === 'id' ? 'Radikal (部首)' : '部首分解 (Radicals)')}</span>
               </button>
               <button
                 onClick={() => setActiveStepTab('step2')}
@@ -1014,7 +1016,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 }`}
               >
                 <span className="text-[10px] text-stone-400 font-mono">{language === 'id' ? 'LANGKAH 2' : 'STEP 2'}</span>
-                <span>{language === 'id' ? 'Mnemonik (記憶術)' : '記憶術 (Mnemonics)'}</span>
+                <span>{renderFurigana(language === 'id' ? 'Mnemonik (記憶術)' : '記憶術 (Mnemonics)')}</span>
               </button>
               <button
                 onClick={() => setActiveStepTab('step3')}
@@ -1025,7 +1027,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 }`}
               >
                 <span className="text-[10px] text-stone-400 font-mono">{language === 'id' ? 'LANGKAH 3' : 'STEP 3'}</span>
-                <span>{language === 'id' ? 'Kata Majemuk (熟語)' : '生きた熟語 (Vocabulary)'}</span>
+                <span>{renderFurigana(language === 'id' ? 'Kata Majemuk (熟語)' : '生きた熟語 (Vocabulary)')}</span>
               </button>
               <button
                 onClick={() => setActiveStepTab('step4')}
@@ -1036,7 +1038,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 }`}
               >
                 <span className="text-[10px] text-stone-400 font-mono">{language === 'id' ? 'LANGKAH 4' : 'STEP 4'}</span>
-                <span>{language === 'id' ? 'Ulasan FSRS (復習)' : 'FSRS同期 (Repetition)'}</span>
+                <span>{renderFurigana(language === 'id' ? 'Ulasan FSRS (復習)' : 'FSRS同期 (Repetition)')}</span>
               </button>
             </div>
 
@@ -1047,7 +1049,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 <div className="space-y-4 animate-fadeIn">
                   <div className="flex items-center gap-2 text-xs font-bold text-vermilion-600 dark:text-vermilion-400">
                     <Compass className="w-4 h-4" />
-                    <span>{language === 'id' ? 'Langkah 1: Dekonstruksi Radikal & Komponen Dasar (部首分解)' : 'Step 1: Break Kanji Into Radical Building Blocks'}</span>
+                    <span>{renderFurigana(language === 'id' ? 'Langkah 1: Dekonstruksi Radikal & Komponen Dasar (部首分解)' : 'Step 1: Break Kanji Into Radical Building Blocks')}</span>
                   </div>
                   <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
                     {language === 'id' ? `Mengurai karakter menjadi komponen semantik dasar mengurangi beban mental. Daripada menghafal ${kanjiData?.strokeCount || joyoDetail?.strokeCount || 10} goresan acak yang terputus, kuasai blok penyusun intinya:` : `Decomposing characters into semantic primitives cuts mental load. Rather than memorizing ${kanjiData?.strokeCount || joyoDetail?.strokeCount || 10} unconnected strokes, master its core building blocks:`}
@@ -1055,14 +1057,14 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div className="bg-washi-100 dark:bg-sumi-850 p-4 rounded-xl border border-washi-200 dark:border-sumi-800">
-                      <span className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{language === 'id' ? 'Radikal Utama (部首)' : 'Primary Radical (部首)'}</span>
+                      <span className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{renderFurigana(language === 'id' ? 'Radikal Utama (部首)' : 'Primary Radical (部首)')}</span>
                       <div className="flex items-center gap-3 mt-2">
                         <span className="min-w-[40px] px-2 h-10 rounded-lg bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-jp text-base font-bold flex items-center justify-center shrink-0">
-                          {joyoDetail?.primaryRadical || kanjiData?.radical || '部'}
+                          {renderFurigana(joyoDetail?.primaryRadical || kanjiData?.radical || '部')}
                         </span>
                         <div>
                           <div className="font-bold text-sm text-stone-900 dark:text-stone-100">
-                            {joyoDetail?.primaryRadical || kanjiData?.radical}
+                            {renderFurigana(joyoDetail?.primaryRadical || kanjiData?.radical || '')}
                           </div>
                           <div className="text-[11px] text-stone-500">{language === 'id' ? 'Fondasi Semantik Inti Kangxi' : 'Core Kangxi Semantic Anchor'}</div>
                         </div>
@@ -1070,14 +1072,14 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     </div>
 
                     <div className="bg-washi-100 dark:bg-sumi-850 p-4 rounded-xl border border-washi-200 dark:border-sumi-800">
-                      <span className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{language === 'id' ? 'Komponen Pembentuk (構成要素)' : 'Constituent Primitives (構成要素)'}</span>
+                      <span className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{renderFurigana(language === 'id' ? 'Komponen Pembentuk (構成要素)' : 'Constituent Primitives (構成要素)')}</span>
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {(joyoDetail?.radicals || ['部首']).map((r: string, idx: number) => (
                           <span
                             key={idx}
                             className="px-2.5 py-1 rounded-md bg-white dark:bg-sumi-800 border border-washi-300 dark:border-sumi-700 text-xs font-jp font-semibold text-stone-800 dark:text-stone-200"
                           >
-                            {r}
+                            {renderFurigana(r)}
                           </span>
                         ))}
                       </div>
@@ -1091,14 +1093,14 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 <div className="space-y-4 animate-fadeIn">
                   <div className="flex items-center gap-2 text-xs font-bold text-vermilion-600 dark:text-vermilion-400">
                     <Sparkles className="w-4 h-4" />
-                    <span>{language === 'id' ? 'Langkah 2: Hubungkan Makna & Cara Baca dengan Mnemonik (記憶術)' : 'Step 2: Link Meanings & Readings with Vivid Mnemonics'}</span>
+                    <span>{renderFurigana(language === 'id' ? 'Langkah 2: Hubungkan Makna & Cara Baca dengan Mnemonik (記憶術)' : 'Step 2: Link Meanings & Readings with Vivid Mnemonics')}</span>
                   </div>
 
                   <div className="space-y-3">
                     <div className="bg-washi-100 dark:bg-sumi-850 p-4 rounded-xl border border-washi-200 dark:border-sumi-800">
                       <div className="flex items-center gap-2 text-stone-800 dark:text-stone-200 font-bold text-xs mb-1">
                         <span className="w-2 h-2 rounded-full bg-vermilion-500" />
-                        <span>{language === 'id' ? 'Kisah Makna (意味の記憶術)' : 'Meaning Story (意味の記憶術)'}</span>
+                        <span>{renderFurigana(language === 'id' ? 'Kisah Makna (意味の記憶術)' : 'Meaning Story (意味の記憶術)')}</span>
                       </div>
                       <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
                         {joyoDetail?.mnemonicMeaning || `Visualize the combination of ${(joyoDetail?.radicals || ['its radicals']).join(' and ')} representing the fundamental meaning "${joyoDetail?.meanings?.[0] || kanjiData?.englishGloss}".`}
@@ -1108,7 +1110,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     <div className="bg-washi-100 dark:bg-sumi-850 p-4 rounded-xl border border-washi-200 dark:border-sumi-800">
                       <div className="flex items-center gap-2 text-stone-800 dark:text-stone-200 font-bold text-xs mb-1">
                         <span className="w-2 h-2 rounded-full bg-indigoMuted-500" />
-                        <span>{language === 'id' ? 'Mnemonik Cara Baca (音訓の記憶術)' : 'Reading Mnemonic (音訓の記憶術)'}</span>
+                        <span>{renderFurigana(language === 'id' ? 'Mnemonik Cara Baca (音訓の記憶術)' : 'Reading Mnemonic (音訓の記憶術)')}</span>
                       </div>
                       <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
                         {joyoDetail?.mnemonicReading || `Connect the auditory pronunciation with the image to lock in fast native recall.`}
@@ -1123,7 +1125,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 <div className="space-y-4 animate-fadeIn">
                   <div className="flex items-center gap-2 text-xs font-bold text-vermilion-600 dark:text-vermilion-400">
                     <BookOpen className="w-4 h-4" />
-                    <span>{language === 'id' ? 'Langkah 3: Pelajari Cara Baca dalam Kata Majemuk Alami (熟語)' : 'Step 3: Learn Readings Inside Real Vocabulary Compounds (熟語)'}</span>
+                    <span>{renderFurigana(language === 'id' ? 'Langkah 3: Pelajari Cara Baca dalam Kata Majemuk Alami (熟語)' : 'Step 3: Learn Readings Inside Real Vocabulary Compounds (熟語)')}</span>
                   </div>
                   <p className="text-xs text-stone-600 dark:text-stone-400">
                     {language === 'id' ? 'Jangan pernah mempelajari karakter secara terisolasi. Tautkan bacaan On\'yomi dan Kun\'yomi dalam kata majemuk Jukugo frekuensi tinggi:' : 'Never study characters in isolation. Anchor the On\'yomi and Kun\'yomi inside high-frequency Jukugo compounds:'}
@@ -1141,7 +1143,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                         <div>
                           <div className="flex items-baseline gap-2">
                             <span className="font-jp text-base font-bold text-stone-900 dark:text-stone-100">
-                              {v.compound}
+                              {renderFurigana(v.compound)}
                             </span>
                             <span className="text-xs text-vermilion-600 dark:text-vermilion-400 font-jp">
                               【{v.reading}】
@@ -1181,12 +1183,12 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-vermilion-500" />
-                          <span>{language === 'id' ? 'Mode Kebiasaan Berkelanjutan (Sustainable)' : '継続習慣モード (Sustainable)'}</span>
+                          <span>{renderFurigana(language === 'id' ? 'Mode Kebiasaan Berkelanjutan (Sustainable)' : '継続習慣モード (Sustainable)')}</span>
                         </span>
                         {srsPacing === 'SUSTAINABLE' && <Check className="w-4 h-4 text-vermilion-500" />}
                       </div>
                       <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-2">
-                        • <strong>3–6 新規漢字/日</strong> (~15–20 分)<br />
+                        • <strong>{renderFurigana('3–6 新規漢字/日')}</strong> (~15–20 {renderFurigana('分')})<br />
                         • Steady long-term retention without review backlog panic.
                       </div>
                     </div>
@@ -1202,12 +1204,12 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                           <Flame className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{language === 'id' ? 'Mode Akselerasi Intensif (Sprint)' : '集中加速モード (Sprint)'}</span>
+                          <span>{renderFurigana(language === 'id' ? 'Mode Akselerasi Intensif (Sprint)' : '集中加速モード (Sprint)')}</span>
                         </span>
                         {srsPacing === 'SPRINT' && <Check className="w-4 h-4 text-vermilion-500" />}
                       </div>
                       <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-2">
-                        • <strong>10–25 新規漢字/日</strong> (~45–60 分)<br />
+                        • <strong>{renderFurigana('10–25 新規漢字/日')}</strong> (~45–60 {renderFurigana('分')})<br />
                         • Accelerated recognition pass for imminent exam targets.
                       </div>
                     </div>
@@ -1219,7 +1221,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       className="w-full py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all"
                     >
                       <Calendar className="w-4 h-4" />
-                      <span>{language === 'id' ? `Daftarkan 「${kanjiData?.character || joyoDetail?.character}」 ke Dek Ulasan FSRS Sekarang` : `「${kanjiData?.character || joyoDetail?.character}」をFSRSデッキに即時登録`}</span>
+                      <span>{renderFurigana(language === 'id' ? `Daftarkan 「${kanjiData?.character || joyoDetail?.character}」 ke Dek Ulasan FSRS Sekarang` : `「${kanjiData?.character || joyoDetail?.character}」をFSRSデッキに即時登録`)}</span>
                     </button>
                   </div>
                 </div>

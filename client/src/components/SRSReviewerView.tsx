@@ -221,7 +221,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
           {current.itemType === 'kanji' ? (
             <div className="space-y-2">
               <span className="font-jp text-7xl font-bold text-stone-900 dark:text-stone-100 tracking-wide block">
-                {current.prompt}
+                {renderFurigana(current.prompt)}
               </span>
               {furiganaEnabled && back.furigana && (
                 <span className="text-sm font-jp text-vermilion-600 dark:text-vermilion-500 font-medium">
