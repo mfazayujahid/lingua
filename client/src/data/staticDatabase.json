@@ -2,90 +2,19 @@
   "dashboard": {
     "user": {
       "id": "user_001",
-      "username": "Elena & Marcus",
+      "username": "Learner",
       "activeTrack": "jlpt_n5",
       "baselineScore": 0,
       "targetScore": 80,
       "dailyGoalMinutes": 20,
-      "streakDays": 38
+      "streakDays": 0
     },
-    "progressPct": 11,
-    "hasActivity": true,
-    "completedLessonsCount": 1,
+    "progressPct": 0,
+    "hasActivity": false,
+    "completedLessonsCount": 0,
     "totalLevelLessons": 9,
-    "srsDueCount": 37,
-    "recentSessions": [
-      {
-        "id": "sess_write_1795622211697_lvgv",
-        "user_id": "user_001",
-        "session_type": "kanji_writing",
-        "track_code": "jlpt",
-        "level_code": "n5",
-        "started_at": "2026-11-25 15:56:36",
-        "completed_at": "2026-11-25 15:56:51",
-        "time_spent_sec": 15,
-        "score_raw": 100,
-        "score_scaled": 100,
-        "band_estimate": 80,
-        "pass_status": "passed"
-      },
-      {
-        "id": "sess_write_1795622156864_2zsa",
-        "user_id": "user_001",
-        "session_type": "kanji_writing",
-        "track_code": "jlpt",
-        "level_code": "n5",
-        "started_at": "2026-11-25 15:55:41",
-        "completed_at": "2026-11-25 15:55:56",
-        "time_spent_sec": 15,
-        "score_raw": 100,
-        "score_scaled": 100,
-        "band_estimate": 80,
-        "pass_status": "passed"
-      },
-      {
-        "id": "sess_write_1795622149343_2e14",
-        "user_id": "user_001",
-        "session_type": "kanji_writing",
-        "track_code": "jlpt",
-        "level_code": "n5",
-        "started_at": "2026-11-25 15:55:34",
-        "completed_at": "2026-11-25 15:55:49",
-        "time_spent_sec": 15,
-        "score_raw": 100,
-        "score_scaled": 100,
-        "band_estimate": 80,
-        "pass_status": "passed"
-      },
-      {
-        "id": "sess_write_1795622125067_jbyx",
-        "user_id": "user_001",
-        "session_type": "kanji_writing",
-        "track_code": "jlpt",
-        "level_code": "n5",
-        "started_at": "2026-11-25 15:55:10",
-        "completed_at": "2026-11-25 15:55:25",
-        "time_spent_sec": 15,
-        "score_raw": 100,
-        "score_scaled": 100,
-        "band_estimate": 80,
-        "pass_status": "passed"
-      },
-      {
-        "id": "sess_write_1795622120699_buab",
-        "user_id": "user_001",
-        "session_type": "kanji_writing",
-        "track_code": "jlpt",
-        "level_code": "n5",
-        "started_at": "2026-11-25 15:55:05",
-        "completed_at": "2026-11-25 15:55:20",
-        "time_spent_sec": 15,
-        "score_raw": 100,
-        "score_scaled": 100,
-        "band_estimate": 80,
-        "pass_status": "passed"
-      }
-    ],
+    "srsDueCount": 0,
+    "recentSessions": [],
     "recommendedLessons": [
       {
         "id": "les_n5_vocab_1",
@@ -126,7 +55,7 @@
         "pass_threshold": 80,
         "sectional_cutoff": 19
       },
-      "levelProgressPct": 11,
+      "levelProgressPct": 0,
       "completedLessonsCount": 1,
       "totalLessonsCount": 9,
       "completedLessonIds": [
@@ -151,7 +80,7 @@
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 15,
                   "orderIndex": 0,
-                  "completed": true,
+                  "completed": false,
                   "score": 100,
                   "maxScore": 100,
                   "accuracyPct": 100,

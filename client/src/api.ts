@@ -33,13 +33,33 @@ export async function fetchHealth(): Promise<{ status: string }> {
 export async function fetchDashboard(userId = 'user_001'): Promise<any> {
   try {
     const res = await fetch(`${BASE_URL}/dashboard?userId=${userId}`);
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
-    console.warn('Backend unavailable, using local offline dashboard', err);
+    // Offline or static execution
   }
   const localTrack = localStorage.getItem('lingua_active_track') || 'jlpt_n5';
   const localDashboard = JSON.parse(JSON.stringify((staticDatabase as any).dashboard));
   localDashboard.user.activeTrack = localTrack;
+
+  let completedLessons: string[] = [];
+  let masteredChars: string[] = [];
+  try {
+    completedLessons = JSON.parse(localStorage.getItem('lingua_completed_lessons') || '[]');
+    masteredChars = JSON.parse(localStorage.getItem('lingua_mastered_characters') || '[]');
+  } catch (e) {}
+
+  const totalLessons = localDashboard.totalLevelLessons || 9;
+  if (completedLessons.length > 0 || masteredChars.length > 0) {
+    localDashboard.hasActivity = true;
+    localDashboard.completedLessonsCount = completedLessons.length;
+    localDashboard.progressPct = Math.min(100, Math.round((completedLessons.length / totalLessons) * 100));
+  } else {
+    localDashboard.hasActivity = false;
+    localDashboard.completedLessonsCount = 0;
+    localDashboard.progressPct = 0;
+  }
+
   return localDashboard;
 }
 

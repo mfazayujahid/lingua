@@ -76,9 +76,18 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
 
   const speakText = (text: string) => {
     try {
-      if ('speechSynthesis' in window) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
         const ut = new SpeechSynthesisUtterance(text);
-        ut.lang = items[currentIndex]?.itemType === 'kanji' ? 'ja-JP' : 'en-US';
+        const hasJapanese = /[\u3040-\u30ff\u4e00-\u9faf]/.test(text);
+        const isJp = hasJapanese || items[currentIndex]?.itemType === 'kanji';
+        ut.lang = isJp ? 'ja-JP' : 'en-US';
+        if (isJp) {
+          const voices = window.speechSynthesis.getVoices();
+          const jpVoice = voices.find(v => v.lang.startsWith('ja'));
+          if (jpVoice) ut.voice = jpVoice;
+        }
+        ut.rate = 0.92;
         window.speechSynthesis.speak(ut);
       }
     } catch (e) {
@@ -254,7 +263,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  speakText(current.prompt);
+                  speakText(back.furigana || current.prompt);
                 }}
                 className="p-2 rounded-lg bg-washi-200 dark:bg-sumi-800 hover:bg-washi-300 dark:hover:bg-sumi-750 text-stone-700 dark:text-stone-300 transition-colors"
                 title="Audio Pronunciation"
