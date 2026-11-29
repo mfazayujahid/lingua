@@ -1279,6 +1279,44 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
               </div>
             </div>
 
+            {/* Mobile & Recall Target Prompt (Always visible above canvas, especially when Ghost Guides are hidden) */}
+            {kanjiData && (
+              <div className="mb-3 px-3 py-2 rounded-lg bg-washi-100 dark:bg-sumi-850 border border-washi-300 dark:border-sumi-750 flex items-center justify-between gap-2">
+                {kanjiData.jlptLevel === 'HIRAGANA' || kanjiData.jlptLevel === 'KATAKANA' ? (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-vermilion-500/15 text-vermilion-700 dark:text-vermilion-300 border border-vermilion-500/20 shrink-0">
+                      {kanjiData.jlptLevel === 'HIRAGANA' ? 'Hiragana' : 'Katakana'}
+                    </span>
+                    <span className="text-xs text-stone-600 dark:text-stone-400 truncate">
+                      {language === 'id' ? 'Tulis huruf untuk romaji:' : 'Write kana for romaji:'}
+                    </span>
+                    <span className="text-base font-extrabold text-stone-900 dark:text-stone-100 tracking-wide">
+                      "{kanjiData.onYomi || kanjiData.kunYomi}"
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-vermilion-500/15 text-vermilion-700 dark:text-vermilion-300 border border-vermilion-500/20 shrink-0">
+                      {kanjiData.jlptLevel || 'Kanji'}
+                    </span>
+                    <span className="text-xs font-semibold text-stone-800 dark:text-stone-200 truncate">
+                      {joyoDetail?.meanings?.[0] || kanjiData.englishGloss}
+                    </span>
+                    {(kanjiData.onYomi || kanjiData.kunYomi) && (
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                        ({kanjiData.onYomi || kanjiData.kunYomi})
+                      </span>
+                    )}
+                  </div>
+                )}
+                {!showGhost && (
+                  <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 shrink-0">
+                    {language === 'id' ? 'Mode Ingatan' : 'Recall Mode'}
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Canvas Viewport (1000x1000 Canonical Coordinate Space) */}
             <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-washi-100 dark:bg-sumi-950 border border-washi-300 dark:border-sumi-850 touch-none shadow-inner">
               {/* Rice (米) Grid Guide */}
