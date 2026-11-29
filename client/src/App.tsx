@@ -19,6 +19,8 @@ import { JLPTExamHubView } from './components/JLPTExamHubView';
 import { JLPTExamRunnerView } from './components/JLPTExamRunnerView';
 import { JLPTFullExamPackage } from './data/jlptMockBank';
 import { LegalDisclaimerModal } from './components/LegalDisclaimerModal';
+import { OnboardingModal } from './components/OnboardingModal';
+import { UserLearningGoal } from './utils/nextStepEngine';
 import { Scale } from 'lucide-react';
 
 export const AppContent: React.FC = () => {
@@ -44,12 +46,52 @@ export const AppContent: React.FC = () => {
   const [jlptActiveExam, setJlptActiveExam] = useState<{ pkg: JLPTFullExamPackage; mode: 'strict' | 'practice' } | null>(null);
   const [jlptShowLessonDrill, setJlptShowLessonDrill] = useState<boolean>(false);
   const [isDisclaimerOpen, setIsDisclaimerOpen] = useState<boolean>(false);
+  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('lingua_onboarding_completed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('lingua_onboarding_completed') !== 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [userGoal, setUserGoal] = useState<UserLearningGoal | null>(() => {
+    try {
+      const raw = localStorage.getItem('lingua_user_goal');
+      return raw ? (JSON.parse(raw) as UserLearningGoal) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  const handleNavigate = (view: string, options?: { category?: 'HIRAGANA' | 'KATAKANA' | 'KANJI'; level?: string }) => {
+  const handleNavigate = (
+    view: string,
+    options?: {
+      category?: 'HIRAGANA' | 'KATAKANA' | 'KANJI';
+      level?: string;
+      char?: string;
+      lessonId?: string;
+      mode?: string;
+    }
+  ) => {
     if (view === 'kanji' && options) {
-      setKanjiNavOptions(options);
+      setKanjiNavOptions({
+        category: options.category || 'HIRAGANA',
+        level: options.level || 'N5',
+      });
+    }
+    if (view === 'lecture' && options?.lessonId) {
+      setCurrentLectureLessonId(options.lessonId);
     }
     if (view === 'exam') {
+      if (options?.lessonId) {
+        setCurrentExamLessonId(options.lessonId);
+      }
       setJlptActiveExam(null);
       setJlptShowLessonDrill(false);
     }
@@ -156,6 +198,26 @@ export const AppContent: React.FC = () => {
     }
   };
 
+  const handleOnboardingComplete = async (
+    goal: UserLearningGoal,
+    navigateTo?: { view: string; options?: any }
+  ) => {
+    setUserGoal(goal);
+    setOnboardingCompleted(true);
+    setIsOnboardingOpen(false);
+    await handleTrackChange(goal.level);
+    if (navigateTo) {
+      handleNavigate(navigateTo.view, navigateTo.options);
+    }
+  };
+
+  const handleOnboardingSkip = async (goal: UserLearningGoal) => {
+    setUserGoal(goal);
+    setOnboardingCompleted(true);
+    setIsOnboardingOpen(false);
+    await handleTrackChange(goal.level);
+  };
+
   return (
     <div className="min-h-screen bg-washi-100 dark:bg-sumi-950 text-stone-900 dark:text-stone-100 flex flex-col selection:bg-vermilion-500 selection:text-white transition-colors duration-200">
       <Navbar
@@ -179,6 +241,9 @@ export const AppContent: React.FC = () => {
             activeTrack={activeTrack}
             onNavigate={handleNavigate}
             onTrackChange={handleTrackChange}
+            onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            userGoal={userGoal}
+            onboardingCompleted={onboardingCompleted}
           />
         )}
 
@@ -302,6 +367,16 @@ export const AppContent: React.FC = () => {
           </div>
         </div>
       </footer>
+
+      {/* Guided Onboarding & Goal Calibration Modal */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        initialGoal={userGoal}
+        initialTrack={activeTrack}
+        onComplete={handleOnboardingComplete}
+        onSkip={handleOnboardingSkip}
+        onClose={() => setIsOnboardingOpen(false)}
+      />
 
       {/* Legal Disclaimer & Trademark Notice Modal */}
       <LegalDisclaimerModal

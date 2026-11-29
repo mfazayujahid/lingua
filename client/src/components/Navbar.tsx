@@ -72,12 +72,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  // Primary links visible directly in the desktop top header
+  // Primary links visible directly in the desktop top header (4 primary tabs + Studio & Latihan dropdown)
   const primaryNavItems = [
     { id: 'dashboard', label: t('nav.dashboard'), icon: BookOpen },
     { id: 'curriculum', label: t('nav.curriculum'), icon: Layers },
-    { id: 'exam', label: language === 'id' ? 'Simulasi' : 'Mock Exam', icon: Clock },
-    { id: 'srs', label: 'SRS', icon: CheckCircle2, badge: srsDueCount }
+    { id: 'srs', label: language === 'id' ? 'Kartu SRS' : 'SRS Review', icon: CheckCircle2, badge: srsDueCount },
+    { id: 'exam', label: language === 'id' ? 'Simulasi Ujian' : 'Mock Exam', icon: Clock }
   ];
 
   // Secondary practice studio links grouped in "Studios" dropdown on desktop
@@ -96,22 +96,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         { id: 'analytics', label: t('nav.ielts_analytics'), icon: BarChart3, desc: language === 'id' ? 'Analisis Band Score' : 'Band Diagnostics' }
       ];
 
-  // Full item list for mobile bottom bar
+  // 5 accessible touch targets (>= 48px) for mobile bottom bar
   const mobileNavItems = isJapaneseTrack
     ? [
         { id: 'dashboard', label: t('nav.dashboard'), shortLabel: t('nav.short.dashboard'), icon: BookOpen },
         { id: 'curriculum', label: t('nav.curriculum'), shortLabel: t('nav.short.curriculum'), icon: Layers },
         { id: 'kanji', label: t('nav.kanji'), shortLabel: t('nav.short.kanji'), icon: Feather },
         { id: 'srs', label: t('nav.srs'), shortLabel: t('nav.short.srs'), icon: CheckCircle2, badge: srsDueCount },
-        { id: 'exam', label: t('nav.exam'), shortLabel: t('nav.short.exam'), icon: Clock },
-        { id: 'analytics', label: t('nav.analytics'), shortLabel: t('nav.short.analytics'), icon: BarChart3 }
+        { id: 'exam', label: t('nav.exam'), shortLabel: t('nav.short.exam'), icon: Clock }
       ]
     : [
         { id: 'dashboard', label: t('nav.dashboard'), shortLabel: t('nav.short.dashboard'), icon: BookOpen },
         { id: 'curriculum', label: t('nav.curriculum'), shortLabel: t('nav.short.curriculum'), icon: Layers },
-        { id: 'listening', label: t('nav.ielts_listening'), shortLabel: t('nav.short.listening'), icon: Headphones },
-        { id: 'speaking', label: t('nav.ielts_speaking'), shortLabel: t('nav.short.speaking'), icon: Mic },
         { id: 'studio', label: t('nav.ielts_studio'), shortLabel: t('nav.short.studio'), icon: PenTool },
+        { id: 'srs', label: t('nav.ielts_vocab'), shortLabel: t('nav.short.srs'), icon: CheckCircle2, badge: srsDueCount },
         { id: 'exam', label: t('nav.ielts_exam'), shortLabel: t('nav.short.exam'), icon: Clock }
       ];
 
@@ -125,8 +123,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center justify-between h-14 sm:h-16 gap-1 sm:gap-3">
             
             {/* Left: Brand Identity */}
-            <div
-              className="flex items-center space-x-1 sm:space-x-2 cursor-pointer shrink-0 min-w-0"
+            <button
+              type="button"
+              className="flex items-center space-x-1 sm:space-x-2 cursor-pointer shrink-0 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 rounded-xl"
               onClick={() => setActiveView('dashboard')}
             >
               <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl ${isJapaneseTrack ? 'bg-vermilion-500' : 'bg-indigo-600'} text-white flex items-center justify-center font-bold text-xs sm:text-base shadow-sm shrink-0`}>
@@ -140,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {isJapaneseTrack ? 'JLPT Prep Hub' : 'IELTS Prep Hub'}
                 </span>
               </div>
-            </div>
+            </button>
 
             {/* Center: Streamlined Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-1.5">
@@ -332,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (5 targets, >= 48px touch areas) */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-washi-50/95 dark:bg-sumi-900/95 backdrop-blur-md border-t border-washi-300 dark:border-sumi-800 px-1 py-1 flex items-center justify-around shadow-lg safe-bottom">
         {mobileNavItems.map(item => {
           const Icon = item.icon;
@@ -340,8 +339,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => setActiveView(item.id)}
-              className={`flex flex-col items-center justify-center flex-1 min-w-0 py-1 px-0.5 rounded-xl transition-colors relative ${
+              className={`flex flex-col items-center justify-center flex-1 min-w-[48px] min-h-[48px] py-1 px-0.5 rounded-xl transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 ${
                 isActive
                   ? isJapaneseTrack
                     ? 'text-vermilion-600 dark:text-vermilion-400 font-bold'
@@ -350,14 +350,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <div className="relative">
-                <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} aria-hidden="true" />
                 {item.badge && item.badge > 0 ? (
                   <span className={`absolute -top-1 -right-2 px-1 rounded-full ${isJapaneseTrack ? 'bg-vermilion-500' : 'bg-indigo-600'} text-white text-[8px] font-bold`}>
                     {item.badge}
                   </span>
                 ) : null}
               </div>
-              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[56px] text-center">
+              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[60px] text-center">
                 {item.shortLabel || item.label}
               </span>
             </button>
