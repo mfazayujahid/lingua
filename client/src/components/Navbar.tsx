@@ -119,8 +119,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      {/* Top Header Bar - Strictly Contained for 360px+ Mobile Viewports */}
-      <header className="bg-washi-50 dark:bg-sumi-900 border-b border-washi-300 dark:border-sumi-800 sticky top-0 z-50 transition-colors duration-200 w-full max-w-full overflow-hidden">
+      {/* Top Header Bar - Strictly Contained Horizontally for 360px+ Mobile Viewports, Vertically Visible for Dropdowns */}
+      <header className="bg-washi-50 dark:bg-sumi-900 border-b border-washi-300 dark:border-sumi-800 sticky top-0 z-50 transition-colors duration-200 w-full max-w-full overflow-x-clip overflow-y-visible">
         <div className="max-w-7xl mx-auto px-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-1 sm:gap-3">
             
