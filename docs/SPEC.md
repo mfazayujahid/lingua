@@ -224,3 +224,47 @@ Provide complete, authentic, non-trivial seed datasets for all 5 levels:
 - **N3 Mock Pack 1** (`jlpt_n3_mock_pack_01`): 25 questions across N3 Kanji, Nuanced Grammar, Star Reordering (`〜わけにはいかない`, `〜にかぎらず`), Workplace Reading, and Listening.
 - **N2 Mock Pack 1** (`jlpt_n2_mock_pack_01`): 25 questions across N2 Kanji, Business Vocabulary, Star Reordering (`〜にほかならない`, `〜ざるを得ない`), Editorial Reading, and Listening.
 - **N1 Mock Pack 1** (`jlpt_n1_mock_pack_01`): 25 questions across N1 Advanced Kanji, Literary Idioms, Star Reordering (`〜を皮切りに`, `〜極まりない`), Philosophy/Abstract Dual-Text Reading, and Complex Multi-Speaker Listening.
+
+
+---
+
+## 7. Stage 3 Technical Specification: Guided Onboarding & Low-Cognitive-Load UX Overhaul
+
+Translates `docs/DOMAIN_BLUEPRINT.md` (§3.8, §5.3) and `docs/USER_FLOWS.md` (§2.7, §2.8, §4.32) into concrete client architecture.
+
+### 7.1 Local-First Onboarding & Goal State (`localStorage`)
+- `lingua_onboarding_completed`: `'true' | null`
+- `lingua_user_goal`: JSON serialized `UserLearningGoal`:
+  ```typescript
+  export interface UserLearningGoal {
+    track: 'jlpt' | 'ielts';
+    level: LevelCode; // 'jlpt_n5'..'jlpt_n1' | 'ielts_academic' | 'ielts_general'
+    dailyPace: 'casual' | 'standard' | 'intensive'; // 5-10m | 15-20m | 30-45m
+    targetBand?: string; // '6.5' | '7.0' | '7.5+'
+    completedAhaChallenge: boolean;
+  }
+  ```
+
+### 7.2 Hick's Law Next-Step Recommendation Engine (`client/src/utils/nextStepEngine.ts`)
+Pure deterministic state machine returning a single authoritative `NextStepRecommendation`:
+1. **Priority 1 (Day-1 Newcomer)**: `0` mastered chars & `0` completed lessons ->
+   - JLPT: Navigate to `kanji` (`HIRAGANA`, `あ`) — *"Tulis Huruf Hiragana Pertamamu (あ)"* (~2 min)
+   - IELTS: Navigate to `lecture` — *"Mulai Modul Dasar IELTS"* (~5 min)
+2. **Priority 2 (`srsDueCount > 0`)**: -> Navigate to `srs` — *"Review [N] Kartu Jatuh Tempo"* (~`Math.max(2, Math.ceil(srsDueCount * 0.5))` min)
+3. **Priority 3 (Active Curriculum)**: -> Navigate to `lecture` or `curriculum` — *"Lanjutkan Pelajaran Berikutnya"* (~10 min)
+4. **Priority 4 (Milestone Checkpoint)**: -> Navigate to `exam` — *"Uji Kemampuan: Mini Simulasi"* (~15 min)
+
+### 7.3 Component Architecture
+1. **`client/src/components/OnboardingModal.tsx` (NEW)**:
+   - Shown automatically when `lingua_onboarding_completed !== 'true'`, or manually via *"Ubah Target / Jalur"* on Dashboard.
+   - 3-Step Setup (Track -> Level/Target -> Daily Pace) + Step 4 (60-Second Interactive "Aha!" Micro-Challenge with instant feedback and Skip option).
+2. **`client/src/components/DashboardView.tsx` (MODIFIED)**:
+   - Replaces competing multi-button hero + grid with:
+     - **Single "Next Recommended Step" Hero Card** (1 primary CTA + rationale + estimated time + "Ubah Target / Jalur").
+     - **4-Stage Sequential Study Loop Rail** (`1. Paham` -> `2. Latih` -> `3. Kunci` -> `4. Uji`).
+     - **True 0% Empty State** (zero synthetic dummy progress) & **Progressive Disclosure** ("Jelajahi Semua Modul" expandable/secondary drawer).
+3. **`client/src/components/Navbar.tsx` (MODIFIED)**:
+   - 4 primary desktop tabs (`Dashboard`, `Kurikulum`, `Review SRS`, `Simulasi Ujian`) + `Studio & Latihan` dropdown, 5 mobile bottom nav targets (`>= 48px`).
+4. **Verification & Build**:
+   - `npm run build` (`tsc && vite build`) inside `client/` must pass with zero errors.
+   - Playwright E2E verification on first-time user onboarding, "Aha!" challenge, Next Step Hero Card CTA, and 360px mobile layout.
