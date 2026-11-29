@@ -661,35 +661,128 @@ export async function evaluateSpeaking(payload: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      return await res.json();
+    }
   } catch (err) {
-    console.warn('Backend unavailable, evaluating speaking locally', err);
+    // Offline / static execution
   }
-  const words = (payload.transcript || '').trim().split(/\s+/).filter(Boolean);
+
+  const cleanTranscript = (payload.transcript || '').trim();
+  const words = cleanTranscript.split(/\s+/).filter(Boolean);
   const wordCount = words.length;
-  const wpm = payload.durationSeconds > 0 ? Math.round((wordCount / payload.durationSeconds) * 60) : 0;
-  let band = 6.0;
-  if (wpm >= 120 && wordCount >= 80) band = 7.5;
-  else if (wpm >= 90 && wordCount >= 50) band = 7.0;
-  else if (wpm >= 60 && wordCount >= 30) band = 6.5;
-  else if (wpm >= 40) band = 6.0;
-  else band = 5.5;
+  const duration = Math.max(1, payload.durationSeconds || 1);
+  const wpm = wordCount > 0 ? Math.round((wordCount / duration) * 60) : 0;
+
+  const lowerWords = words.map(w => w.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean);
+  const uniqueWords = new Set(lowerWords);
+  const uniqueWordsCount = uniqueWords.size;
+  const typeTokenRatio = wordCount > 0 ? Number((uniqueWordsCount / wordCount).toFixed(2)) : 0;
+
+  // Detect complex clause connectors
+  const complexMarkers = ['because', 'although', 'though', 'however', 'moreover', 'therefore', 'which', 'whereas', 'while', 'since', 'unless', 'despite', 'furthermore', 'consequently'];
+  const complexHits = lowerWords.filter(w => complexMarkers.includes(w)).length;
+  const complexClauseRatio = wordCount > 0 ? Math.min(85, Math.round((complexHits / Math.max(1, wordCount / 15)) * 45)) : 0;
+
+  const roundHalf = (n: number) => Math.max(0, Math.min(9, Math.round(n * 2) / 2));
+
+  let fluencyScore = 0;
+  let lexicalScore = 0;
+  let grammarScore = 0;
+  let pronunciationScore = 0;
+  let fluencyFeedback = '';
+  let lexicalFeedback = '';
+  let grammarFeedback = '';
+  let pronunciationFeedback = '';
+
+  if (wordCount === 0) {
+    fluencyFeedback = 'No speech was detected. Please ensure your microphone is enabled and speak clearly.';
+    lexicalFeedback = 'No vocabulary sample captured.';
+    grammarFeedback = 'No grammatical structures captured.';
+    pronunciationFeedback = 'No audio speech recognized.';
+  } else if (wordCount < 10) {
+    fluencyScore = 1.5;
+    lexicalScore = 1.5;
+    grammarScore = 1.5;
+    pronunciationScore = 2.0;
+    fluencyFeedback = `Insufficient speech sample (${wordCount} word${wordCount === 1 ? '' : 's'} detected). An IELTS Part 2 Long Turn requires 1–2 minutes of continuous speaking (~120–250 words).`;
+    lexicalFeedback = `Only ${uniqueWordsCount} unique word${uniqueWordsCount === 1 ? '' : 's'} recorded — too brief to assess lexical range.`;
+    grammarFeedback = 'Too brief to evaluate sentence variety or grammatical accuracy.';
+    pronunciationFeedback = 'Brief utterance recognized; sustain speech longer for phonological rhythm assessment.';
+  } else if (wordCount < 30) {
+    fluencyScore = 3.5;
+    lexicalScore = 3.5;
+    grammarScore = 3.5;
+    pronunciationScore = 4.0;
+    fluencyFeedback = `Very short response (${wordCount} words at ${wpm} WPM). Aim for at least 100–150 words across 60–120 seconds.`;
+    lexicalFeedback = `Limited sample (${uniqueWordsCount} unique words, TTR ${typeTokenRatio}). Expand with descriptive adjectives and topic vocabulary.`;
+    grammarFeedback = 'Short response limits demonstration of complex grammatical structures.';
+    pronunciationFeedback = 'Recognizable words detected, but more extended speech is needed.';
+  } else if (wordCount < 60) {
+    fluencyScore = roundHalf(wpm >= 85 ? 5.5 : 4.5);
+    lexicalScore = roundHalf(typeTokenRatio >= 0.6 ? 5.5 : 4.5);
+    grammarScore = roundHalf(complexHits >= 2 ? 5.5 : 4.5);
+    pronunciationScore = 5.0;
+    fluencyFeedback = `Moderate pace (${wpm} WPM, ${wordCount} words). Try to sustain your monologue closer to the 2-minute mark.`;
+    lexicalFeedback = `${uniqueWordsCount} unique words used (TTR ${typeTokenRatio}). Add more idiomatic collocations and precise vocabulary.`;
+    grammarFeedback = `${complexHits} complex connector(s) detected. Incorporate more subordinate clauses.`;
+    pronunciationFeedback = 'Speech recognized with acceptable clarity over a brief turn.';
+  } else {
+    // 60+ words: authentic multi-factor IELTS band calculation
+    const paceBonus = wpm >= 110 && wpm <= 165 ? 1.5 : wpm >= 85 ? 1.0 : 0.5;
+    const lengthBonus = wordCount >= 140 ? 1.5 : wordCount >= 100 ? 1.0 : 0.5;
+    fluencyScore = roundHalf(4.5 + paceBonus + lengthBonus);
+    lexicalScore = roundHalf(5.0 + (typeTokenRatio >= 0.55 ? 1.5 : 0.5) + (uniqueWordsCount >= 70 ? 1.0 : 0.5));
+    grammarScore = roundHalf(5.0 + (complexHits >= 4 ? 1.5 : complexHits >= 2 ? 1.0 : 0.5) + (wordCount >= 110 ? 0.5 : 0));
+    pronunciationScore = roundHalf(5.5 + (wpm >= 95 ? 1.0 : 0.5) + (wordCount >= 100 ? 0.5 : 0));
+
+    fluencyFeedback = `Speaking rate of ${wpm} WPM across ${wordCount} words (${duration}s).`;
+    lexicalFeedback = `${uniqueWordsCount} unique words with a Type-Token Ratio of ${typeTokenRatio}.`;
+    grammarFeedback = `Detected ${complexHits} complex discourse/clause marker(s) (${complexClauseRatio}% clause complexity index).`;
+    pronunciationFeedback = 'Clear articulation recognized consistently by Web Speech API.';
+  }
+
+  const overallBand = wordCount === 0
+    ? 0
+    : roundHalf((fluencyScore + lexicalScore + grammarScore + pronunciationScore) / 4);
 
   return {
     sessionId: `local_speaking_${Date.now()}`,
-    overallBand: band,
-    fluencyScore: band,
-    lexicalScore: band,
-    grammarScore: band,
-    pronunciationScore: band,
-    speakingDurationSec: payload.durationSeconds,
+    overallBand,
+    fluencyScore,
+    lexicalScore,
+    grammarScore,
+    pronunciationScore,
+    wpm,
+    wordCount,
+    speakingDurationSec: duration,
     wordsPerMinute: wpm,
-    transcript: payload.transcript,
-    rubricBreakdown: {
-      fluencyAndCoherence: `Kecepatan bicara Anda mencapai ${wpm} WPM. Alur penyampaian stabil.`,
-      lexicalResource: `Kosakata yang digunakan memadai dengan total ${wordCount} kata.`,
-      grammaticalRange: 'Variasi struktur kalimat baik dan tersampaikan secara komunikatif.',
-      pronunciation: 'Artikulasi ucapan terdeteksi dengan jelas oleh Speech Recognizer.'
+    transcript: cleanTranscript,
+    criteria: {
+      fluencyAndCoherence: {
+        score: fluencyScore,
+        wpm,
+        pausesCount: payload.silentPausesCount ?? 0,
+        continuityPenalty: wordCount < 30 ? 25 : 0,
+        feedback: fluencyFeedback
+      },
+      lexicalResource: {
+        score: lexicalScore,
+        typeTokenRatio,
+        awlWordsDetected: [],
+        feedback: lexicalFeedback
+      },
+      grammaticalRangeAndAccuracy: {
+        score: grammarScore,
+        complexClauseRatio,
+        feedback: grammarFeedback
+      },
+      pronunciation: {
+        score: pronunciationScore,
+        intelligibilityEstimate: wordCount === 0 ? 0 : wordCount < 10 ? 40 : 88,
+        feedback: pronunciationFeedback
+      }
     }
   } as any;
 }

@@ -289,6 +289,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
   const audioChunksRef = useRef<Blob[]>([]);
   const animationFrameRef = useRef<number | null>(null);
   const speechRecognitionRef = useRef<any>(null);
+  const finalTranscriptRef = useRef<string>('');
+  const liveTranscriptRef = useRef<string>('');
+  const mediaRecorderMimeTypeRef = useRef<string>('audio/webm');
 
   const battery = SPEAKING_BATTERIES[selectedBattery];
 
@@ -423,10 +426,29 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
   };
 
   // Start MediaRecorder & SpeechRecognition
-  const startRecordingSession = (onTranscriptChunk?: (text: string) => void) => {
+  const startRecordingSession = async (onTranscriptChunk?: (text: string) => void) => {
     audioChunksRef.current = [];
+    finalTranscriptRef.current = '';
+    liveTranscriptRef.current = '';
     setIsRecording(true);
     setLiveTranscript('');
+
+    if (recordedAudioUrl) {
+      try { URL.revokeObjectURL(recordedAudioUrl); } catch (e) {}
+      setRecordedAudioUrl(null);
+    }
+
+    // Ensure microphone stream is active if user skipped calibration or track ended
+    if ((!mediaStreamRef.current || mediaStreamRef.current.getAudioTracks().every(t => t.readyState === 'ended')) &&
+        typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaStreamRef.current = stream;
+        setMicPermission(true);
+      } catch (e) {
+        console.warn('Microphone stream unavailable during recording start:', e);
+      }
+    }
 
     // 1. Browser Speech Recognition (Live Speech-to-Text)
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -440,10 +462,17 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
         recognition.onresult = (event: any) => {
           let interim = '';
           for (let i = event.resultIndex; i < event.results.length; ++i) {
-            interim += event.results[i][0].transcript;
+            const segment = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscriptRef.current = `${finalTranscriptRef.current} ${segment}`.trim();
+            } else {
+              interim += segment;
+            }
           }
-          setLiveTranscript(interim);
-          if (onTranscriptChunk) onTranscriptChunk(interim);
+          const combined = `${finalTranscriptRef.current} ${interim}`.trim();
+          liveTranscriptRef.current = combined;
+          setLiveTranscript(combined);
+          if (onTranscriptChunk) onTranscriptChunk(combined);
         };
 
         recognition.onerror = (e: any) => {
@@ -460,14 +489,25 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
     // 2. MediaRecorder for Audio Playback
     if (mediaStreamRef.current && typeof MediaRecorder !== 'undefined') {
       try {
-        const recorder = new MediaRecorder(mediaStreamRef.current);
+        const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        const supportedType = preferredTypes.find(t => MediaRecorder.isTypeSupported?.(t));
+        const recorder = supportedType
+          ? new MediaRecorder(mediaStreamRef.current, { mimeType: supportedType })
+          : new MediaRecorder(mediaStreamRef.current);
+
+        mediaRecorderMimeTypeRef.current = recorder.mimeType || supportedType || 'audio/webm';
+
         recorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunksRef.current.push(e.data);
+          if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data);
         };
         recorder.onstop = () => {
-          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-          const url = URL.createObjectURL(audioBlob);
-          setRecordedAudioUrl(url);
+          if (audioChunksRef.current.length > 0) {
+            const audioBlob = new Blob(audioChunksRef.current, { type: mediaRecorderMimeTypeRef.current });
+            if (audioBlob.size > 0) {
+              const url = URL.createObjectURL(audioBlob);
+              setRecordedAudioUrl(url);
+            }
+          }
         };
         recorder.start(250);
         mediaRecorderRef.current = recorder;
@@ -484,9 +524,10 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
       speechRecognitionRef.current = null;
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      try { mediaRecorderRef.current.requestData(); } catch (e) {}
       try { mediaRecorderRef.current.stop(); } catch (e) {}
     }
-    return liveTranscript;
+    return (liveTranscriptRef.current || liveTranscript).trim();
   };
 
   // Launch Full Interview or Cue Card
@@ -614,52 +655,54 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
   const runEvaluation = async (speechText: string) => {
     setSessionPhase('evaluating');
 
-    // Fallback transcript if learner used silent/simulated mic
-    const evaluatedTranscript = speechText && speechText.trim().length > 15
-      ? speechText
-      : battery.part2.modelBand8Transcript;
+    // Evaluate the candidate's actual recognized speech honestly (never swap with model answer)
+    const evaluatedTranscript = (speechText || '').trim();
+    const actualDuration = Math.max(speakingElapsedSec, 1);
 
     const payload = {
       packageId: selectedBattery,
       mode: selectedMode,
       transcript: evaluatedTranscript,
-      durationSeconds: Math.max(speakingElapsedSec, 110),
+      durationSeconds: actualDuration,
       part2Transcript: evaluatedTranscript,
-      part2DurationSeconds: Math.max(speakingElapsedSec, 110),
+      part2DurationSeconds: actualDuration,
       scratchpadNotes: scratchpadText
     };
 
     try {
       const result = await evaluateSpeaking(payload);
       const resAny = result as any;
+      const baseBand = result.overallBand ?? 0;
+      const wordCount = resAny.wordCount ?? (evaluatedTranscript ? evaluatedTranscript.split(/\s+/).filter(Boolean).length : 0);
+
       const normalizedResult = {
-        overallBand: result.overallBand ?? 7.5,
+        overallBand: baseBand,
         transcribedText: evaluatedTranscript,
         criteriaScores: {
           fluencyCoherence: {
-            band: resAny.criteria?.fluencyAndCoherence?.score ?? resAny.criteriaScores?.fluencyCoherence?.band ?? 7.0,
-            wordsPerMinute: resAny.wpm ?? resAny.criteria?.fluencyAndCoherence?.wpm ?? 125,
+            band: resAny.criteria?.fluencyAndCoherence?.score ?? resAny.fluencyScore ?? baseBand,
+            wordsPerMinute: resAny.wpm ?? resAny.criteria?.fluencyAndCoherence?.wpm ?? 0,
             silentPausesCount: resAny.criteria?.fluencyAndCoherence?.pausesCount ?? 0,
-            continuityPercentage: Math.max(75, 100 - (resAny.criteria?.fluencyAndCoherence?.continuityPenalty ?? 0)),
-            feedback: [resAny.criteria?.fluencyAndCoherence?.feedback || 'Natural pacing maintained with steady flow across thought groups.']
+            continuityPercentage: Math.max(0, 100 - (resAny.criteria?.fluencyAndCoherence?.continuityPenalty ?? (wordCount < 10 ? 60 : 0))),
+            feedback: [resAny.criteria?.fluencyAndCoherence?.feedback || 'Fluency evaluated from recorded speech rate and continuity.']
           },
           lexicalResource: {
-            band: resAny.criteria?.lexicalResource?.score ?? resAny.criteriaScores?.lexicalResource?.band ?? 7.5,
-            uniqueWordsCount: resAny.wordCount ?? 85,
-            typeTokenRatio: resAny.criteria?.lexicalResource?.typeTokenRatio ?? 0.65,
-            awlWordsUsed: resAny.criteria?.lexicalResource?.awlWordsDetected ?? ['cognitive', 'empirical', 'pedagogical', 'hypothesis'],
-            feedback: [resAny.criteria?.lexicalResource?.feedback || 'Effective lexical precision and accurate topic-specific collocations.']
+            band: resAny.criteria?.lexicalResource?.score ?? resAny.lexicalScore ?? baseBand,
+            uniqueWordsCount: wordCount,
+            typeTokenRatio: resAny.criteria?.lexicalResource?.typeTokenRatio ?? 0,
+            awlWordsUsed: resAny.criteria?.lexicalResource?.awlWordsDetected ?? [],
+            feedback: [resAny.criteria?.lexicalResource?.feedback || 'Lexical range evaluated from unique word diversity.']
           },
           grammaticalRangeAccuracy: {
-            band: resAny.criteria?.grammaticalRangeAndAccuracy?.score ?? resAny.criteriaScores?.grammaticalRangeAccuracy?.band ?? 7.5,
-            complexSentenceRatio: resAny.criteria?.grammaticalRangeAndAccuracy?.complexClauseRatio ?? 55,
-            feedback: [resAny.criteria?.grammaticalRangeAndAccuracy?.feedback || 'Sophisticated subordinate structures and relative clauses deployed accurately.']
+            band: resAny.criteria?.grammaticalRangeAndAccuracy?.score ?? resAny.grammarScore ?? baseBand,
+            complexSentenceRatio: resAny.criteria?.grammaticalRangeAndAccuracy?.complexClauseRatio ?? 0,
+            feedback: [resAny.criteria?.grammaticalRangeAndAccuracy?.feedback || 'Grammatical range evaluated from clause complexity.']
           },
           pronunciation: {
-            band: resAny.criteria?.pronunciation?.score ?? resAny.criteriaScores?.pronunciation?.band ?? 7.5,
-            intelligibilityRating: resAny.criteria?.pronunciation?.intelligibilityEstimate ?? 92,
-            chunkingEfficiency: 90,
-            feedback: [resAny.criteria?.pronunciation?.feedback || 'Clear phonological rhythm and thought-group chunking observed.']
+            band: resAny.criteria?.pronunciation?.score ?? resAny.pronunciationScore ?? baseBand,
+            intelligibilityRating: resAny.criteria?.pronunciation?.intelligibilityEstimate ?? (wordCount === 0 ? 0 : 60),
+            chunkingEfficiency: wordCount === 0 ? 0 : wordCount < 10 ? 35 : 85,
+            feedback: [resAny.criteria?.pronunciation?.feedback || 'Pronunciation intelligibility estimated from speech recognition.']
           }
         }
       };
@@ -667,35 +710,34 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
       setSessionPhase('result');
     } catch (err) {
       console.error('Failed to evaluate speaking', err);
-      // Fallback display to ensure UI always presents pedagogical diagnostics
       const fallbackResult = {
-        overallBand: 7.5,
+        overallBand: 0,
         transcribedText: evaluatedTranscript,
         criteriaScores: {
           fluencyCoherence: {
-            band: 7.0,
-            wordsPerMinute: 125,
+            band: 0,
+            wordsPerMinute: 0,
             silentPausesCount: 0,
-            continuityPercentage: 92,
-            feedback: ['Speech exhibited consistent natural cadence with minor self-corrections.']
+            continuityPercentage: 0,
+            feedback: ['Unable to evaluate speech. Please check your microphone and try again.']
           },
           lexicalResource: {
-            band: 8.0,
-            uniqueWordsCount: 78,
-            typeTokenRatio: 0.68,
-            awlWordsUsed: ['cognitive', 'empirical', 'pedagogical', 'hypothesis'],
-            feedback: ['Flexible and sophisticated vocabulary repertoire deployed effectively.']
+            band: 0,
+            uniqueWordsCount: 0,
+            typeTokenRatio: 0,
+            awlWordsUsed: [],
+            feedback: ['No vocabulary sample evaluated.']
           },
           grammaticalRangeAccuracy: {
-            band: 7.5,
-            complexSentenceRatio: 52,
-            feedback: ['Frequent error-free complex sentences with clear clause linkage.']
+            band: 0,
+            complexSentenceRatio: 0,
+            feedback: ['No grammatical structures evaluated.']
           },
           pronunciation: {
-            band: 7.5,
-            intelligibilityRating: 94,
-            chunkingEfficiency: 91,
-            feedback: ['Sustained thought-group pausing and phonological clarity.']
+            band: 0,
+            intelligibilityRating: 0,
+            chunkingEfficiency: 0,
+            feedback: ['No audio speech evaluated.']
           }
         }
       };
@@ -1376,12 +1418,16 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               Audio Playback & Full Transcript:
             </span>
 
-            {recordedAudioUrl && (
-              <audio controls src={recordedAudioUrl} className="w-full h-9 rounded" />
+            {recordedAudioUrl ? (
+              <audio controls preload="metadata" src={recordedAudioUrl} className="w-full h-10 rounded" />
+            ) : (
+              <div className="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">
+                No microphone audio was captured for playback. Make sure you click <strong>Enable Microphone</strong> during setup and allow mic access in your browser.
+              </div>
             )}
 
             <div className="p-4 rounded-xl bg-washi-50 dark:bg-sumi-900 border border-washi-200 dark:border-sumi-800 text-xs text-stone-700 dark:text-stone-300 font-serif leading-relaxed">
-              "{evalResult.transcribedText}"
+              {evalResult.transcribedText ? `"${evalResult.transcribedText}"` : <span className="italic text-stone-400">No speech detected.</span>}
             </div>
           </div>
 
