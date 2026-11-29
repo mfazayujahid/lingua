@@ -265,45 +265,115 @@ flowchart TD
 
 ---
 
+### 2.7 First-Time Guided Onboarding & 60-Second "Aha!" Activation Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Learner as Learner
+    participant UI as Onboarding Wizard Modal
+    participant Engine as Calibration & Next-Step Engine
+    participant Canvas as Vector Stroke Canvas / Diagnostic Runner
+    participant DB as SQLite DB / LocalStorage
+    participant Dash as Dashboard (Screen 1)
+
+    Learner->>UI: Launch App (First Visit / Zero Sessions)
+    UI->>Learner: Step 1: Select Track [🇯🇵 JLPT vs 🇬🇧 IELTS]
+    Learner->>UI: Selects Track (e.g. Japanese JLPT)
+    UI->>Learner: Step 2: Choose Target Level [N5 Beginner ... N1 Advanced]
+    Learner->>UI: Selects N5 (Mulai dari Nol)
+    UI->>Learner: Step 3: Choose Daily Pace [Santai: 5-10m | Standar: 15-20m | Intensif: 30-45m]
+    Learner->>UI: Selects Standar (15-20 min/day)
+    UI->>Canvas: Trigger 60s "Aha!" Activation Micro-Task
+    Canvas->>Learner: Display Interactive First Kana: Trace "あ" on Vector Canvas
+    Learner->>Canvas: Draws Stroke 1, 2, 3 with Hitsujun Guidance
+    Canvas->>Canvas: Validate Vector Accuracy & Direction
+    Canvas->>Learner: Gold Particle Burst: "1 Huruf Berhasil Dikuasai!"
+    Learner->>UI: Click "Lanjut ke Dashboard"
+    UI->>DB: Persist onboarding_completed = true, track, level, pace
+    UI->>Dash: Transition to Dashboard
+    Dash->>Engine: determineNextRecommendedStep()
+    Engine->>Dash: Render State: DAY_ONE_NEWCOMER / NEXT_LESSON
+    Dash->>Learner: Single Hero Card: "Langkah Berikutnya: Unit 1 Partikel Kasus"
+```
+
+---
+
+### 2.8 Single Next Recommended Step Decision Flowchart (Hick's Law Engine)
+
+```mermaid
+flowchart TD
+    Start([User Navigates to Dashboard]) --> CheckOnboarding{Onboarding Completed?}
+    CheckOnboarding -->|No| StateDayOne[State 1: DAY_ONE_NEWCOMER<br>Trigger 60s First-Action Microtask]
+    CheckOnboarding -->|Yes| CheckSRS{srsDueCount > 0?}
+    
+    CheckSRS -->|Yes| StateSRS[State 2: SRS_DUE_BACKLOG<br>Action: Review N Due Flashcards<br>Rationale: Ebbinghaus Decay Prevention]
+    CheckSRS -->|No| CheckMilestone{Completed >= 5 Lessons & No Recent Exam?}
+    
+    CheckMilestone -->|Yes| StateMilestone[State 3: MILESTONE_CHECKPOINT<br>Action: 15-Minute Sectional Mini Mock<br>Rationale: Measure Exam-Condition Retention]
+    CheckMilestone -->|No| StateLesson[State 4: CURRICULUM_NEXT_LESSON<br>Action: Start Earliest Uncompleted Unit<br>Rationale: Systematic Linear Progression]
+    
+    StateDayOne --> RenderHero[Render Single Prominent Hero Card<br>1 High-Contrast Primary CTA Button<br>Cognitive Load Reduced from n=12 to n=1]
+    StateSRS --> RenderHero
+    StateMilestone --> RenderHero
+    StateLesson --> RenderHero
+    
+    RenderHero --> SecondaryRail[Render Compact Sequential Study Loop Rail<br>1. Paham → 2. Latih → 3. Kunci → 4. Uji]
+```
+
+---
+
 ## 3. Screen-by-Screen Blueprint (Core v1)
 
-### Screen 1: Dashboard / Study Hub
+### Screen 1: Dashboard / Study Hub (Low-Cognitive-Load Architecture)
 * **Route**: `/dashboard`
-* **Purpose**: Primary mission control for the learner. Surfaces the **"Next Up (次のおすすめステップ)"** guided pedagogical action, today's critical tasks, SRS backlog, current projected proficiency, and provides global access to the Furigana engine.
+* **Purpose**: Primary mission control for the learner. Designed strictly under **Hick's Law** and Krug's First Law ("Don't Make Me Think"). Completely replaces choice-overload clutter (no competing 3-button roadmap card + 2-button banner + 3-card grid) with **one authoritative "Next Recommended Step" Hero Card**, an intuitive **4-Stage Sequential Study Loop Rail**, and an honest **True 0% Empty State**.
 * **Key UI Components**:
-  * *Global Top Navigation Bar (Navbar)*:
-    * Track Switcher (e.g. `IELTS Academic` $\leftrightarrow$ `JLPT N2`).
-    * **Global Furigana Switch (`ふりがな: ON / OFF`)**: Persistent application-wide toggle controlling phonetic Hiragana subtext rendering across all modules.
-    * Streak Counter (`14 Days`), Daily Goal Progress Bar (`65%`), User Profile / Theme Switcher.
-  * *Next Up (次のおすすめステップ) Hero Banner*:
-    * High-visibility top banner dynamically driven by the **6-Stage Guided Progressive Corridor**:
-      - Current Stage Badge: e.g. `Stage 2: 基本文型 (Core Sentence Structure)` with visual indicator badge `Current (現在)`.
-      - Stage Progress Bar: Visual metric (e.g. `60% Complete - 3 of 5 lessons finished`).
-      - Bite-Sized Immediate Task Summary: `<ruby>指示代名詞<rt>しじだいめいし</rt></ruby> (Demonstratives: これ・それ・あれ) - 15 min`.
-      - Primary CTA Button: Prominent button with label **"ここから始める (Start Here / Continue)"** routing directly into the active lesson runner.
-  * *Score Projection & Milestone Card*: Current Projected Band / Scaled Score Card with confidence interval (e.g., "Projected JLPT N5: 110/180 [Pass Margin: +30]" with Furigana annotations when enabled).
-  * *Quick Action SRS Queue Widget*: Floating card showing due reviews with "Start Review (34 Due)" primary call to action.
-  * *Weak-Spot Radar Alert*: Compact alert card highlighting lowest sub-skill with phonetic subtext (e.g., `<ruby>格助詞<rt>かくじょし</rt></ruby> (Case Particles) — Mastery 52%`).
+  * *Active Track & Milestone Status Ribbon (Top Bar)*:
+    - Subtle, non-intrusive indicator chip displaying active track and target level (e.g. `🇯🇵 JLPT N5 • Target 15 Mnt/Hari` or `🇬🇧 IELTS Academic • Target Band 7.5+`).
+    - Clean "Ubah Target / Jalur" text action that re-opens the calibration modal at any time without resetting study progress.
+    - Persistent Furigana toggle (`ふりがな: ON / OFF`), Theme switcher (Washi / Sumi), and Language switcher (ID / EN).
+  * *First-Time Guided Onboarding Modal (Automatic on First Launch)*:
+    - **Step 1 (Jalur)**: Japanese (JLPT) vs English (IELTS) with clear domain icons.
+    - **Step 2 (Target)**: Level selector with reassurance for beginners (*"Belum bisa membaca Hiragana? Pilih N5"*).
+    - **Step 3 (Komitmen Harian)**: Santai (5–10 mnt), Standar (15–20 mnt), Intensif (30–45 mnt).
+    - **Immediate 60-Second "Aha!" Milestone**: Interactive vector kana tracing (JLPT) or single-item Academic Word List diagnostic (IELTS) providing instant victory and confidence before entering the dashboard.
+    - Dismissable/skippable via "Lewati & Masuk Dashboard".
+  * *Single "Next Recommended Step (Langkah Rekomendasi Utama)" Hero Card*:
+    - **One Unambiguous Primary Action Button**: High-contrast, large touch-target button ($\ge 48\text{px}$) with directional arrow and estimated time.
+    - **Contextual Badge**: Dynamic pill indicating why this action is requested (e.g., `PRIORITAS: KUNCI INGATAN`, `LANGKAH PERTAMA`, `UNIT BERIKUTNYA`).
+    - **Linguistic / Pedagogical Rationale**: 1 plain sentence explaining the cognitive value (e.g., *"Kartu SRS harus di-review hari ini sebelum materi baru agar memori tidak luntur"*).
+    - **Dynamic State Resolution**:
+      1. *State 1 (Day-1 Newcomer)*: `Tulis Huruf Hiragana Pertamamu (あ)` → Primary CTA: `Mulai Latihan Huruf (2 Menit)` [Kanji Canvas].
+      2. *State 2 (SRS Backlog Due)*: `Review 8 Kartu Spaced Repetition yang Jatuh Tempo` → Primary CTA: `Kunci Ingatan Sekarang (~4 Menit)` [SRS Reviewer].
+      3. *State 3 (Curriculum Next Lesson)*: `Unit 1: Partikel Kasus (は, を, に) & Kalimat Dasar` → Primary CTA: `Lanjutkan Pelajaran (~10 Menit)` [Curriculum Runner].
+      4. *State 4 (Milestone Checkpoint)*: `Uji Kemampuan Seksi: Mini Simulasi N5` → Primary CTA: `Mulai Mini Simulasi (15 Menit)` [Exam Runner].
+  * *The 4-Stage Sequential Study Loop Rail (Siklus 4 Tahap Belajar)*:
+    - A compact, horizontal progressive rail below the hero card organizing all secondary tools into a sequential left-to-right journey:
+      1. **1. Paham (Teori & Tata Bahasa)**: Pusat belajar, aturan grammar, dan bank kosakata AWL.
+      2. **2. Latih (Studio Praktik)**: Studio Tulis Kanji & Kana, IELTS Speaking Studio, Writing Studio, Listening Studio.
+      3. **3. Kunci (Review SRS)**: Pengulangan berjarak harian dengan live badge jumlah kartu jatuh tempo.
+      4. **4. Uji (Simulasi Ujian)**: Mini sectional checkpoint dan 5 baterai simulasi ujian resmi JLPT/IELTS.
+  * *Honest Readiness & Habit Gauge*:
+    - Compact, calm progress gauge: Displays authentic `0% Progress` on first login, live study streak, and total acquired words/kanji. Zero synthetic or dummy charts.
 * **User Actions**:
-  * Click "Start SRS Review" $\rightarrow$ Navigates to Screen 3 (`/srs/review`).
-  * Click "Resume Lesson" $\rightarrow$ Navigates to Screen 4 (`/practice/:lessonId`).
-  * Switch Track $\rightarrow$ Reloads dashboard context for alternative language track.
+  * Click Primary Hero CTA $\rightarrow$ Routes directly to the exact recommended practice/review/lesson.
+  * Click any station in the Sequential Study Loop Rail $\rightarrow$ Opens the corresponding module with contextual pre-filtering.
+  * Click "Ubah Target / Jalur" $\rightarrow$ Launches the Onboarding & Calibration Modal.
 * **Data Displayed**:
-  * `streakDays`: Integer (e.g. 14 days).
-  * `srsDueCount`: Integer (e.g. 34 items).
-  * `projectedScore`: Numerical representation + status badge (On Track / At Risk).
-  * `dailyProgress`: Percentage of target daily study minutes completed (e.g. 35/45 min).
+  * `activeTrack`: Current level code (`jlpt_n5` ... `ielts_academic`).
+  * `nextRecommendedStep`: Resolved object from `determineNextRecommendedStep()`.
+  * `srsDueCount`: Exact count of cards needing review today.
+  * `streakDays`: Real continuous study days.
+  * `progressPct`: Authentic completion percentage (strictly 0% on new accounts).
 * **Explicit States**:
   * *Empty (Strict 0% True Empty State Policy)*:
-    * First login or unstarted track $\rightarrow$ All progress bars and metric indicators strictly render **0% (0 / N units completed)**, streak displays **0 Days**, and SRS queue displays **0 cards due**.
-    * **Zero Dummy / Placeholder Data Rule**: No synthetic or mocked progress numbers (e.g., fake 65% completion or simulated score lines) are displayed.
-    * Hero card cleanly displays: *"Welcome to LinguaMastery! No study sessions completed yet (0% Progress). Select your foundational unit or start calibration to begin."*
-    * Primary CTA: *"Begin Lesson 1: Foundational Orientation"*.
-    * SRS Queue widget displays a clean zero-state illustration: *"Review Queue Clear (0 Due)"*.
-  * *Loading*: Skeleton loaders for metric widgets and lesson roadmap.
-  * *Active*: Standard operational dashboard with live counts and active streak.
-  * *Completed*: All daily goals achieved $\rightarrow$ Confetti banner, "Daily Target Met! SRS queue clear. Want extra practice?".
-  * *Error*: Toast notification if SRS queue fails to load; fallback to cached offline summary.
+    - When user has 0 completed units, Hero Card displays State 1 (Day-1 Newcomer) with 2-minute micro-action.
+    - All progress bars strictly render **0% (0 / N units completed)**, streak displays **0 Days**, and SRS queue displays **0 cards due**. Zero fake data.
+  * *Loading*: Minimal skeleton shimmer matching the single hero card shape (no layout shift).
+  * *Active*: Standard operational dashboard with live counts and dynamic hero state.
+  * *Completed*: Daily goal reached → Quiet, respectful affirmation: *"Target harian tercapai. Antrean SRS bersih. Istirahat sejenak atau lanjutkan unit berikutnya."*
+  * *Error*: Graceful offline banner with local cache fallback.
 
 ---
 
@@ -1485,3 +1555,77 @@ On mobile viewports ($< 640	ext{px}$), the desktop top-header collapses into an 
     4. **Sectional Cutoff Safeguard Alert**: If any section scored $< 19$ points, the report displays a prominent red warning: *"Gagal memenuhi batas minimum seksi (19/60) - Ujian dinyatakan Tidak Lulus meskipun skor total mencukupi."*
     5. Sub-criteria diagnostics with radar chart: Vocabulary Breadth, Grammar Accuracy, Reading Speed & Inference, Listening Precision.
     6. Comprehensive question review with correct answers, candidate answers, and linguistic explanations.
+
+---
+
+### 4.32 Guided Onboarding, Single Next-Step Hero & Cognitive Load Reduction Verification
+
+* **Scenario 76: First-Time User Guided Onboarding Modal (Track, Level, Pace)**
+  * **Given** a new learner launches LinguaMastery with `onboarding_completed: false` (or clicks "Ubah Target / Jalur"),
+  * **When** the application hydrates,
+  * **Then**:
+    1. A focused, low-cognitive-load modal overlay renders with 3 sequential calibration steps:
+       - **Step 1 (Pilih Jalur)**: Dual-card selector for `🇯🇵 Bahasa Jepang (JLPT)` and `🇬🇧 Bahasa Inggris (IELTS)`.
+       - **Step 2 (Target Tingkat)**: For Japanese, 5 levels (`N5` Beginner with *"Belum bisa baca Kana? Pilih N5"* through `N1` Advanced); for IELTS, `Academic` vs `General Training` with Band target chips (`6.5`, `7.0`, `7.5+`).
+       - **Step 3 (Komitmen Waktu Harian)**: `Santai (5–10 mnt/hari)`, `Standar (15–20 mnt/hari)`, and `Intensif (30–45 mnt/hari)`.
+    2. A subtle "Lewati & Masuk Dashboard" escape hatch allows immediate entry for experienced learners.
+    3. Completing Step 3 persists `lingua_onboarding_completed: true` and user preferences to `localStorage` and SQLite database.
+
+* **Scenario 77: 60-Second Immediate "Aha!" Activation Milestone**
+  * **Given** a learner completes Step 3 on the Japanese Track,
+  * **When** reaching the onboarding completion milestone,
+  * **Then**:
+    1. An interactive micro-task renders immediately: vector handwriting canvas for foundational Kana `あ` (or Kanji `日`).
+    2. Directional arrows and real-time Hitsujun stroke checking guide the user through strokes 1, 2, and 3.
+    3. Upon completing the final stroke, gold particle burst fires with celebratory sound and message: *"Luar biasa! 1 Huruf berhasil dikuasai!"*.
+    4. Time-to-Value (TTV) is $< 60$ seconds, providing immediate competence and motivation before landing on the dashboard.
+
+* **Scenario 78: Single Next Recommended Step Hero Resolution (Day 1 Newcomer State)**
+  * **Given** a learner lands on the Dashboard (`/dashboard`) with 0 completed units,
+  * **When** the Hick's Law recommendation engine evaluates user state,
+  * **Then**:
+    1. Cognitive load is reduced from $n = 12$ unranked options down to $n = 1$ authoritative primary recommendation.
+    2. The Single Hero Card renders State 1 (`DAY_ONE_NEWCOMER`):
+       - Dynamic Badge: `LANGKAH PERTAMA • FONDASI HURUF` (JLPT) or `LANGKAH PERTAMA • DIAGNOSTIK SINGKAT` (IELTS).
+       - Prominent Title: `Tulis Huruf Hiragana Pertamamu (あ)` or `Kuis Kesiapan IELTS (3 Menit)`.
+       - Pedagogical Rationale: 1 plain sentence explaining why this step matters.
+       - Single Primary CTA Button: High-contrast button ($\ge 48\text{px}$ touch target) labeled `Mulai Latihan Huruf (2 Menit)`.
+    3. Competing 3-button roadmap cards and unranked 3-lesson grids are removed from the primary viewport.
+
+* **Scenario 79: Single Next Recommended Step Hero Resolution (SRS Backlog Due State)**
+  * **Given** a learner has `srsDueCount = 8` due flashcards,
+  * **When** the learner visits the Dashboard,
+  * **Then**:
+    1. The Next-Step Hero prioritizes memory consolidation over new content (State 2: `SRS_DUE_BACKLOG`).
+    2. Dynamic Badge: `PRIORITAS UTAMA • KUNCI INGATAN`.
+    3. Prominent Title: `Review 8 Kartu Spaced Repetition yang Jatuh Tempo`.
+    4. Pedagogical Rationale: *"Materi lama harus dikunci sebelum materi baru agar memori tidak memudar (Ebbinghaus Curve)."*
+    5. Single Primary CTA Button: `Kunci Ingatan Sekarang (~4 Menit)` routing directly to `/srs/review`.
+
+* **Scenario 80: Single Next Recommended Step Hero Resolution (Curriculum Next Lesson State)**
+  * **Given** a learner has cleared all due SRS cards (`srsDueCount = 0`) and has uncompleted curriculum units,
+  * **When** the dashboard renders,
+  * **Then**:
+    1. The Hero Card resolves State 3 (`CURRICULUM_NEXT_LESSON`).
+    2. Title and Unit Index match the earliest uncompleted lesson in the active level roadmap.
+    3. Single Primary CTA Button: `Lanjutkan Pelajaran (~10 Menit)` routing directly to `/practice/:lessonId`.
+
+* **Scenario 81: Progressive Disclosure Navigation & 4-Stage Sequential Study Loop Rail**
+  * **Given** a learner views the dashboard below the Single Hero Card,
+  * **When** exploring secondary practice tools,
+  * **Then**:
+    1. Tools are organized into a sequential 4-station horizontal journey:
+       - `1. Paham (Pusat Belajar & Tata Bahasa)`
+       - `2. Latih (Studio Praktik: Kanji, Speaking, Writing, Listening)`
+       - `3. Kunci (Review SRS Harian)`
+       - `4. Uji (Simulasi Ujian & Mock Exam)`
+    2. Desktop Navbar displays 4 clean primary destinations (`Dashboard`, `Kurikulum`, `Review SRS`, `Simulasi`) with secondary studios accessible via contextual lesson links or consolidated dropdown.
+    3. Mobile Bottom Bar maintains 5 accessible $\ge 48\text{px}$ touch targets within natural thumb reach.
+
+* **Scenario 82: 100% Indonesian Localization & Antialgorithm Atelier Tone**
+  * **Given** the application runs in Indonesian language mode (`language: 'id'`),
+  * **When** inspecting all onboarding dialogs, next-step cards, rationales, and badges,
+  * **Then**:
+    1. 100% of text is localized in natural, authoritative Indonesian.
+    2. The tone reflects an authentic Japanese/British Study Atelier (Dōjō / Academic Atelier), strictly avoiding generic AI SaaS buzzwords (*"seamless"*, *"game-changer"*, *"empower"*), cheerleading punctuation, or synthetic progress meters.
+

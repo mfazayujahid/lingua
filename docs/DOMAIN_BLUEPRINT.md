@@ -1705,6 +1705,267 @@ export interface GuidedRoadmapStageRecord {
 
 ---
 
+### 3.8 Low-Cognitive-Load UX Architecture & Hick's Law Next-Step Recommendation Engine
+
+#### 1. Theoretical Foundation: Hick's Law & The Cognitive Overload Problem
+A catastrophic failure mode in complex educational platforms is **Choice Paralysis** (the Paradox of Choice). According to **Hick's Law**, the cognitive time $T$ required for a human to make a decision is a logarithmic function of the number of competing options $n$:
+$$T = b \cdot \log_2(n + 1)$$
+Where $b$ is an empirical cognitive processing constant. 
+
+When a brand-new learner lands on an application and is simultaneously presented with $n = 12$ unranked, equal-weight choices (e.g., 3 roadmap cards, 2 hero CTAs, 3 recommended lessons, and 4 navigation options), cognitive reaction time and anxiety skyrocket:
+$$T_{12} = b \cdot \log_2(12 + 1) \approx 3.70 \cdot b$$
+This induces **Decision Fatigue**, mental friction, and premature bounce (*"Too many options, I cannot decide what to begin"*). 
+
+Under the **LinguaMastery Low-Cognitive-Load UX Architecture**, we enforce an aggressive reduction from $n = 12$ competing options down to a single authoritative primary recommendation ($n = 1$):
+$$T_{1} = b \cdot \log_2(1 + 1) = 1.00 \cdot b$$
+This yields an immediate **$73\%$ reduction in cognitive decision latency**, transforming confusion into effortless forward momentum.
+
+```
+[ Traditional Complex Dashboard (Overload: n = 12) ]
+┌──────────────────────────────────────────────────────────┐
+│ [Track Switcher] [Level Buttons: N5, N4, N3, N2, N1]    │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ 3-Column Roadmap: [Step 1]   [Step 2]   [Step 3]     │ │
+│ └──────────────────────────────────────────────────────┘ │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ Hero Card: [Explore Curriculum] [Review Vocab (SRS)] │ │
+│ └──────────────────────────────────────────────────────┘ │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ Recommended: [Lesson 1]   [Lesson 2]   [Lesson 3]    │ │
+│ └──────────────────────────────────────────────────────┘ │
+│ Result: Confusion ("What do I do first? Where do I go?")  │
+└──────────────────────────────────────────────────────────┘
+                            │
+                            ▼ Transformed via Hick's Law Engine
+┌──────────────────────────────────────────────────────────┐
+│ [ LinguaMastery Low-Cognitive-Load Architecture (n = 1) ] │
+│                                                          │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ SINGLE "NEXT RECOMMENDED STEP" HERO CARD             │ │
+│ │ ┌──────────────────────────────────────────────────┐ │ │
+│ │ │ 🎯 LANGKAH BERIKUTNYA • STATUS: KUNCI INGATAN     │ │ │
+│ │ │ "Review 8 Kartu Kosakata (SRS) yang Jatuh Tempo" │ │ │
+│ │ │ Estimasi Waktu: ~4 Menit • Kenapa: Cegah Lupa     │ │ │
+│ │ │                                                  │ │ │
+│ │ │ [ 🚀 REVIEW SEKARANG (4 MENIT) ] (High Contrast) │ │ │
+│ │ └──────────────────────────────────────────────────┘ │ │
+│ └──────────────────────────────────────────────────────┘ │
+│                                                          │
+│ ┌──────────────────────────────────────────────────────┐ │
+│ │ SIKLUS BELAJAR BERTAHAP (Progressive Disclosure)     │ │
+│ │ [1. Paham (Teori)] → [2. Latih (Studio)] →           │ │
+│ │ [3. Kunci (SRS)]   → [4. Uji (Simulasi)]             │ │
+│ └──────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────┘
+```
+
+---
+
+#### 2. Deterministic Next-Step Resolution Algorithm (`determineNextRecommendedStep`)
+The application executes a deterministic, four-tier priority state machine on every dashboard mount or state transition to resolve the single primary action card:
+
+```typescript
+export interface NextStepRecommendation {
+  state: 'DAY_ONE_NEWCOMER' | 'SRS_DUE_BACKLOG' | 'CURRICULUM_NEXT_LESSON' | 'MILESTONE_CHECKPOINT';
+  badgeLabelId: string;
+  badgeLabelEn: string;
+  titleId: string;
+  titleEn: string;
+  rationaleId: string;
+  rationaleEn: string;
+  estimatedMinutes: number;
+  ctaTextId: string;
+  ctaTextEn: string;
+  targetView: string;
+  targetParams?: Record<string, any>;
+  accentColor: 'vermilion' | 'indigo' | 'amber' | 'emerald';
+}
+
+export function determineNextRecommendedStep(context: {
+  onboardingCompleted: boolean;
+  activeTrack: LevelCode;
+  srsDueCount: number;
+  completedLessonCount: number;
+  totalLessonCount: number;
+  nextUncompletedLesson?: { id: string; title: string; estimatedMinutes: number; orderIndex: number };
+  recentMockExamCount: number;
+}): NextStepRecommendation {
+  const isJLPT = context.activeTrack.startsWith('jlpt_') || context.activeTrack.startsWith('ja_');
+  
+  // PRIORITY 1: Day 1 Newcomer (Onboarding incomplete or zero progress recorded)
+  if (!context.onboardingCompleted || context.completedLessonCount === 0) {
+    if (isJLPT) {
+      return {
+        state: 'DAY_ONE_NEWCOMER',
+        badgeLabelId: 'Langkah Pertama • Fondasi Huruf',
+        badgeLabelEn: 'First Victory • Character Foundation',
+        titleId: 'Tulis Huruf Hiragana Pertamamu (あ)',
+        titleEn: 'Trace Your First Hiragana Syllable (あ)',
+        rationaleId: 'Kuasai 3 goresan dasar dengan umpan balik urutan goresan (Hitsujun) kaligrafi langsung.',
+        rationaleEn: 'Master the 3 foundational strokes with instant vector calligraphy feedback.',
+        estimatedMinutes: 2,
+        ctaTextId: 'Mulai Latihan Huruf (2 Menit)',
+        ctaTextEn: 'Start Writing Kana (2 Mins)',
+        targetView: 'kanji',
+        targetParams: { category: 'HIRAGANA', char: 'a' },
+        accentColor: 'vermilion'
+      };
+    } else {
+      return {
+        state: 'DAY_ONE_NEWCOMER',
+        badgeLabelId: 'Langkah Pertama • Diagnostik Singkat',
+        badgeLabelEn: 'First Victory • Quick Diagnostic',
+        titleId: 'Cek Kesiapan IELTS: Kuis Orientasi 3 Menit',
+        titleEn: 'IELTS Readiness Check: 3-Minute Orientation Quiz',
+        rationaleId: 'Uji pemahaman dasar kosakata akademik (AWL) untuk kalibrasi modul belajarmu.',
+        rationaleEn: 'Assess core Academic Word List familiarity to calibrate your curriculum.',
+        estimatedMinutes: 3,
+        ctaTextId: 'Mulai Tes Cepat (3 Menit)',
+        ctaTextEn: 'Start Quick Test (3 Mins)',
+        targetView: 'lecture',
+        targetParams: { mode: 'diagnostic_quick' },
+        accentColor: 'indigo'
+      };
+    }
+  }
+
+  // PRIORITY 2: Spaced Repetition Due Backlog (Memory Decay Prevention)
+  // Cognitive Science Rule: Refresh active neural pathways before introducing new material.
+  if (context.srsDueCount > 0) {
+    const estMinutes = Math.max(2, Math.ceil(context.srsDueCount * 0.5));
+    return {
+      state: 'SRS_DUE_BACKLOG',
+      badgeLabelId: 'Prioritas Utama • Kunci Ingatan',
+      badgeLabelEn: 'Primary Priority • Memory Consolidation',
+      titleId: `Review ${context.srsDueCount} Kartu Spaced Repetition yang Jatuh Tempo`,
+      titleEn: `Review ${context.srsDueCount} Due Spaced Repetition Flashcards`,
+      rationaleId: 'Materi lama harus dikunci sebelum materi baru agar memori tidak memudar (Ebbinghaus Curve).',
+      rationaleEn: 'Existing knowledge must be reinforced before new input to prevent memory decay.',
+      estimatedMinutes: estMinutes,
+      ctaTextId: `Kunci Ingatan Sekarang (~${estMinutes} Menit)`,
+      ctaTextEn: `Review Queue Now (~${estMinutes} Mins)`,
+      targetView: 'srs',
+      accentColor: 'amber'
+    };
+  }
+
+  // PRIORITY 3: Milestone Checkpoint & Periodic Readiness Verification
+  // If user completed >= 5 lessons without taking a diagnostic or mock simulation
+  if (context.completedLessonCount > 0 && context.completedLessonCount % 5 === 0 && context.recentMockExamCount === 0) {
+    return {
+      state: 'MILESTONE_CHECKPOINT',
+      badgeLabelId: 'Evaluasi Berkala • Uji Pemahaman',
+      badgeLabelEn: 'Milestone Checkpoint • Sectional Drill',
+      titleId: isJLPT ? 'Uji Kemampuan Seksi: Mini Simulasi N5' : 'Sectional Milestone: Mini IELTS Reading',
+      titleEn: isJLPT ? 'Sectional Milestone: Mini JLPT N5 Drill' : 'Sectional Milestone: Mini IELTS Reading',
+      rationaleId: 'Evaluasi kemajuan belajar di bawah batasan waktu resmi untuk mengukur kesiapan nyata.',
+      rationaleEn: 'Measure retained competencies under official timed constraints to verify progress.',
+      estimatedMinutes: 15,
+      ctaTextId: 'Mulai Mini Simulasi (15 Menit)',
+      ctaTextEn: 'Launch Mini Simulation (15 Mins)',
+      targetView: 'exam',
+      targetParams: { mode: 'mini_checkpoint' },
+      accentColor: 'emerald'
+    };
+  }
+
+  // PRIORITY 4: Linear Curriculum Next Lesson Progression
+  const lesson = context.nextUncompletedLesson || {
+    id: isJLPT ? 'les_n5_gram_1' : 'les_ia_read_1',
+    title: isJLPT ? 'Partikel Kasus & Struktur Kalimat' : 'Academic Reading Passage Heuristics',
+    estimatedMinutes: 10,
+    orderIndex: context.completedLessonCount + 1
+  };
+
+  return {
+    state: 'CURRICULUM_NEXT_LESSON',
+    badgeLabelId: `Pelajaran Berikutnya • Unit ${lesson.orderIndex}`,
+    badgeLabelEn: `Next Up • Unit ${lesson.orderIndex}`,
+    titleId: lesson.title,
+    titleEn: lesson.title,
+    rationaleId: 'Pelajari unit berikutnya sesuai peta jalan terstruktur untuk memperluas kompetensi.',
+    rationaleEn: 'Advance sequentially through the structured roadmap to build cumulative mastery.',
+    estimatedMinutes: lesson.estimatedMinutes || 10,
+    ctaTextId: `Lanjutkan Pelajaran (~${lesson.estimatedMinutes || 10} Menit)`,
+    ctaTextEn: `Continue Lesson (~${lesson.estimatedMinutes || 10} Mins)`,
+    targetView: 'curriculum',
+    targetParams: { lessonId: lesson.id },
+    accentColor: isJLPT ? 'vermilion' : 'indigo'
+  };
+}
+```
+
+---
+
+#### 3. The 3-Step Guided Onboarding & 60-Second "Aha!" Milestone Architecture
+
+##### Step 1: Track Selection (Jalur Belajar)
+* **Goal**: Establish the learner's primary focus without confusing cross-track mixing.
+* **Choices**:
+  1. **Bahasa Jepang (JLPT Track)**: Fondasi Hiragana, Katakana, 2.136 Kanji Jōyō, dan persiapan ujian JLPT N5 hingga N1.
+  2. **Bahasa Inggris (IELTS Track)**: Persiapan Academic & General Training untuk Listening, Reading, Writing, Speaking berstandar Cambridge/British Council.
+* **Microcopy**: *"Pilih fokus belajarmu saat ini. Kamu dapat mengganti atau mempelajari keduanya kapan saja dengan 1 klik."*
+
+##### Step 2: Milestone & Level Calibration (Target Kemampuan)
+* **Japanese Track Calibration**:
+  * `Pemula Mutlak (N5)`: Belum bisa membaca huruf Jepang atau baru mulai.
+  * `Dasar Terarah (N4)`: Sudah hafal Kana dasar, ingin memperkuat tata bahasa dasar.
+  * `Menengah Mandiri (N3)`: Mampu membaca teks sederhana, target percakapan sehari-hari.
+  * `Tingkat Lanjut (N2/N1)`: Target studi atau bekerja di Jepang, butuh bahasa formal/bisnis.
+* **IELTS Track Calibration**:
+  * `IELTS Academic`: Untuk pendaftaran universitas S1/S2 dan registrasi profesi (Target Band 6.5–7.5+).
+  * `IELTS General Training`: Untuk migrasi kerja (Express Entry) dan kehidupan sehari-hari (Target Band 6.0–7.0+).
+
+##### Step 3: Daily Commitment & Habit Pacing (Ritme Harian)
+* **Choices**:
+  1. `Santai`: **5–10 menit/hari** (1 sesi mikro per hari — cocok untuk kesibukan tinggi).
+  2. `Standar (Direkomendasikan)`: **15–20 menit/hari** (1 pelajaran kurikulum + review SRS harian).
+  3. `Intensif`: **30–45 menit/hari** (Pelajaran + Studio Latihan + Simulasi Soal).
+
+##### Immediate 60-Second First-Run "Aha!" Action
+Rather than completing the setup wizard by dropping the learner on an empty dashboard, the onboarding flow finishes with an immediate interactive micro-action:
+* **Japanese Track**: The learner is prompted to write their very first Kana character (`あ` or foundational Kanji `日`) directly on the vector canvas. Upon drawing stroke 1, stroke 2, and stroke 3, the engine validates the stroke with gold sparks and displays: *"Selamat! Kamu telah menyelesaikan goresan pertamamu. 1 Huruf berhasil dikuasai!"*.
+* **IELTS Track**: The learner is presented with a 1-question Academic Sentence Correction or Reading Inference drill. Upon selecting the correct option, the engine provides the Cambridge examiner's distractor rationale: *"Tepat sekali! Kamu sudah memahami trik distraktor IELTS. Kesiapan awalan terkalibrasi!"*.
+* **Psychological Impact**: Time-to-Value (TTV) is $< 60$ seconds. The learner achieves an immediate sense of accomplishment and competence (Bandura Self-Efficacy), dramatically boosting Day-1 retention.
+
+---
+
+#### 4. The 4-Stage Sequential Study Loop ("Learn → Practice → Review → Test")
+To permanently eradicate option paralysis across the application's rich feature set, all 12 deep learning features are organized into an intuitive sequential pipeline (Siklus 4 Tahap):
+
+```
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │               SIKLUS 4 TAHAP BELAJAR (SEQUENTIAL STUDY LOOP)            │
+ ├──────────────────┬──────────────────┬─────────────────┬─────────────────┤
+ │ 1. PAHAM (LEARN) │ 2. LATIH (STUDIO)│ 3. KUNCI (SRS)  │ 4. UJI (TEST)   │
+ ├──────────────────┼──────────────────┼─────────────────┼─────────────────┤
+ │ • Pusat Belajar  │ • Kana & Kanji   │ • FSRS Spaced   │ • Mini Sectional│
+ │   & Tata Bahasa  │   Canvas Studio  │   Repetition    │   Mock Drills   │
+ │ • Teori Membaca  │ • IELTS Speaking │ • Kartu Harian  │ • Full Official │
+ │   & Pola Kalimat │   Audio Studio   │   Jatuh Tempo   │   Mock Battery  │
+ │ • Daftar Kosakata│ • IELTS Academic │ • Penguatan     │ • Lembar Nilai  │
+ │   AWL & N5-N1    │   Writing Studio │   Jangka Panjang│   Resmi & Radar │
+ │                  │ • IELTS Listening│                 │   Kelemahan     │
+ └──────────────────┴──────────────────┴─────────────────┴─────────────────┘
+```
+
+* **Progressive Disclosure Principle**:
+  * Newcomers begin strictly in **Stage 1 (Paham)** and **Stage 2 (Latih)**.
+  * **Stage 3 (Kunci / SRS)** activates automatically once cards are acquired in Stage 1 & 2.
+  * **Stage 4 (Uji / Simulasi)** is suggested when sufficient curricular units are completed, preventing beginners from feeling intimidated by full-length 3-hour mock exams on Day 1.
+
+---
+
+#### 5. Antialgorithm Anti-Default Design: Japanese Atelier & Cambridge Study Aesthetic
+To maintain uncompromising craft and domain authenticity, the UX deliberately avoids generic corporate AI tropes:
+1. **Zero Artificial Cheerleading**: No bouncing cartoon mascots, no hollow slogans (*"Unlock your true potential!"*), and no spammy push notifications.
+2. **Authentic Domain Tone**:
+   - Japanese: Reflects the serenity, quiet discipline, and tactile precision of a Japanese calligraphy workshop (書道道場 *Shodō Dōjō*). Clean washi paper textures (`#FBF9F5`), deep sumi ink accents (`#181615`), and crisp vermilion seals (`#E03131`).
+   - English: Reflects the rigorous, thoughtful environment of a British university reading room or examiner's desk. Cambridge indigo (`#4338CA`), crisp editorial serif typography, and clear rubric parameters.
+3. **True 0% Empty State Integrity**: Zero fake synthetic progress meters. When a user has completed 0 lessons, the app displays an honest, calming 0% with clear guidance on what to do first.
+
+---
+
 ## 4. Information Architecture & Data Entities
 
 ### 4.1 Entity Relationship Diagram
@@ -4457,6 +4718,46 @@ To ensure comprehensive examination readiness across all 5 JLPT levels (N5 throu
 | **Pack 3** | Technology, economic volatility, resources (`枯渇`, `凌駕`, `顕著`) | `〜に相違ない`, `〜をめぐって`, `〜まい` | Corporate AI ethics, renewable offshore wind feasibility | Supply chain conference call, technical manufacturing briefing |
 | **Pack 4** | Psychology, human relations, societal attitudes (`懸念`, `模索`, `躊躇`) | `〜っこない`, `〜つつある`, `〜わりに` | Consumer cognitive biases, multigenerational living arrangements | Customer complaint resolution, architectural exhibition audio |
 | **Pack 5** | Peak comprehensive review across all official 382 N2 kanji | Full synthesis of all 180 N2 grammar patterns | Comparative author stances on cultural globalization | Full authentic 50-minute JEES speed and acoustic distractor simulation |
+
+---
+
+### 5.3 Realistic Seed Data for Guided Onboarding & 60-Second "Aha!" Activation Milestones
+
+#### 5.3.1 Japanese Track (JLPT N5 Day-1 Kickoff Seed: Hiragana あ)
+* **Character**: `あ` | **Syllabary**: Hiragana | **Romaji**: `a` | **Total Strokes**: 3
+* **Phonetic IPA**: `/a/` (Open front unrounded vowel)
+* **Visual Mnemonic**: *"An apple (あ) with a stem on top and a round ribbon wrapping around the body."*
+* **Vector Stroke Geometry & Hitsujun Specification**:
+  | Stroke # | Stroke Classification | Canonical Start $(x,y)$ | Canonical End $(x,y)$ | Expected Angle | Hitsujun Rule & Directional Guidance |
+  | :---: | :--- | :---: | :---: | :---: | :--- |
+  | **1** | Horizontal (横画) | $(200, 280)$ | $(800, 280)$ | $\approx 0^\circ$ | Left-to-right horizontal crossbar with gentle upward swell. |
+  | **2** | Vertical Slanted (縦画) | $(500, 140)$ | $(430, 840)$ | $\approx 100^\circ$ | Top-to-bottom central trunk piercing stroke 1 with slight leftward curve. |
+  | **3** | Complex Loop (曲画・結び) | $(340, 480)$ | $(780, 720)$ | Continuous Arc | Starts left of vertical line, sweeps diagonally down-right, loops over, and balloons into a sweeping right-side belly. |
+* **Instant Positive Reinforcement Message**:
+  - *ID*: *"Luar biasa! Goresan pertamamu presisi. Kamu telah menguasai huruf pertama Hiragana (あ)!"*
+  - *EN*: *"Excellent! Your first strokes are precise. You have mastered your first Hiragana character (あ)!"*
+* **Acquired High-Frequency Vocabulary**:
+  1. `あさ` (朝 - Morning)
+  2. `あめ` (雨 - Rain)
+  3. `あい` (愛 - Love)
+
+---
+
+#### 5.3.2 English Track (IELTS Day-1 Calibration Diagnostic Seed: Academic Word List)
+* **Diagnostic Focus**: Academic Collocation & Register Precision (Band 6.0 vs Band 7.5+ Calibration)
+* **Stimulus Context**: Environmental Economics & Climate Policy
+* **Prompt Sentence**:
+  > *"To achieve net-zero targets by 2040, municipal governments must implement fiscal incentives to ________ greenhouse gas emissions from heavy industrial transport."*
+* **Option Matrix & Distractor Diagnostics**:
+  | Option | Word | Band Calibration | Distractor Analysis & Linguistic Rationale |
+  | :---: | :--- | :---: | :--- |
+  | **A** | **mitigate** *(Correct)* | **Band 7.5–9.0** | Precise Academic Word List (AWL Sublist 2) collocation with "emissions" and "impact". Demonstrates formal academic register. |
+  | **B** | shrink | Band 5.5–6.0 | Informal physical verb; typically applies to garments or physical volumes, not abstract gaseous volumes. |
+  | **C** | lessen | Band 6.0–6.5 | Grammatically plausible but colloquial; rarely appears in formal policy discourse or peer-reviewed literature. |
+  | **D** | drop down | Band 5.0–5.5 | Phrasal verb carrying colloquial spoken tone; strongly penalized in IELTS Academic Writing Task 2 for lack of lexical precision. |
+* **Instant Positive Reinforcement Message**:
+  - *ID*: *"Tepat sekali! 'Mitigate' adalah kosakata akademis level Band 7.5+ untuk mendeskripsikan pengurangan dampak emisi. Analisis ini membantumu menghindari jebakan ragam informal!"*
+  - *EN*: *"Spot on! 'Mitigate' is a Band 7.5+ Academic Word List term for reducing environmental impacts. This diagnostic confirms your readiness for formal academic modules!"*
 
 ---
 
