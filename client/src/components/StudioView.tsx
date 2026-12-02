@@ -12,6 +12,7 @@ import {
 import { useFurigana } from '../context/FuriganaContext';
 import { useLanguage } from '../context/LanguageContext';
 import { WritingStudioView } from './WritingStudioView';
+import { JapaneseFulltextStudioView } from './JapaneseFulltextStudioView';
 
 interface StudioViewProps {
   activeTrack?: LevelCode;
@@ -120,7 +121,12 @@ export const StudioView: React.FC<StudioViewProps> = ({
   if (activeTrack.startsWith('ielts_')) {
     return <WritingStudioView activeTrack={activeTrack} />;
   }
+  return <JapaneseStudioWorkspace activeTrack={activeTrack} />;
+};
 
+const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
+  activeTrack
+}) => {
   const { renderFurigana } = useFurigana();
   const { t, language } = useLanguage();
 
@@ -130,12 +136,17 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const [evaluation, setEvaluation] = useState<WritingEvaluationResult | null>(null);
   const [modelAnswer, setModelAnswer] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'editor' | 'model'>('editor');
+  const [jpStudioTrackTab, setJpStudioTrackTab] = useState<'contextual' | 'sakubun'>('contextual');
   const [loading, setLoading] = useState<boolean>(true);
 
   const isJapanese = activeTrack.startsWith('jlpt_');
 
-  // Load level-specific prompt configuration whenever activeTrack changes
+  // Load level-specific prompt configuration whenever activeTrack changes (for Sakubun tab)
   useEffect(() => {
+    if (jpStudioTrackTab !== 'sakubun') {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setEvaluation(null);
     setModelAnswer(null);
@@ -151,7 +162,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
         console.error('Failed to load prompt config', err);
         setLoading(false);
       });
-  }, [activeTrack]);
+  }, [activeTrack, jpStudioTrackTab]);
 
   // Compute text units (character count for Japanese, word count for English)
   const currentUnitCount = isJapanese
@@ -200,6 +211,36 @@ export const StudioView: React.FC<StudioViewProps> = ({
     }
   };
 
+  if (isJapanese && jpStudioTrackTab === 'contextual') {
+    return (
+      <div className="space-y-4 animate-fadeIn max-w-5xl mx-auto">
+        {/* Progressive Disclosure Switcher: Real-World Contextual Writing (Primary) vs Long-Form Sakubun Essay (Secondary) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-300 dark:border-sumi-800 pb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="jp-studio-tab-contextual"
+              onClick={() => setJpStudioTrackTab('contextual')}
+              className="min-h-[48px] px-3.5 py-2 text-xs font-semibold bg-vermilion-600 text-white rounded-md"
+            >
+              {t('jp_ft.tab_contextual')}
+            </button>
+            <button
+              type="button"
+              data-testid="jp-studio-tab-sakubun"
+              onClick={() => setJpStudioTrackTab('sakubun')}
+              className="min-h-[48px] px-3.5 py-2 text-xs font-semibold bg-washi-200/80 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-700 rounded-md"
+            >
+              {t('jp_ft.tab_sakubun')}
+            </button>
+          </div>
+        </div>
+
+        <JapaneseFulltextStudioView activeTrack={activeTrack} />
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="py-20 text-center space-y-3">
@@ -214,7 +255,27 @@ export const StudioView: React.FC<StudioViewProps> = ({
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fadeIn max-w-5xl mx-auto pb-12">
+    <div className="space-y-6 sm:space-y-8 animate-fadeIn max-w-5xl mx-auto pb-24">
+      {isJapanese && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-washi-300 dark:border-sumi-800 pb-3">
+          <button
+            type="button"
+            data-testid="jp-studio-tab-contextual"
+            onClick={() => setJpStudioTrackTab('contextual')}
+            className="min-h-[48px] px-3.5 py-2 text-xs font-semibold bg-washi-200/80 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-700 rounded-md"
+          >
+            {t('jp_ft.tab_contextual')}
+          </button>
+          <button
+            type="button"
+            data-testid="jp-studio-tab-sakubun"
+            onClick={() => setJpStudioTrackTab('sakubun')}
+            className="min-h-[48px] px-3.5 py-2 text-xs font-semibold bg-vermilion-600 text-white rounded-md"
+          >
+            {t('jp_ft.tab_sakubun')}
+          </button>
+        </div>
+      )}
       {/* Studio Header */}
       <div className="border-b border-washi-300 dark:border-sumi-800 pb-4 sm:pb-5 flex flex-wrap items-center justify-between gap-3">
         <div>

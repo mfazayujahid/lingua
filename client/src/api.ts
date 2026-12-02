@@ -14,7 +14,10 @@ import {
   IELTSWritingPromptStimulus,
   SentenceAnnotation,
   DiagnosticScorecardResult,
-  EssaySubmissionPayload
+  EssaySubmissionPayload,
+  JapaneseFulltextAttemptRecord,
+  JapaneseFulltextAttemptPayload,
+  JapaneseFulltextScenarioCompletion
 } from '../../shared/types';
 import { AUTHENTIC_WRITING_PROMPTS, analyzeEssayLocally } from './data/writingPromptsData';
 import staticDatabase from './data/staticDatabase.json';
@@ -1655,4 +1658,182 @@ export async function fetchWritingSubmissionById(id: string): Promise<any> {
   }
   const local = getLocalWritingSubmissions().find(s => s.submissionId === id);
   return local || null;
+}
+
+// =========================================================================
+// Stage 3: Full-Text Japanese Writing Studio (Offline-First + SQLite Sync)
+// =========================================================================
+
+const JP_FULLTEXT_STORAGE_KEY = 'lingua_jp_fulltext_attempts';
+const JP_FULLTEXT_MODE_B_PASS = 70;
+
+function getLocalJapaneseFulltextAttempts(): JapaneseFulltextAttemptRecord[] {
+  try {
+    const raw = localStorage.getItem(JP_FULLTEXT_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalJapaneseFulltextAttempt(record: JapaneseFulltextAttemptRecord) {
+  try {
+    const existing = getLocalJapaneseFulltextAttempts();
+    const updated = [record, ...existing.filter(item => item.id !== record.id)].slice(0, 200);
+    localStorage.setItem(JP_FULLTEXT_STORAGE_KEY, JSON.stringify(updated));
+  } catch (err) {
+    console.warn('Failed to persist Japanese fulltext attempt locally', err);
+  }
+}
+
+export function buildJapaneseFulltextCompletionMap(
+  attempts: JapaneseFulltextAttemptRecord[]
+): Record<string, JapaneseFulltextScenarioCompletion> {
+  const map: Record<string, JapaneseFulltextScenarioCompletion> = {};
+
+  for (const attempt of attempts) {
+    let summary = map[attempt.scenarioId];
+    if (!summary) {
+      summary = {
+        scenarioId: attempt.scenarioId,
+        modeACompleted: false,
+        modeBCompleted: false,
+        bestModeAScore: null,
+        bestModeBScore: null,
+        attemptsCount: 0,
+        lastCompletedAt: null
+      };
+      map[attempt.scenarioId] = summary;
+    }
+
+    summary.attemptsCount += 1;
+    if (!summary.lastCompletedAt || attempt.completedAt > summary.lastCompletedAt) {
+      summary.lastCompletedAt = attempt.completedAt;
+    }
+
+    if (attempt.mode === 'mode_a_handwriting') {
+      summary.modeACompleted = true;
+      summary.bestModeAScore =
+        summary.bestModeAScore === null
+          ? attempt.compositeScore
+          : Math.max(summary.bestModeAScore, attempt.compositeScore);
+    } else if (attempt.mode === 'mode_b_composition') {
+      if (attempt.compositeScore >= JP_FULLTEXT_MODE_B_PASS) {
+        summary.modeBCompleted = true;
+      }
+      summary.bestModeBScore =
+        summary.bestModeBScore === null
+          ? attempt.compositeScore
+          : Math.max(summary.bestModeBScore, attempt.compositeScore);
+    }
+  }
+
+  return map;
+}
+
+export async function fetchJapaneseFulltextAttempts(
+  scenarioId?: string,
+  userId = 'user_001'
+): Promise<{
+  attempts: JapaneseFulltextAttemptRecord[];
+  completionByScenario: Record<string, JapaneseFulltextScenarioCompletion>;
+}> {
+  const localAttempts = getLocalJapaneseFulltextAttempts();
+  try {
+    const params = new URLSearchParams({ userId });
+    if (scenarioId) params.set('scenarioId', scenarioId);
+    const res = await fetch(`${BASE_URL}/writing/fulltext/attempts?${params.toString()}`);
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      const data = await res.json();
+      if (Array.isArray(data.attempts)) {
+        // Merge remote + any offline-only local attempts so local progress is never lost
+        const mergedById = new Map<string, JapaneseFulltextAttemptRecord>();
+        for (const item of data.attempts as JapaneseFulltextAttemptRecord[]) {
+          mergedById.set(item.id, item);
+        }
+        for (const item of localAttempts) {
+          if (!scenarioId || item.scenarioId === scenarioId) {
+            if (!mergedById.has(item.id)) {
+              mergedById.set(item.id, item);
+            }
+          }
+        }
+        const mergedAttempts = Array.from(mergedById.values()).sort((a, b) =>
+          b.completedAt.localeCompare(a.completedAt)
+        );
+        return {
+          attempts: mergedAttempts,
+          completionByScenario: buildJapaneseFulltextCompletionMap(mergedAttempts)
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('Backend fetchJapaneseFulltextAttempts unavailable, using localStorage mirror', err);
+  }
+
+  const filteredLocal = scenarioId
+    ? localAttempts.filter(a => a.scenarioId === scenarioId)
+    : localAttempts;
+  return {
+    attempts: filteredLocal,
+    completionByScenario: buildJapaneseFulltextCompletionMap(filteredLocal)
+  };
+}
+
+export async function submitJapaneseFulltextAttempt(
+  payload: JapaneseFulltextAttemptPayload
+): Promise<{
+  attempt: JapaneseFulltextAttemptRecord;
+  srsUpdatedCount: number;
+  offlineSaved: boolean;
+}> {
+  const nowIso = new Date().toISOString();
+  const fallbackRecord: JapaneseFulltextAttemptRecord = {
+    id: `jpft_local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    userId: payload.userId || 'user_001',
+    scenarioId: payload.scenarioId,
+    jlptLevel: payload.jlptLevel,
+    mode: payload.mode,
+    submittedText: payload.submittedText.trim(),
+    compositeScore: Math.round(payload.compositeScore * 100) / 100,
+    registerScore: payload.registerScore ?? null,
+    keyPointsMatched: payload.keyPointsMatched ?? null,
+    keyPointsTotal: payload.keyPointsTotal ?? null,
+    writableCharsCompleted: payload.writableCharsCompleted ?? null,
+    completedAt: nowIso
+  };
+
+  try {
+    const res = await fetch(`${BASE_URL}/writing/fulltext/attempt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      const data = await res.json();
+      const saved: JapaneseFulltextAttemptRecord = data.attempt || {
+        ...fallbackRecord,
+        id: data.id || fallbackRecord.id,
+        completedAt: data.completedAt || nowIso
+      };
+      saveLocalJapaneseFulltextAttempt(saved);
+      return {
+        attempt: saved,
+        srsUpdatedCount: typeof data.srsUpdatedCount === 'number' ? data.srsUpdatedCount : 0,
+        offlineSaved: false
+      };
+    }
+  } catch (err) {
+    console.warn('Backend submitJapaneseFulltextAttempt unavailable, persisting locally', err);
+  }
+
+  saveLocalJapaneseFulltextAttempt(fallbackRecord);
+  return {
+    attempt: fallbackRecord,
+    srsUpdatedCount: 0,
+    offlineSaved: true
+  };
 }
