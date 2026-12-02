@@ -705,9 +705,12 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
     setCellViolations(0);
     setStrokeFeedback(null);
     setCells(prev =>
-      prev.map((c, i) =>
-        i === idx && c.status === 'pending' ? { ...c, status: 'active' } : c
-      )
+      prev.map((c, i) => {
+        if (i === idx) {
+          return c.status === 'pending' ? { ...c, status: 'active' as const } : c;
+        }
+        return c.status === 'active' ? { ...c, status: 'pending' as const } : c;
+      })
     );
   };
 
@@ -1011,14 +1014,16 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
               aria-selected={studioMode === 'mode_a'}
               data-testid="mode-a-tab"
               onClick={() => setStudioMode('mode_a')}
-              className={`min-h-[48px] px-3 py-2 text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+              className={`min-h-[48px] px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                 studioMode === 'mode_a'
                   ? 'bg-stone-900 dark:bg-washi-100 text-washi-50 dark:text-sumi-950'
                   : 'text-stone-700 dark:text-stone-300 hover:bg-washi-200/70 dark:hover:bg-sumi-800'
               }`}
             >
               <PenTool className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{t('jp_ft.mode_a_tab')}</span>
+              <span className="whitespace-normal leading-tight text-center sm:whitespace-nowrap">
+                {t('jp_ft.mode_a_tab')}
+              </span>
             </button>
             <button
               type="button"
@@ -1026,14 +1031,16 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
               aria-selected={studioMode === 'mode_b'}
               data-testid="mode-b-tab"
               onClick={() => setStudioMode('mode_b')}
-              className={`min-h-[48px] px-3 py-2 text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1.5 ${
+              className={`min-h-[48px] px-2.5 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold rounded-md transition-colors flex items-center justify-center gap-1.5 ${
                 studioMode === 'mode_b'
                   ? 'bg-stone-900 dark:bg-washi-100 text-washi-50 dark:text-sumi-950'
                   : 'text-stone-700 dark:text-stone-300 hover:bg-washi-200/70 dark:hover:bg-sumi-800'
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{t('jp_ft.mode_b_tab')}</span>
+              <span className="whitespace-normal leading-tight text-center sm:whitespace-nowrap">
+                {t('jp_ft.mode_b_tab')}
+              </span>
             </button>
           </div>
         </div>

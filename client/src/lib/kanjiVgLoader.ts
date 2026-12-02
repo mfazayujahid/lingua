@@ -2,6 +2,7 @@
 // High-fidelity [0, 1000]^2 coordinate space
 // Pre-bundled with 100% of all 2,136 official Jōyō Kanji
 import { StrokeDefinition } from '../../../shared/types';
+import { computeTrajectoryAngleDeg, sampleSvgPathPoints } from './strokeValidator';
 
 interface CompactStrokeEntry {
   p: string; // SVG path
@@ -62,12 +63,28 @@ export function sanitizeChar(charOrId: string): string {
 function hydrateStrokes(compactStrokes: CompactStrokeEntry[]): StrokeDefinition[] {
   return compactStrokes.map((s, idx) => {
     const meta = TYPE_MAP[s.t] || TYPE_MAP['h'];
+    let endPoint: [number, number] = s.e;
+    let primaryAngleDeg = s.a;
+    // Correct precomputed endpoints for KanjiVG paths containing smooth cubic commands (S/s)
+    if (/[Ss]/.test(s.p)) {
+      const sampled = sampleSvgPathPoints(s.p, 16);
+      if (sampled.length >= 2) {
+        const last = sampled[sampled.length - 1];
+        endPoint = [Math.round(last.x), Math.round(last.y)];
+        primaryAngleDeg = Math.round(
+          computeTrajectoryAngleDeg(
+            { x: s.s[0], y: s.s[1] },
+            { x: endPoint[0], y: endPoint[1] }
+          )
+        );
+      }
+    }
     return {
       strokeIndex: idx + 1,
       svgPath: s.p,
       startPoint: s.s,
-      endPoint: s.e,
-      primaryAngleDeg: s.a,
+      endPoint,
+      primaryAngleDeg,
       strokeType: meta.type,
       directionalHint: meta.hint,
       pedagogicalRule: meta.rule

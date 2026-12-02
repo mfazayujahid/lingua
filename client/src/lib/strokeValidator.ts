@@ -102,54 +102,138 @@ export function sampleSvgPathPoints(d: string, samples = 32): StrokePoint[] {
     } catch {}
   }
 
-  // Fallback pure JS cubic bezier sampler (works in Node.js & headless environments)
+  // Fallback pure JS Bezier sampler (works in Node.js & headless environments)
+  // Supports M/m, L/l, H/h, V/v, C/c, S/s, Q/q, Z/z and resamples equidistantly by arc length
   let currX = 0, currY = 0;
+  let lastCpX = 0, lastCpY = 0;
+  let prevCmd = '';
   const points: StrokePoint[] = [];
-  const regex = /([MmLlCcSsHhVvZz])([^MmLlCcSsHhVvZz]*)/g;
+  const regex = /([MmLlCcSsQqHhVvZz])([^MmLlCcSsQqHhVvZz]*)/g;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(d)) !== null) {
     const cmd = match[1];
-    const rawArgs = match[2].match(/-?[0-9]+(?:\.[0-9]+)?/g);
+    const rawArgs = match[2].match(/-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi);
     if (!rawArgs && cmd !== 'Z' && cmd !== 'z') continue;
     const args = (rawArgs || []).map(Number);
-    if (cmd === 'M') { currX = args[0]; currY = args[1]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'm') { currX += args[0]; currY += args[1]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'L') { currX = args[0]; currY = args[1]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'l') { currX += args[0]; currY += args[1]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'H') { currX = args[0]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'h') { currX += args[0]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'V') { currY = args[0]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'v') { currY += args[0]; points.push({ x: currX, y: currY }); }
-    else if (cmd === 'C') {
-      for (let i = 0; i < args.length; i += 6) {
-        const p0x = currX, p0y = currY, p1x = args[i], p1y = args[i + 1], p2x = args[i + 2], p2y = args[i + 3], p3x = args[i + 4], p3y = args[i + 5];
-        for (let t = 0.2; t <= 1; t += 0.2) {
+
+    if (cmd === 'M') {
+      currX = args[0]; currY = args[1];
+      points.push({ x: currX, y: currY });
+      for (let i = 2; i + 1 < args.length; i += 2) {
+        currX = args[i]; currY = args[i + 1];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'm') {
+      currX += args[0]; currY += args[1];
+      points.push({ x: currX, y: currY });
+      for (let i = 2; i + 1 < args.length; i += 2) {
+        currX += args[i]; currY += args[i + 1];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'L') {
+      for (let i = 0; i + 1 < args.length; i += 2) {
+        currX = args[i]; currY = args[i + 1];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'l') {
+      for (let i = 0; i + 1 < args.length; i += 2) {
+        currX += args[i]; currY += args[i + 1];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'H') {
+      for (let i = 0; i < args.length; i++) {
+        currX = args[i];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'h') {
+      for (let i = 0; i < args.length; i++) {
+        currX += args[i];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'V') {
+      for (let i = 0; i < args.length; i++) {
+        currY = args[i];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'v') {
+      for (let i = 0; i < args.length; i++) {
+        currY += args[i];
+        points.push({ x: currX, y: currY });
+      }
+      lastCpX = currX; lastCpY = currY;
+    } else if (cmd === 'C' || cmd === 'c') {
+      const isRel = cmd === 'c';
+      for (let i = 0; i + 5 < args.length; i += 6) {
+        const p0x = currX, p0y = currY;
+        const p1x = isRel ? currX + args[i] : args[i];
+        const p1y = isRel ? currY + args[i + 1] : args[i + 1];
+        const p2x = isRel ? currX + args[i + 2] : args[i + 2];
+        const p2y = isRel ? currY + args[i + 3] : args[i + 3];
+        const p3x = isRel ? currX + args[i + 4] : args[i + 4];
+        const p3y = isRel ? currY + args[i + 5] : args[i + 5];
+        for (let step = 1; step <= 10; step++) {
+          const t = step / 10;
           const u = 1 - t;
           points.push({
             x: u * u * u * p0x + 3 * u * u * t * p1x + 3 * u * t * t * p2x + t * t * t * p3x,
             y: u * u * u * p0y + 3 * u * u * t * p1y + 3 * u * t * t * p2y + t * t * t * p3y
           });
         }
+        lastCpX = p2x; lastCpY = p2y;
         currX = p3x; currY = p3y;
       }
-    } else if (cmd === 'c') {
-      for (let i = 0; i < args.length; i += 6) {
+    } else if (cmd === 'S' || cmd === 's') {
+      const isRel = cmd === 's';
+      for (let i = 0; i + 3 < args.length; i += 4) {
         const p0x = currX, p0y = currY;
-        const p1x = currX + args[i], p1y = currY + args[i + 1];
-        const p2x = currX + args[i + 2], p2y = currY + args[i + 3];
-        const p3x = currX + args[i + 4], p3y = currY + args[i + 5];
-        for (let t = 0.2; t <= 1; t += 0.2) {
+        const hasCubicPrev = ['C', 'c', 'S', 's'].includes(prevCmd) || i > 0;
+        const p1x = hasCubicPrev ? 2 * currX - lastCpX : currX;
+        const p1y = hasCubicPrev ? 2 * currY - lastCpY : currY;
+        const p2x = isRel ? currX + args[i] : args[i];
+        const p2y = isRel ? currY + args[i + 1] : args[i + 1];
+        const p3x = isRel ? currX + args[i + 2] : args[i + 2];
+        const p3y = isRel ? currY + args[i + 3] : args[i + 3];
+        for (let step = 1; step <= 10; step++) {
+          const t = step / 10;
           const u = 1 - t;
           points.push({
             x: u * u * u * p0x + 3 * u * u * t * p1x + 3 * u * t * t * p2x + t * t * t * p3x,
             y: u * u * u * p0y + 3 * u * u * t * p1y + 3 * u * t * t * p2y + t * t * t * p3y
           });
         }
+        lastCpX = p2x; lastCpY = p2y;
         currX = p3x; currY = p3y;
+      }
+    } else if (cmd === 'Q' || cmd === 'q') {
+      const isRel = cmd === 'q';
+      for (let i = 0; i + 3 < args.length; i += 4) {
+        const p0x = currX, p0y = currY;
+        const p1x = isRel ? currX + args[i] : args[i];
+        const p1y = isRel ? currY + args[i + 1] : args[i + 1];
+        const p2x = isRel ? currX + args[i + 2] : args[i + 2];
+        const p2y = isRel ? currY + args[i + 3] : args[i + 3];
+        for (let step = 1; step <= 10; step++) {
+          const t = step / 10;
+          const u = 1 - t;
+          points.push({
+            x: u * u * p0x + 2 * u * t * p1x + t * t * p2x,
+            y: u * u * p0y + 2 * u * t * p1y + t * t * p2y
+          });
+        }
+        lastCpX = p1x; lastCpY = p1y;
+        currX = p2x; currY = p2y;
       }
     }
+    prevCmd = cmd;
   }
-  return points;
+  return points.length > 1 ? resampleStroke(points, samples) : points;
 }
 
 /**
@@ -227,42 +311,10 @@ export function validateDrawnStroke(
     };
   }
 
-  // 2. OUT OF ORDER DETECTION:
-  if (currentExpectedIndex < allStrokes.length) {
-    for (let j = currentExpectedIndex + 1; j <= allStrokes.length; j++) {
-      const futureStroke = allStrokes.find(s => s.strokeIndex === j);
-      if (!futureStroke) continue;
-
-      const fStartDist = Math.hypot(pStart.x - futureStroke.startPoint[0], pStart.y - futureStroke.startPoint[1]);
-      const fEndDist = Math.hypot(pEnd.x - futureStroke.endPoint[0], pEnd.y - futureStroke.endPoint[1]);
-      const fTargetAngle = computeTrajectoryAngleDeg(
-        { x: futureStroke.startPoint[0], y: futureStroke.startPoint[1] },
-        { x: futureStroke.endPoint[0], y: futureStroke.endPoint[1] }
-      );
-      const fAngleDiff = angularDiffDeg(drawnAngle, fTargetAngle);
-
-      if (fStartDist < 140 && fEndDist < 140 && fAngleDiff < 45) {
-        return {
-          isValid: false,
-          status: 'out_of_order',
-          message: isId
-            ? `Urutan Salah! Tarik Goresan ${currentExpectedIndex} terlebih dahulu.`
-            : `Out of Order! Please draw Stroke ${currentExpectedIndex} first.`,
-          matchedStrokeIndex: j,
-          geometryScore: 50,
-          animatedGuide: {
-            start: targetStroke.startPoint,
-            end: targetStroke.endPoint,
-            pedagogicalRule: targetStroke.pedagogicalRule
-          }
-        };
-      }
-    }
-  }
-
-  // 3. STRICT ENDPOINT PROXIMITY VERIFICATION:
-  // Both start and end points MUST be near the target endpoints!
-  // Maximum tolerance: start <= 160 units, end <= 180 units.
+  // 2. EVALUATE CURRENT EXPECTED STROKE FIRST (Endpoints -> Angle -> Curvature):
+  // Evaluate currentExpectedIndex BEFORE checking future strokes so valid strokes
+  // near parallel/adjacent strokes (e.g. Dakuten ゛ or parallel-bar Kanji like 曜/朝/駅)
+  // are never falsely rejected as out_of_order.
   const startThreshold = 160;
   const endThreshold = 180;
 
@@ -270,11 +322,13 @@ export function validateDrawnStroke(
   const isStartClose = distStartToStart <= startThreshold;
   const isEndClose = distEndToEnd <= endThreshold;
 
+  let expectedFailure: ValidationOutcome | null = null;
+
   if (isDotStroke) {
     // Dot strokes are small marks where start & end are near identical
     const dotPassed = (isStartClose && isEndClose) || (distStartToStart <= 180 && distEndToEnd <= 200);
     if (!dotPassed) {
-      return {
+      expectedFailure = {
         isValid: false,
         status: 'shape_mismatch',
         message: isId
@@ -292,7 +346,7 @@ export function validateDrawnStroke(
     // Non-dot strokes: BOTH start and end MUST satisfy threshold.
     // Zero bypass for single-endpoint matching!
     if (!isStartClose || !isEndClose) {
-      return {
+      expectedFailure = {
         isValid: false,
         status: 'shape_mismatch',
         message: isId
@@ -308,11 +362,11 @@ export function validateDrawnStroke(
     }
   }
 
-  // 4. TRAJECTORY ANGLE VERIFICATION:
+  // 3. TRAJECTORY ANGLE VERIFICATION:
   // <= 45 degrees for straight/diagonal strokes, <= 65 degrees for curved/hook strokes
   const maxAllowedAngleDiff = ['hook'].includes(targetStroke.strokeType) ? 65 : (isDotStroke ? 85 : 45);
-  if (angleDiff > maxAllowedAngleDiff) {
-    return {
+  if (!expectedFailure && angleDiff > maxAllowedAngleDiff) {
+    expectedFailure = {
       isValid: false,
       status: 'shape_mismatch',
       message: isId
@@ -327,9 +381,9 @@ export function validateDrawnStroke(
     };
   }
 
-  // 5. TRAJECTORY CURVATURE & MIDPOINT FIDELITY:
+  // 4. TRAJECTORY CURVATURE & MIDPOINT FIDELITY:
   // Prevents random straight lines from passing curved strokes (e.g. stroke 3 of 'あ')
-  if (targetStroke.svgPath && !isDotStroke) {
+  if (!expectedFailure && targetStroke.svgPath && !isDotStroke) {
     const chordMidX = (tStart.x + tEnd.x) / 2;
     const chordMidY = (tStart.y + tEnd.y) / 2;
 
@@ -346,7 +400,7 @@ export function validateDrawnStroke(
 
         // If the user drew a straight line across (near chord midpoint, far from target curve midpoint)
         if (distDrawnToTargetMid > 220 || (distDrawnToChordMid < 75 && distDrawnToTargetMid > 160)) {
-          return {
+          expectedFailure = {
             isValid: false,
             status: 'shape_mismatch',
             message: isId
@@ -362,6 +416,59 @@ export function validateDrawnStroke(
         }
       }
     }
+  }
+
+  // 5. OUT OF ORDER DETECTION (only if drawn stroke FAILED currentExpectedIndex):
+  if (expectedFailure) {
+    if (currentExpectedIndex < allStrokes.length) {
+      const expectedTotalDist = distStartToStart + distEndToEnd;
+      let bestFutureIndex: number | null = null;
+      let bestFutureTotalDist = Infinity;
+
+      for (let j = currentExpectedIndex + 1; j <= allStrokes.length; j++) {
+        const futureStroke = allStrokes.find(s => s.strokeIndex === j);
+        if (!futureStroke) continue;
+
+        const fStartDist = Math.hypot(pStart.x - futureStroke.startPoint[0], pStart.y - futureStroke.startPoint[1]);
+        const fEndDist = Math.hypot(pEnd.x - futureStroke.endPoint[0], pEnd.y - futureStroke.endPoint[1]);
+        const fTargetAngle = computeTrajectoryAngleDeg(
+          { x: futureStroke.startPoint[0], y: futureStroke.startPoint[1] },
+          { x: futureStroke.endPoint[0], y: futureStroke.endPoint[1] }
+        );
+        const fAngleDiff = angularDiffDeg(drawnAngle, fTargetAngle);
+        const fTotalDist = fStartDist + fEndDist;
+
+        if (
+          fStartDist < 140 &&
+          fEndDist < 140 &&
+          fAngleDiff < 45 &&
+          fTotalDist < expectedTotalDist &&
+          fTotalDist < bestFutureTotalDist
+        ) {
+          bestFutureIndex = j;
+          bestFutureTotalDist = fTotalDist;
+        }
+      }
+
+      if (bestFutureIndex !== null) {
+        return {
+          isValid: false,
+          status: 'out_of_order',
+          message: isId
+            ? `Urutan Salah! Tarik Goresan ${currentExpectedIndex} terlebih dahulu.`
+            : `Out of Order! Please draw Stroke ${currentExpectedIndex} first.`,
+          matchedStrokeIndex: bestFutureIndex,
+          geometryScore: 50,
+          animatedGuide: {
+            start: targetStroke.startPoint,
+            end: targetStroke.endPoint,
+            pedagogicalRule: targetStroke.pedagogicalRule
+          }
+        };
+      }
+    }
+
+    return expectedFailure;
   }
 
   // 6. STROKE ACCEPTED:
