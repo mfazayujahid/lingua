@@ -4776,4 +4776,400 @@ To ensure comprehensive examination readiness across all 5 JLPT levels (N5 throu
    * Real-time verification runs in $< 5\text{ms}$ on the client thread, evaluating start/end anchors, tangent vector orientation, and DTW distance before updating the Hitsujun state machine and transmitting session telemetry to `/api/writing/stroke-attempt`.
 
 ---
+*End of Core Domain Blueprint (Sections 1–6).*
+
+---
+
+## 7. Real-World Japanese Full-Text Writing Studio (Option 3 — Unified Mode A & Mode B)
+
+### 7.1 Architectural Vision, Scope & Anti-Generic Craft (`antialgorithm`)
+
+Prior to Stage 2, LinguaMastery split Japanese writing practice into two disconnected extremes: `KanjiCanvasView` drilled isolated single characters (1 Kana or 1 Kanji at a time), while `StudioView` offered long-form academic essay composition (`作文・小論文`). In real Japanese communication, however, learners first need to read and write **complete messages, chat replies, daily diaries (*nikki*), workplace emails (*mēru*), and formal letters (*tegami*)** with appropriate social register (*taigū hyōgen*).
+
+**Option 3 (Unified Real-World Japanese Full-Text Writing Studio)** bridges this gap inside the Japanese Track (`ja_jlpt`, strictly isolated from `ielts_academic` / `ielts_general` — zero cross-track leakage):
+
+1. **Mode A — Guided Multi-Character Handwriting (`MODE_A_HANDWRITING`)**:
+   * Reuses the existing `92` canonical Kana vectors (`client/src/data/kanaSeeds.ts`), `2,136` Jōyō Kanji vectors (`client/src/data/joyoVectors.json` loaded via `client/src/lib/kanjiVgLoader.ts`), and the 64-point `[0, 1000]^2` Hitsujun validator (`client/src/lib/strokeValidator.ts`).
+   * Learners handwrite a complete real-world Japanese text character-by-character across an interactive **Message Strip** (for chat scenarios) or **Genkōyōshi Grid (原稿用紙)** (for diary/email/letter scenarios), with automatic cursor advancement, automatic stamping of punctuation/elongation marks, toggleable Ghost Guide / Stroke Numbers / Furigana + Romaji / Meaning Hint, and full-sentence Japanese TTS playback upon completion.
+2. **Mode B — Real-World Chat & Letter Composition (`MODE_B_COMPOSITION`)**:
+   * Learners compose their own Japanese reply inside an authentic **LINE-style Chat Thread** (with sender avatar badge, timestamp, and `既読` read marker) or a structured **Japanese Letterhead (*Binsen* 便箋)** split into Opening (`宛名・挨拶`), Body (`本文`), and Closing (`結び・署名`).
+   * Provides clickable **Phrase & Vocabulary Bank Chips**, real-time **Register Awareness** (`CASUAL` / `POLITE` / `FORMAL_KEIGO`), an instant **client-side deterministic rubric evaluator** ($< 10\text{ms}$, zero LLM dependency), and an annotated **Model Reply** with Furigana.
+3. **Unified Mode Switch & Model Handoff**:
+   * Every scenario supports a 1-click segmented switch between **Mode A (Handwrite the Model Reply)** and **Mode B (Compose Your Own Reply)**, plus a direct *"Handwrite Model Reply in Mode A"* CTA inside Mode B's Model Answer drawer.
+
+#### Anti-Default Design Guardrails (`antialgorithm`)
+* **Layout from the Writing Medium**: Never wrap the studio in a generic 4-KPI stat card dashboard or form-builder grid. Chat scenarios render as an authentic Japanese messaging thread; diary and letter scenarios render as ruled *washi* / *genkōyōshi* stationery (`#FBF9F5` light / `#181614` dark *sumi*).
+* **Ink & Stamp Physics**: Character completion in Mode A triggers a crisp vermilion *hanko* (`完` / `印`) ink lock into the strip cell; Mode B register warnings use editorial red/amber marginalia underlines rather than popup confetti or hype banners.
+* **No Synthetic Cheerleading**: Feedback explains exact linguistic mechanics (e.g., *"Akhiran `〜だ` pada kalimat ke-2 bergeser ke ragam kasual di tengah pesan sopan `〜です/ます`"*), never generic praise filler.
+
+---
+
+### 7.2 Japanese Sociolinguistic Register & Real-World Format Taxonomy
+
+#### 7.2.1 Three-Tier Register System (*Taigū Hyōgen* 待遇表現)
+
+| Register Code | Japanese Name | Indonesian Label | English Label | Canonical Predicate & Lexical Signatures | Disallowed / Drift Patterns |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`CASUAL`** | 普通体・タメ口 | Kasual / Akrab (*Tameguchi*) | Casual (*Plain / Tameguchi*) | Plain dictionary/past/negative verbs (`〜る`, `〜た`, `〜ない`, `〜かった`), plain copula (`〜だ`, `〜だよ`, `〜だね`, `〜んだ`), contractions (`〜てる`, `〜ちゃう`, `〜じゃない`), casual connectors (`でも`, `だから`, `〜けど`) | Overly distant keigo (`〜でございます`, `〜ております`) or stiff `〜です・ます` inside close-friend chat (flagged as *over-politeness*) |
+| **`POLITE`** | 丁寧語（です・ます体） | Sopan Standar (*Desu/Masu*) | Polite (*Desu / Masu*) | Copula `〜です`, `〜でした`, `〜ではありません`, polite verbs `〜ます`, `〜ません`, `〜ました`, polite requests `〜てください`, `〜ませんか`, `〜ていただけませんか`, softeners `すみませんが`, `お疲れ様です` | Sentence-final plain endings (`〜だ`, `〜る`, `〜た`, `〜ない` without nominalizer `〜んです`/`〜のです`), slang (`〜じゃん`, `〜っす`) |
+| **`FORMAL_KEIGO`** | 敬語・ビジネス文書体 | Formal & Kehormatan (*Keigo*) | Formal & Honorific (*Keigo*) | *Sonkeigo* (`いらっしゃる`, `おっしゃる`, `ご覧になる`, `〜てくださる`), *Kenjōgo* (`いたす`, `申す`, `拝見する`, `存じる`, `伺う`, `〜ていただく`), *Teineigo* (`ございます`, `〜ております`), set epistolary frames (`お世話になっております`, `申し訳ございません`, `拝啓・敬具`, `時候の挨拶`, `よろしくお願い申し上げます`) | Unadorned casual endings (`〜だ`, `〜る`), bare apologies (`ごめん`, `すみません`), informal `〜てくれる` / `〜てもらう` instead of `〜てくださる` / `〜ていただく` |
+
+#### 7.2.2 Five Real-World Written Formats
+
+| Format Code | Japanese Term | Indonesian Label | Medium Layout | Epistolary Sections |
+| :--- | :--- | :--- | :--- | :--- |
+| **`chat_casual`** | カジュアルチャット | Obrolan Kasual | LINE-style conversation bubbles (`既読` marker) + compact strip | Single conversational reply bubble |
+| **`diary_nikki`** | 日記 | Catatan Harian (*Nikki*) | *Genkōyōshi* (原稿用紙) squared grid / ruled *nikki* pad | Date/weather opener + reflection body |
+| **`chat_polite`** | 丁寧な連絡メッセージ | Pesan Sopan (Senior/Rekan) | LINE/Slack-style workplace/campus thread + strip | Greeting line + core notice + closing courtesy (`よろしくお願いします`) |
+| **`email_semiformal`** | メール（先生・職場） | Surel Semi-Formal / Bisnis | Structured *Mēru* composer (`宛先・挨拶` $\rightarrow$ `本文` $\rightarrow$ `結び`) | Recipient salutation (`〜先生` / `〜部長`) $\rightarrow$ Cushion/Context $\rightarrow$ Request/Apology $\rightarrow$ Closing |
+| **`letter_formal`** | 改まった手紙・お礼状 | Surat Formal (*Tegami*) | Traditional *Binsen* / *Genkōyōshi* stationery | Opening (`拝啓` + seasonal greeting *jikō no aisatsu*) $\rightarrow$ Body $\rightarrow$ Closing (`敬具`) |
+
+---
+
+### 7.3 Mode A Engine: Multi-Character Vector Resolution, Auto-Fill & Auto-Advance
+
+Mode A converts any Japanese scenario `modelText` into an ordered sequence of `FullTextCharacterCell` tokens and evaluates each writable character through the existing `strokeValidator.ts` pipeline without breaking on voiced kana, small kana, or punctuation.
+
+#### 7.3.1 Composite Character Stroke Resolution (`resolveCharacterStrokes`)
+
+`joyoVectors.json` stores exactly `2,136` Jōyō Kanji, and `kanaSeeds.ts` stores the `92` base Kana (`46 Hiragana + 46 Katakana`). Real-world Japanese sentences also contain voiced/semi-voiced kana (*dakuten* / *handakuten*), small *sutegana*, the iteration mark `々`, and punctuation. The client resolver executes the following deterministic hierarchy:
+
+```
+Input token ch
+  ├── 1. Is ch in AUTO_FILL_SET? { '、', '。', '？', '！', '「', '」', '・', '〜', '　', ' ', '\n' } (and 'ー' when manualChoonpu == false)
+  │      └── Return { kind: 'auto_fill', autoFillDelayMs: 220 }
+  ├── 2. Is ch in KANA_SEEDS (92 base Hiragana/Katakana)?
+  │      └── Return base StrokeDefinition[] (1..4 strokes)
+  ├── 3. Unicode NFD Decomposition: ch.normalize('NFD') -> base + combining mark (\u3099 Dakuten | \u309A Handakuten)
+  │      ├── Base strokes from KANA_SEEDS (special case: 'ヴ' -> Katakana 'ウ' + Dakuten)
+  │      ├── If \u3099 (Dakuten ゛): Append 2 canonical diagonal dot strokes in upper-right [0, 1000]^2:
+  │      │     • Stroke M+1: start [720, 155], end [805, 255], angle 50°, type 'dot', path "M720,155 L805,255"
+  │      │     • Stroke M+2: start [835, 130], end [920, 230], angle 50°, type 'dot', path "M835,130 L920,230"
+  │      └── If \u309A (Handakuten ゜): Append 1 canonical circular stroke in upper-right [0, 1000]^2:
+  │            • Stroke M+1: start [820, 145], end [820, 146] (closed loop radius ~68 around [820, 213]), type 'hook'
+  ├── 4. Is ch in SMALL_KANA_MAP? { ゃ→や, ゅ→ゆ, ょ→よ, っ→つ, ぁ→あ, ぃ→い, ぅ→う, ぇ→え, ぉ→お, ャ→ヤ, ュ→ユ, ョ→ヨ, ッ→ツ, ァ→ア, ィ→イ, ゥ→ウ, ェ→エ, ォ→オ }
+  │      └── Fetch base strokes and apply affine scale s = 0.68 anchored to bottom-left-center (x' = 0.68x + 80, y' = 0.68y + 280)
+  ├── 5. Is ch == '々' (Iteration mark / Noma) or 'ー' (when manualChoonpu == true)?
+  │      ├── '々': 3 canonical KanjiVG strokes (left-fall -> horizontal-hook -> right-fall)
+  │      └── 'ー': 1 horizontal stroke ([160, 500] -> [840, 500], angle 0°)
+  └── 6. Is ch in joyoVectors.json (2,136 Jōyō Kanji via loadKanjiVgVector)?
+         └── Hydrate StrokeDefinition[] from kanjiVgLoader.ts
+```
+
+* **Content Integrity Contract**: Every character in the curated `modelText` of all 10 scenarios (Section 7.6) is verified to resolve cleanly via Steps 1–6 with zero missing glyphs.
+* **Adaptive Tolerance Reuse**: Mode A invokes `validateDrawnStroke(drawnPoints, currentStrokeIdx, strokes, language)` directly from `client/src/lib/strokeValidator.ts` (64-point resampled `[0, 1000]^2` coordinates, no stroke skipping, counter-clockwise sweep verification).
+
+#### 7.3.2 Strip / Genkōyōshi Cell State Machine & Auto-Advance
+
+Each character cell $c_k$ in the sequence transitions through:
+* `pending` $\rightarrow$ `active` $\rightarrow$ `completed` (carries $S_{\text{char}} \in [0, 100]$, stroke order violations, and captured vector path thumbnail rendered inside the strip cell)
+* or `pending` $\rightarrow$ `auto_filled` (for punctuation/structural marks: auto-stamps after $220\text{ms}$ with subtle ink-stamp animation and advances pointer $k \leftarrow k + 1$ to the next writable character).
+
+Upon completing the final writable character:
+1. **Sequence Accuracy Formula**:
+   $$S_{\text{seq}} = \frac{1}{|W|} \sum_{k \in W} S_{\text{char}}(c_k)$$
+   where $W$ is the set of non-auto-filled writable cells in the scenario.
+2. **Completion Actions**:
+   * Stamps a vermilion *hanko* (`完`) seal on the completed message/manuscript.
+   * Unlocks and triggers **Full-Sentence TTS Playback** (`window.speechSynthesis`, `lang = 'ja-JP'`, `rate` selectable between `0.8` slow study and `1.0` natural, highlighting each word/token sequentially as spoken; if the host OS/browser lacks a `ja-JP` voice, renders a clear synchronized reading tracker with Web Audio chime fallback rather than failing silently).
+   * Persists the attempt locally and to SQLite (`/api/writing/fulltext/attempt`), updating FSRS review stability for distinct Jōyō Kanji practiced inside the sentence.
+
+---
+
+### 7.4 Mode B Engine: Deterministic Register & Composition Rubric Evaluator
+
+Mode B evaluates learner-composed Japanese replies deterministically on the client (and mirrors identically on the server endpoint for persistence) in $< 10\text{ms}$ without external LLM calls.
+
+#### 7.4.1 Clause Segmentation & Morphological Register Scanner
+
+1. **Sentence / Clause Segmentation**:
+   * Split learner text on terminal delimiters `[。！？\n]+` while preserving non-empty clauses $C = \{c_1, c_2, \dots, c_n\}$.
+   * Strip trailing conversational particles (`よ`, `ね`, `よね`, `な`, `かな`, `か`) before matching the predicate stem, while recording particle tone (`よね`/`な` = casual markers; `か` after `です`/`ます` = polite question).
+2. **Clause Register Classification**:
+   * **`KEIGO` markers**: `ございます`, `おります`, `いたします`, `申し上げます`, `存じます`, `伺います`, `拝見`, `賜り`, `〜ていただき`, `〜てくださ`, `〜でしょうか`, `〜かねます`, `拝啓`, `敬具`, `お世話になっております`, `申し訳ございません`, `よろしくお願いいたします` (when paired with business opening/closing).
+   * **`POLITE` markers**: `です`, `でした`, `ではありません`, `じゃありません`, `ます`, `ました`, `ません`, `ませんでした`, `ましょう`, `てください`, `ませんか`, `でしょう`, `と思います`, `んです` / `のです`.
+   * **`CASUAL` markers**: Plain copula `だ`, `だった`, `じゃない`, `ではない`, plain verb endings (dictionary u-row / `-ta` / `-nai` / `-tte` / `-chau` / `-teru`), plain i-adjective ending (`〜い`, `〜かった`, `〜くない`), casual sentence-final particles (`〜だよ`, `〜だね`, `〜かな`, `〜じゃん`, `〜んだ`, `〜てみて`, `〜たら？`).
+   * **Register Consistency & Drift Detection**:
+     * Let $T \in \{\text{CASUAL}, \text{POLITE}, \text{FORMAL\_KEIGO}\}$ be the scenario's `targetRegister`.
+     * Any clause classified opposite to $T$ (e.g., `CASUAL` clause inside `POLITE` or `FORMAL_KEIGO` scenario, or `KEIGO` inside `CASUAL` friend chat) generates a **Register Drift Diagnostic** citing the exact offending clause index and suggested fix.
+     * Special N5/N4 grace rule: short interjection openings (`ごめん！`, `ありがとう！` in `CASUAL`; `すみませんが` clause-medially in `POLITE`) are whitelisted so natural openings are never falsely penalized.
+
+#### 7.4.2 Four-Criterion Deterministic Scoring Formula ($S_{\text{comp}} \in [0, 100]$)
+
+$$S_{\text{comp}} = 0.35 \cdot R_{\text{reg}} + 0.30 \cdot R_{\text{key}} + 0.20 \cdot R_{\text{struct}} + 0.15 \cdot R_{\text{nat}}$$
+
+1. **Criterion 1 — Register Match & Politeness Consistency ($R_{\text{reg}}$, Weight $35\%$)**:
+   * Base score $100$ if $\ge 80\%$ of finite clauses match `targetRegister`.
+   * Deduct $25$ points per **Register Drift** clause (e.g., mixing `〜だ` inside `POLITE`), clamped to $[0, 100]$.
+   * If `targetRegister == 'FORMAL_KEIGO'` and zero honorific/humble (*sonkeigo*/*kenjōgo*) expressions appear despite using `です/ます`, cap $R_{\text{reg}}$ at $70$ with tip: *"Gunakan ungkapan Keigo seperti `〜ていただけますでしょうか` atau `申し訳ございません` daripada sekadar `です・ます` biasa."*
+2. **Criterion 2 — Required Key Points & Communicative Tasks ($R_{\text{key}}$, Weight $30\%$)**:
+   * Each scenario defines $K$ communicative key points (typically $K = 3$ or $4$), each backed by an array of deterministic regex/substring patterns covering both Kanji and Kana variants (e.g., `["遅れ", "おくれ", "間に合わ", "まにあわ"]` for "explain lateness").
+   * $R_{\text{key}} = \frac{K_{\text{matched}}}{K} \times 100$. Missing key points are listed explicitly as unchecked checklist items.
+3. **Criterion 3 — Structure, Punctuation & Length Compliance ($R_{\text{struct}}$, Weight $20\%$)**:
+   * Strip whitespace (`text.replace(/[\s\u3000]+/g, '')`) to measure `charCount`.
+   * If `charCount < minChars`: proportional penalty $100 \times \frac{\text{charCount}}{\text{minChars}} \times 0.85$.
+   * Punctuation check: award full points when Japanese punctuation (`。`, `、`, `？`, `！`) is present (penalize ASCII `,` or `.` by $-10$ with orthography tip).
+   * For `email_semiformal` and `letter_formal`: verify presence of Opening (`宛名・挨拶`), Body (`本文`), and Closing (`結び`) segments (including `拝啓` + `敬具` pair check for `letter_formal`).
+4. **Criterion 4 — Naturalness & JLPT Orthography Tips ($R_{\text{nat}}$, Weight $15\%$)**:
+   * Starts at $100$; applies targeted sociolinguistic checks:
+     * Overuse of `私` / `あなた` in `CASUAL` chat ($-15$, tip: *"Dalam percakapan kasual Jepang, subjek `私` dan `あなた` umumnya dihilangkan atau diganti nama lawan bicara."*).
+     * Pure Hiragana wall-of-text at `N3`/`N2`/`N1` (Kanji ratio $< 12\%$) ($-15$, tip encouraging appropriate Jōyō Kanji).
+     * Particle sanity heuristics (e.g., `を` directly before `わかる` / `できる` / `ある` $\rightarrow$ $-10$ gentle reminder to use `が`).
+     * Missing `お/ご` beautification/respect prefix on key nouns in `FORMAL_KEIGO` (`体` without `お体`, `返事` without `お返事`, `確認` without `ご確認`) ($-10$).
+
+#### 7.4.3 Verdict Bands
+
+* **$S_{\text{comp}} \ge 85$**: `自然な表現 (Sangat Alami / Natural & Accurate)` — Marks scenario `Mode B` completed.
+* **$70 \le S_{\text{comp}} < 85$**: `合格圏内 (Tersampaikan / Good, Minor Polish)` — Marks scenario `Mode B` completed with polish tips.
+* **$S_{\text{comp}} < 70$**: `要推敲 (Perlu Revisi / Needs Revision)` — Highlights exact missing key point or register drift so learner can revise immediately.
+
+---
+
+### 7.5 Data Entities, TypeScript Contracts & Persistence Schema
+
+#### 7.5.1 Core TypeScript Interfaces (`shared/types.ts`)
+
+```typescript
+export type JapaneseScenarioFormat =
+  | 'chat_casual'
+  | 'diary_nikki'
+  | 'chat_polite'
+  | 'email_semiformal'
+  | 'letter_formal';
+
+export type JapaneseRegisterCode = 'CASUAL' | 'POLITE' | 'FORMAL_KEIGO';
+
+export interface JapanesePhraseHint {
+  id: string;
+  japanese: string;
+  reading?: string;       // Optional kana gloss for multi-word expression
+  romaji?: string;        // Shown when learner enables Romaji aid (N5/N4)
+  meaningId: string;
+  meaningEn: string;
+  category: 'opening' | 'core' | 'connector' | 'closing';
+}
+
+export interface ScenarioKeyPoint {
+  id: string;
+  labelId: string;
+  labelEn: string;
+  patterns: string[];     // Regex/substring variants (Kanji + Kana)
+}
+
+export interface WordGlossToken {
+  surface: string;
+  reading?: string;
+  meaningId: string;
+  meaningEn: string;
+}
+
+export interface JapaneseWritingScenario {
+  id: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  format: JapaneseScenarioFormat;
+  targetRegister: JapaneseRegisterCode;
+  titleJp: string;
+  titleId: string;
+  titleEn: string;
+  contextSender?: {
+    nameJp: string;
+    roleId: string;
+    roleEn: string;
+    avatarChar: string;   // Single kanji/kana seal (e.g. '健', '先', '田')
+  };
+  incomingMessages?: Array<{
+    sender: 'partner' | 'system';
+    textJp: string;
+    meaningId: string;
+    meaningEn: string;
+    timestamp: string;
+  }>;
+  promptId: string;
+  promptEn: string;
+  minChars: number;
+  maxChars: number;
+  requiresEpistolaryStructure: boolean;
+  keyPoints: ScenarioKeyPoint[];
+  phraseBank: JapanesePhraseHint[];
+  modelText: string;       // 100% verified against KANA_SEEDS + joyoVectors.json
+  modelMeaningId: string;
+  modelMeaningEn: string;
+  modelRationaleId: string;
+  modelRationaleEn: string;
+  wordGloss: WordGlossToken[];
+}
+
+export interface ModeBClauseDiagnostic {
+  clauseIndex: number;
+  clauseText: string;
+  detectedRegister: JapaneseRegisterCode | 'FRAGMENT';
+  isRegisterMatch: boolean;
+  tipId?: string;
+  tipEn?: string;
+}
+
+export interface ModeBCompositionResult {
+  scenarioId: string;
+  totalScore: number;
+  verdictTier: 'natural' | 'good' | 'revise';
+  breakdown: {
+    registerScore: number;
+    keyPointsScore: number;
+    structureScore: number;
+    naturalnessScore: number;
+  };
+  charCount: number;
+  matchedKeyPointIds: string[];
+  missingKeyPointIds: string[];
+  clauseDiagnostics: ModeBClauseDiagnostic[];
+  tipsId: string[];
+  tipsEn: string[];
+}
+```
+
+#### 7.5.2 SQLite Persistence Schema (`server/src/db/database.ts`) & Offline Sync
+
+```sql
+CREATE TABLE IF NOT EXISTS japanese_fulltext_attempts (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  scenario_id TEXT NOT NULL,
+  jlpt_level TEXT NOT NULL CHECK (jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')),
+  mode TEXT NOT NULL CHECK (mode IN ('mode_a_handwriting', 'mode_b_composition')),
+  submitted_text TEXT NOT NULL,
+  composite_score REAL NOT NULL,
+  register_score REAL,
+  key_points_matched INTEGER,
+  key_points_total INTEGER,
+  writable_chars_completed INTEGER,
+  completed_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_jp_fulltext_user_scenario
+  ON japanese_fulltext_attempts(user_id, scenario_id, mode);
+```
+
+* **Local-First Resilience**: Attempts mirror to `localStorage` key `lingua_jp_fulltext_attempts` via `client/src/api.ts` so instant offline/local practice works with zero network latency and syncs cleanly when the Express backend is running.
+
+---
+
+### 7.6 Authentic 10-Scenario Seed Specification (JLPT N5–N1, 2 Distinct Scenarios per Level)
+
+Every `modelText` below has been verified character-by-character so 100% of characters resolve cleanly in Mode A (`KANA_SEEDS` + Unicode NFD dakuten/handakuten + small kana + `joyoVectors.json` 2,136 Jōyō Kanji + auto-fill punctuation).
+
+| ID | Level | Format | Register | Min–Max Chars | Communicative Goal & Context |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `jp_w_n5_chat_casual` | **N5** | `chat_casual` | `CASUAL` | 25–90 | Reply to friend Kenji declining Saturday afternoon (part-time job) and suggesting Sunday 11:00 AM at Shibuya Station. |
+| `jp_w_n5_diary_nikki` | **N5** | `diary_nikki` | `POLITE` | 35–100 | Evening *nikki* entry: today's weather, studying Japanese with a friend at a cafe, eating curry at home. |
+| `jp_w_n4_chat_polite` | **N4** | `chat_polite` | `POLITE` | 45–120 | Reply to *Takahashi-senpai*: apologize for arriving 15 min late because class runs long; confirm staying until closing. |
+| `jp_w_n4_email_semiformal` | **N4** | `email_semiformal` | `POLITE` | 55–140 | Email *Satō-sensei*: polite greeting, explain fever since yesterday, request absence from today's class, promise homework by tomorrow via email. |
+| `jp_w_n3_chat_casual` | **N3** | `chat_casual` | `CASUAL` | 50–130 | Advise close friend Mika who got a far-away internship offer: congratulate her, encourage trying it if it's her dream field, suggest asking to start part-time. |
+| `jp_w_n3_diary_nikki` | **N3** | `diary_nikki` | `CASUAL` | 45–120 | Reflective journal (plain `だ・である` style): decided to commute by bicycle instead of train; rainy days are tough, but found a quiet bakery by the river. |
+| `jp_w_n2_email_semiformal` | **N2** | `email_semiformal` | `FORMAL_KEIGO` | 60–150 | Workplace email to *Tanaka-buchō*: request rescheduling tomorrow's meeting to Thursday afternoon because document revisions are taking time; include formal apology. |
+| `jp_w_n2_letter_formal` | **N2** | `letter_formal` | `FORMAL_KEIGO` | 65–160 | Formal thank-you letter (*oreijō*) to *Yamada-sama*: `拝啓` + fresh-greenery seasonal greeting, health inquiry, gratitude for warm hospitality, closing care wish + `敬具`. |
+| `jp_w_n1_email_semiformal` | **N1** | `email_semiformal` | `FORMAL_KEIGO` | 75–180 | Executive business email politely declining a partnership proposal after careful internal review while preserving goodwill (`拝啓` not used in email; formal business *keigo*). |
+| `jp_w_n1_letter_formal` | **N1** | `letter_formal` | `FORMAL_KEIGO` | 70–170 | Formal seasonal letter (*tegami*) to retired *Yamamoto-kyōju*: `拝啓` + late-autumn greeting (`深秋の候`), report paper publication last month, request permission to greet in person + `敬具`. |
+
+#### Detailed Seed Payloads (N5 through N1)
+
+1. **`jp_w_n5_chat_casual` (N5 • Casual LINE Chat • `CASUAL`)**
+   * **Incoming Bubble** (*けんじ / Teman Sekelas*): `土曜日の午後、渋谷でラーメン食べない？ひま？` (*"Sabtu siang mau makan ramen di Shibuya? Lagi luang?"*)
+   * **Required Key Points**: (1) Menolak sopan/akrab karena kerja paruh waktu (`アルバイト|バイト|仕事`), (2) Menyebut waktu akhir pekan (`土曜|日曜`), (3) Mengajak bertemu (`会おう|行こう|どう`).
+   * **Phrase Bank**: `ごめん！` (Maaf!), `アルバイトがあるんだ` (Ada kerja paruh waktu), `日曜日の朝はどう？` (Bagaimana kalau Minggu pagi?), `渋谷駅で` (Di Stasiun Shibuya), `十一時に会おう` (Ayo ketemu jam 11).
+   * **Verified `modelText` (49 chars)**: `けんじくん、ごめん！土曜日の午後はアルバイトがあるんだ。日曜日の朝はどう？渋谷駅で十一時に会おう！`
+
+2. **`jp_w_n5_diary_nikki` (N5 • Daily Diary *Nikki* • `POLITE`)**
+   * **Prompt**: Tulis catatan harian singkat (*nikki*) tentang cuaca hari ini, kegiatan belajar di kafe bersama teman, dan makan malam di rumah menggunakan bentuk `です・ます`.
+   * **Required Key Points**: (1) Cuaca hari ini (`天気|晴れ|雨`), (2) Aktivitas belajar (`勉強`), (3) Makanan/makan malam (`食べました|おいしかった`).
+   * **Phrase Bank**: `今日はいい天気でした` (Hari ini cuacanya cerah), `友だちとカフェで` (Di kafe bersama teman), `日本語を勉強しました` (Belajar bahasa Jepang), `夜、家で` (Malamnya di rumah), `おいしかったです` (Enak).
+   * **Verified `modelText` (58 chars)**: `今日はとてもいい天気でした。朝、友だちとカフェで日本語を勉強しました。夜、家でカレーを食べました。おいしかったです。`
+
+3. **`jp_w_n4_chat_polite` (N4 • Polite Message to Senior • `POLITE`)**
+   * **Incoming Bubble** (*高橋先輩 / Senior Kerja Paruh Waktu*): `今日の夕方、五時からシフトに入れる？人が足りなくて困っているんだ。` (*"Sore ini bisa masuk shift jam 5? Kami lagi kekurangan orang."*)
+   * **Required Key Points**: (1) Sapaan/permintaan maaf (`お疲れ様|すみません|申し訳`), (2) Alasan kuliah/kelas (`授業|クラス`), (3) Keterangan terlambat + bisa sampai akhir (`遅れ|十五分|残る|できます`).
+   * **Phrase Bank**: `お疲れ様です` (Terima kasih atas kerja kerasnya), `すみませんが` (Maaf, tapi...), `授業が長引くので` (Karena kuliah berlangsung lama), `遅れてしまいます` (Jadi terlambat), `終わりまで残ることができます` (Bisa tinggal sampai selesai), `よろしくお願いします` (Mohon bantuannya).
+   * **Verified `modelText` (72 chars)**: `高橋先輩、お疲れ様です。すみませんが、金曜日の授業が長引くので、十五分遅れてしまいます。終わりまで残ることができますから、よろしくお願いします。`
+
+4. **`jp_w_n4_email_semiformal` (N4 • Semi-Formal Email to Sensei • `POLITE`)**
+   * **Prompt**: Tulis surel kepada *Satō-sensei* (佐藤先生) untuk meminta izin tidak masuk kelas karena demam sejak kemarin, serta sampaikan bahwa tugas akan dikirim besok lewat surel.
+   * **Required Key Points**: (1) Sapaan guru (`先生|お世話`), (2) Alasan sakit/demam (`熱|病気|体調`), (3) Permohonan izin (`休ませて|休み`), (4) Janji pengiriman tugas (`課題|宿題|メール`).
+   * **Phrase Bank**: `佐藤先生` (Guru Sato), `いつもお世話になっております` (Terima kasih atas bimbingannya selalu), `昨日から熱があって` (Sejak kemarin demam), `休ませていただけませんか` (Bolehkah saya izin tidak masuk?), `明日までにメールで送ります` (Akan saya kirim lewat surel paling lambat besok).
+   * **Verified `modelText` (86 chars)**: `佐藤先生、いつもお世話になっております。すみませんが、昨日から熱があって、今日の授業を休ませていただけませんか。課題は明日までにメールで送ります。よろしくお願いいたします。`
+
+5. **`jp_w_n3_chat_casual` (N3 • Advice Chat to Friend • `CASUAL`)**
+   * **Incoming Bubble** (*みか / Sahabat Kampus*): `実は東京の会社からインターンの内定をもらったんだけど、家から遠くて卒論と両立できるか不安なんだよね…。どう思う？` (*"Sebenarnya aku dapat tawaran magang di Tokyo, tapi jauh dari rumah dan takut tidak seimbang sama skripsi... Menurutmu gimana?"*)
+   * **Required Key Points**: (1) Ucapan selamat/empati (`おめでとう|大変そう`), (2) Saran mencoba (`挑戦してみた|やってみた|ほうがいい`), (3) Saran kompromi/konsultasi (`相談|無理せず|週`).
+   * **Phrase Bank**: `内定おめでとう！` (Selamat atas penerimaannya!), `大変そうだけど` (Kelihatannya berat, tapi), `挑戦してみたほうがいいよ` (Sebaiknya coba tantangan itu), `無理せず` (Tanpa memaksakan diri), `相談してみたら？` (Bagaimana kalau coba konsultasi?).
+   * **Verified `modelText` (75 chars)**: `みか、内定おめでとう！通うのが大変そうだけど、自分のやりたい仕事なら挑戦してみたほうがいいよ。最初は無理せず、週に数日から始められるか相談してみたら？`
+
+6. **`jp_w_n3_diary_nikki` (N3 • Reflective Journal *Nikki* • `CASUAL`)**
+   * **Prompt**: Tulis catatan refleksi (*nikki*) dalam ragam biasa (`だ・である体`) tentang keputusan beralih dari kereta ke sepeda untuk komuter, termasuk sisi berat dan hal kecil menyenangkan yang ditemukan.
+   * **Required Key Points**: (1) Keputusan mengganti transportasi (`ことにした|やめて|自転車`), (2) Tantangan cuaca/situasi (`雨|大変`), (3) Hal positif yang ditemukan (`おかげで|楽しみ|見つけた`).
+   * **Phrase Bank**: `電車をやめて` (Berhenti naik kereta), `自転車で通うことにした` (Memutuskan pulang-pergi naik sepeda), `少し大変だが` (Agak berat, namun), `〜を見つけたおかげで` (Berkat menemukan...), `楽しみが増えた` (Kesenangan bertambah).
+   * **Verified `modelText` (64 chars)**: `今月から電車をやめて自転車で通うことにした。雨の日は少し大変だが、川沿いに静かなパン屋を見つけたおかげで、毎朝の楽しみが増えた。`
+
+7. **`jp_w_n2_email_semiformal` (N2 • Workplace Reschedule & Apology Email • `FORMAL_KEIGO`)**
+   * **Prompt**: Tulis surel kerja kepada *Tanaka-buchō* (田中部長) untuk meminta perubahan jadwal rapat besok ke Kamis siang karena revisi dokumen masih memerlukan waktu, dengan bahasa *Keigo* yang tepat.
+   * **Required Key Points**: (1) Sapaan atasan (`部長|お疲れ様`), (2) Alasan penundaan (`資料|修正|時間`), (3) Usulan jadwal baru + permohonan *keigo* (`木曜|変更|いただけないでしょうか`), (4) Permintaan maaf formal (`申し訳ございません|お詫び`).
+   * **Phrase Bank**: `田中部長、お疲れ様です` (Kepala Bagian Tanaka, terima kasih atas kerja kerasnya), `修正に時間がかかっており` (Revisi sedang memakan waktu), `変更していただけないでしょうか` (Bolehkah jadwalnya diubah?), `ご迷惑をおかけし` (Atas ketidaknyamanan yang ditimbulkan), `申し訳ございません` (Mohon maaf yang sebesar-besarnya).
+   * **Verified `modelText` (83 chars)**: `田中部長、お疲れ様です。明日予定していた会議ですが、資料の修正に時間がかかっており、木曜日の午後に変更していただけないでしょうか。ご迷惑をおかけし申し訳ございません。`
+
+8. **`jp_w_n2_letter_formal` (N2 • Formal Gratitude Letter *Oreijō* • `FORMAL_KEIGO`)**
+   * **Prompt**: Tulis surat terima kasih resmi (*oreijō*) kepada keluarga angkat atau mentor (*Yamada-sama*) setelah kepulangan, menggunakan struktur *Haikei/Keigu* dan salam musim.
+   * **Required Key Points**: (1) Pembuka resmi (`拝啓`), (2) Salam musim & doa kesehatan (`候|健勝|お慶び`), (3) Ucapan terima kasih (`感謝|おもてなし|ありがとう`), (4) Penutup resmi (`敬具`).
+   * **Phrase Bank**: `拝啓` (Dengan hormat), `新緑の候` (Di musim dedaunan hijau segar ini), `ますますご健勝のこととお慶び申し上げます` (Saya turut berbahagia atas kesehatan Anda yang senantiasa terjaga), `心より感謝しております` (Berterima kasih dari lubuk hati), `お体に気をつけてお過ごしください` (Jaga selalu kesehatan Anda), `敬具` (Hormat saya).
+   * **Verified `modelText` (88 chars)**: `拝啓　新緑の候、山田様におかれましてはますますご健勝のこととお慶び申し上げます。先日は温かいおもてなしをいただき、心より感謝しております。お体に気をつけてお過ごしください。敬具`
+
+9. **`jp_w_n1_email_semiformal` (N1 • Executive Diplomatic Decline Email • `FORMAL_KEIGO`)**
+   * **Prompt**: Tulis surel bisnis tingkat eksekutif untuk menolak secara diplomatis proposal kemitraan dari mitra eksternal setelah tinjauan internal, sambil menjaga hubungan baik jangka panjang.
+   * **Required Key Points**: (1) Salam pembuka bisnis tinggi (`平素|格別|御礼`), (2) Konfirmasi peninjauan internal (`検討|提案`), (3) Penolakan diplomatis (`添いかねる|見送り|難しい`), (4) Harapan pengertian (`ご理解|お願い申し上げます`).
+   * **Phrase Bank**: `平素は格別のご高配を賜り` (Terima kasih atas dukungan istimewa Anda selama ini), `厚く御礼申し上げます` (Saya sampaikan terima kasih yang mendalam), `社内で慎重に検討いたしましたが` (Kami telah menimbang dengan saksama secara internal, namun), `ご期待に添いかねる次第です` (Dengan berat hati kami belum dapat memenuhi harapan Anda), `何卒ご理解賜りますよう` (Mohon kiranya Bapak/Ibu berkenan memahami).
+   * **Verified `modelText` (99 chars)**: `平素は格別のご高配を賜り、厚く御礼申し上げます。先般ご提案いただいた提携の件につきまして、社内で慎重に検討いたしましたが、今回はご期待に添いかねる次第です。何卒ご理解賜りますようお願い申し上げます。`
+
+10. **`jp_w_n1_letter_formal` (N1 • Formal Letter to Retired Professor *Tegami* • `FORMAL_KEIGO`)**
+    * **Prompt**: Tulis surat resmi (*tegami*) kepada *Yamamoto-kyōju* (山本教授) di akhir musim gugur untuk menanyakan kabar, melaporkan terbitnya makalah ilmiah bulan lalu, dan memohon kesempatan berkunjung untuk bersilaturahmi.
+    * **Required Key Points**: (1) Pembuka & penutup resmi (`拝啓` & `敬具`), (2) Salam musim gugur & doa kesejahteraan (`深秋|ご清栄|ご健勝`), (3) Kabar publikasi makalah (`論文|掲載`), (4) Permohonan kunjungan (*kenjōgo*) (`伺えれば|存じます|お目にかかり`).
+    * **Phrase Bank**: `拝啓　深秋の候` (Dengan hormat, di penghujung musim gugur ini), `ますますご清栄のこととお慶び申し上げます` (Saya turut berbahagia atas kemakmuran dan kesehatan Anda), `おかげさまで` (Berkat bimbingan Anda), `論文が無事に掲載されました` (Makalah saya telah terbit dengan lancar), `ご挨拶に伺えればと存じます` (Kiranya saya diperkenankan berkunjung untuk bersilaturahmi), `敬具` (Hormat saya).
+    * **Verified `modelText` (85 chars)**: `拝啓　深秋の候、山本教授におかれましては、ますますご清栄のこととお慶び申し上げます。おかげさまで、先月論文が無事に掲載されました。近日中にご挨拶に伺えればと存じます。敬具`
+
+---
+
+### 7.7 Complete Bilingual Localization Dictionary (`LanguageContext.tsx` Keys)
+
+All UI chrome in the Full-Text Japanese Writing Studio MUST use `t('key')` from `useLanguage()`. Zero English leakage is allowed in `id` mode (only Japanese study text and Indonesian interface copy).
+
+| Key | Indonesian (`id`) | English (`en`) |
+| :--- | :--- | :--- |
+| `jp_ft.studio_title` | Studio Menulis Jepang Kontekstual | Real-World Japanese Writing Studio |
+| `jp_ft.studio_subtitle` | Latih menulis kalimat utuh, obrolan, catatan harian, hingga surat resmi Jepang. | Practice writing complete Japanese messages, diaries, emails, and formal letters. |
+| `jp_ft.mode_a_tab` | Mode A: Tulis Tangan Terpandu | Mode A: Guided Handwriting |
+| `jp_ft.mode_b_tab` | Mode B: Susun Balasan Sendiri | Mode B: Compose Your Reply |
+| `jp_ft.register_casual` | Ragam Kasual (普通体) | Casual Register (普通体) |
+| `jp_ft.register_polite` | Ragam Sopan (です・ます体) | Polite Register (です・ます体) |
+| `jp_ft.register_keigo` | Ragam Formal & Kehormatan (敬語) | Formal & Honorific (敬語) |
+| `jp_ft.toggle_ghost` | Panduan Bayangan | Ghost Guide |
+| `jp_ft.toggle_numbers` | Nomor Goresan | Stroke Numbers |
+| `jp_ft.toggle_romaji` | Romaji | Romaji |
+| `jp_ft.toggle_meaning` | Arti Kata | Word Gloss |
+| `jp_ft.toggle_genkoyoshi` | Pratinjau Genkōyōshi | Genkōyōshi Preview |
+| `jp_ft.auto_fill_badge` | Tanda baca terisi otomatis | Punctuation auto-filled |
+| `jp_ft.tts_play_full` | Putar Suara Kalimat Utuh | Play Full Sentence Audio |
+| `jp_ft.tts_speed_slow` | Pelan 0.8x | Slow 0.8x |
+| `jp_ft.tts_speed_normal` | Normal 1.0x | Normal 1.0x |
+| `jp_ft.tts_fallback_notice` | Suara Jepang tidak tersedia di peramban ini; ikuti sorotan teks. | Japanese browser voice unavailable; follow text highlights. |
+| `jp_ft.phrase_bank_title` | Bank Frasa (Ketuk untuk menyisipkan) | Phrase Bank (Tap to insert) |
+| `jp_ft.evaluate_btn` | Evaluasi Tulisan & Ragam | Evaluate Composition & Register |
+| `jp_ft.show_model_btn` | Lihat Jawaban Model | View Model Reply |
+| `jp_ft.handwrite_model_btn` | Latih Tulis Jawaban Model (Mode A) | Handwrite Model Reply (Mode A) |
+| `jp_ft.section_opening` | Pembuka & Sapaan (宛名・挨拶) | Salutation & Opening (宛名・挨拶) |
+| `jp_ft.section_body` | Isi Utama (本文) | Main Body (本文) |
+| `jp_ft.section_closing` | Penutup & Hormat (結び・署名) | Closing & Sign-off (結び・署名) |
+| `jp_ft.rubric_register` | Kesesuaian & Konsistensi Ragam | Register Match & Consistency |
+| `jp_ft.rubric_keypoints` | Poin Komunikasi Wajib | Required Key Points |
+| `jp_ft.rubric_structure` | Struktur, Tanda Baca & Panjang | Structure, Punctuation & Length |
+| `jp_ft.rubric_naturalness` | Kealamian & Ortografi | Naturalness & Orthography |
+| `jp_ft.drift_warning` | Pergeseran ragam bahasa terdeteksi pada kalimat ke-{index}. | Register drift detected in sentence {index}. |
+| `jp_ft.empty_composer` | Pilih skenario di atas, lalu mulai menulis balasan Anda dalam bahasa Jepang. | Select a scenario above and start composing your Japanese reply. |
+
+---
 *End of Domain Blueprint.*

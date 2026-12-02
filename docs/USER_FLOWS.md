@@ -1629,3 +1629,170 @@ On mobile viewports ($< 640	ext{px}$), the desktop top-header collapses into an 
     1. 100% of text is localized in natural, authoritative Indonesian.
     2. The tone reflects an authentic Japanese/British Study Atelier (Dōjō / Academic Atelier), strictly avoiding generic AI SaaS buzzwords (*"seamless"*, *"game-changer"*, *"empower"*), cheerleading punctuation, or synthetic progress meters.
 
+---
+
+## 8. Real-World Japanese Full-Text Writing Studio (Option 3) — Workflows, Screens & Acceptance Criteria
+
+### 8.1 End-to-End Unified Full-Text Writing Flowchart
+
+```mermaid
+flowchart TD
+    Enter([Open Writing Studio on JLPT Track]) --> Isolate{Active Track?}
+    Isolate -->|ielts_*| IELTS[Render IELTS WritingStudioView - Zero Japanese]
+    Isolate -->|jlpt_n5..n1| LoadLevel[Load Level-Locked Scenarios: 2+ per N5-N1 Tier]
+
+    LoadLevel --> PickScenario[Select Real-World Scenario: Chat / Diary / Email / Letter]
+    PickScenario --> UnifiedSwitch{Unified Mode Switch}
+
+    UnifiedSwitch -->|Mode A: Guided Handwriting| InitStrip[Tokenize modelText into Strip / Genkōyōshi Cells]
+    InitStrip --> CheckCell{Next Cell Kind?}
+    CheckCell -->|Punctuation / Space / Newline / ー| AutoStamp[Auto-Fill Stamp 220ms & Advance Cursor]
+    AutoStamp --> CheckEnd
+    CheckCell -->|Writable Kana / Dakuten / Small Kana / Jōyō Kanji| DrawStroke[User Draws on 60fps Canvas touch-action:none]
+    DrawStroke --> ValidateStroke{strokeValidator.ts Pass?}
+    ValidateStroke -->|No: Order / Reverse / Shape| RejectTip[Amber/Red Pulse + Corrective Arrow Hint]
+    RejectTip --> DrawStroke
+    ValidateStroke -->|Yes| MoreStrokes{Final Stroke M?}
+    MoreStrokes -->|No| DrawStroke
+    MoreStrokes -->|Yes| CommitCell[Stamp Cell + Compute S_char + Advance Cursor]
+    CommitCell --> CheckEnd{All Writable Cells Done?}
+    CheckEnd -->|No| CheckCell
+    CheckEnd -->|Yes| CompleteA[Stamp Hanko 完 + Sequence Score + Unlock Full-Sentence TTS + FSRS Sync]
+
+    UnifiedSwitch -->|Mode B: Compose Your Reply| RenderMedium{Format Type?}
+    RenderMedium -->|chat_casual / chat_polite| ChatThread[LINE-Style Incoming Thread + Reply Composer]
+    RenderMedium -->|diary_nikki / email / letter| StationeryPad[Ruled Nikki / Binsen Opening-Body-Closing Composer]
+    ChatThread --> Compose[Type Japanese + Tap Phrase Bank Chips + Live Char Counter]
+    StationeryPad --> Compose
+    Compose --> EvalBtn[Click Evaluate Composition & Register]
+    EvalBtn --> RunRubric[Deterministic <10ms Rubric: Register 35% + KeyPoints 30% + Structure 20% + Naturalness 15%]
+    RunRubric --> ShowDiag[Display Clause Register Drift + Checklist + Naturalness Tips]
+    ShowDiag --> ModelOption{User Wants Model Practice?}
+    ModelOption -->|View Model| ShowModel[Display Annotated Model Reply with Furigana]
+    ShowModel -->|Handwrite Model Reply| UnifiedSwitch
+```
+
+---
+
+### 8.2 Screen Blueprint: Unified Real-World Japanese Full-Text Studio (`StudioView` Japanese Mode)
+
+* **Route & Entry**: `/studio?level=jlpt_n5..n1&scenario=:scenarioId&mode=a|b` (accessible via Desktop *Studios* menu, Dashboard Stage 2 *Latih*, or Curriculum unit links).
+* **Primary Question the Screen Answers**: *"How do I write this real Japanese message cleanly—stroke by stroke or in my own words with the right social register?"*
+* **Anti-Default Layout Principles**:
+  * **Header Strip (Single-Row Context Bar)**: Scenario selector pills for the active JLPT level (`N5`–`N1` quick-switch ribbon without cross-level fallback), Format badge (`Obrolan Kasual` / `Nikki` / `Pesan Sopan` / `Surel` / `Surat Formal`), Target Register badge (`普通体` / `です・ます体` / `敬語`), and the **Unified Mode Switch** (`Mode A: Tulis Tangan Terpandu` | `Mode B: Susun Balasan Sendiri`).
+  * **Long-Form Essay Drawer (Secondary Tab)**: Existing N5–N1 *Sakubun/Shoronbun* essay composition remains tucked under a secondary `"Esai Panjang (Sakubun)"` tab via progressive disclosure so newcomers are never overwhelmed.
+
+#### 8.2.1 Mode A Workspace (`MODE_A_HANDWRITING` — Ink-on-Washi Strip & Canvas)
+* **Top Area — Message Strip / Genkōyōshi Preview**:
+  * For `chat_casual` & `chat_polite`: Styled as a live Japanese chat reply bubble where each completed glyph inks crisply into its slot and punctuation auto-fills with a subtle `220ms` stamp.
+  * For `diary_nikki`, `email_semiformal`, & `letter_formal`: Compact active-line strip on screen with an expandable `"Pratinjau Genkōyōshi"` sheet showing the classic squared manuscript paper (`原稿用紙`) with vermilion column rules.
+  * Above every Kanji token, respects global `useFurigana()` (`renderFurigana()`) plus optional inline Romaji when toggled ON.
+* **Center Stage — Single Focused Calligraphic Cell**:
+  * 1:1 square HTML5 `<canvas>` (`touch-action: none`) with selectable `米`-grid, `十`-grid, or plain *washi* paper, rendering `1000×1000` normalized strokes at 60 FPS (`#1E293B` / `#4338CA` ink).
+  * **Active Cell Metadata Chip**: Displays target glyph, reading (hiragana/romaji), stroke progress (`Goresan i dari M`), and `"Sutegana (Huruf Kecil)"` indicator when writing small kana (`っ, ゃ, ゅ, ょ`).
+* **Control Rail (48×48px Touch Targets)**:
+  * `Panduan Bayangan` (Ghost Guide toggle), `Nomor Goresan` (Stroke numbers toggle), `Romaji` toggle, `Arti Kata` (Word-by-Word Gloss drawer), `Demonstrasi` (No-skip 180ms dwell stroke playback), `Urungkan` (Undo), and `Hapus` (Clear).
+* **Completion Footer — Hanko Seal & Full-Sentence TTS Bar**:
+  * On final character completion, stamps vermilion `完` (*hanko*), shows $S_{\text{seq}}$ percentage, and activates the **Full-Sentence TTS Bar** (`Putar Suara Kalimat Utuh` with `0.8x` / `1.0x` toggle and live token highlight; falls back gracefully to synchronized visual reading cues if browser `ja-JP` TTS voice is absent).
+
+#### 8.2.2 Mode B Workspace (`MODE_B_COMPOSITION` — LINE Thread / Binsen Letterhead)
+* **Left / Top Stimulus Pane**:
+  * **Chat Scenarios (`chat_casual`, `chat_polite`)**: Authentic LINE-style conversation header (`けんじ` / `高橋先輩` / `みか`), incoming bubble with avatar seal, timestamp, `既読` indicator, optional Furigana above Kanji, and 1-tap Indonesian/English translation toggle.
+  * **Diary/Email/Letter Scenarios (`diary_nikki`, `email_semiformal`, `letter_formal`)**: *Binsen* stationery prompt card specifying recipient, social relationship, target register badge, and communicative checklist.
+* **Interactive Composer Pane**:
+  * **Single-Box Composer** (Chat & Diary) or **3-Part Epistolary Composer** (`Pembuka & Sapaan` $\rightarrow$ `Isi Utama` $\rightarrow$ `Penutup & Hormat`) for Email & Formal Letter.
+  * **Clickable Phrase Bank Rail**: Horizontal/wrapped chips grouped by `Pembuka`, `Inti`, `Penghubung`, `Penutup`. Tapping any chip inserts the Japanese phrase directly at the cursor position and updates the live character count.
+  * **Live Character Meter**: Shows `charCount / [minChars..maxChars]` without synthetic progress bars.
+* **Deterministic Diagnostic Drawer (Post-Evaluation)**:
+  * Overall composition score ($S_{\text{comp}}$) and verdict (`Sangat Alami` / `Tersampaikan` / `Perlu Revisi`).
+  * **Clause-by-Clause Register Audit**: Highlights any sentence exhibiting *register drift* (e.g., plain `〜だ` inside `POLITE` or bare `すみません` inside `FORMAL_KEIGO`) with exact correction advice.
+  * **Key Point Checklist**: Green checkmarks for satisfied communicative slots; amber bullets for missing points.
+  * **Model Reply Card with Furigana & Mode A Handoff**: Displays the complete model reply rendered with `renderFurigana()` and a prominent button: `"Latih Tulis Jawaban Model (Mode A)"`.
+
+#### 8.2.3 Explicit 5 UI States
+* **Empty**: No composition drafted yet / cell 0 ready $\rightarrow$ Prompt context, incoming chat bubble, and clean cursor in first writable cell or composer box (`jp_ft.empty_composer`).
+* **Loading**: Hydrating `joyoVectors.json` / `kanaSeeds.ts` on first Mode A entry $\rightarrow$ Focused single-cell *washi* shimmer (`Memuat vektor goresan KanjiVG...`).
+* **Active**: User actively drawing strokes (Mode A) or typing/inserting phrase chips with live character count (Mode B).
+* **Completed**: Mode A stamps vermilion `完` seal, unlocks full-sentence TTS, and saves attempt; Mode B displays 4-criterion deterministic scorecard, clause diagnostics, and unlocks Model Reply handoff.
+* **Error**: Rare browser TTS unavailability $\rightarrow$ Inline subtle notice (`jp_ft.tts_fallback_notice`) with synchronized visual highlight fallback; backend offline $\rightarrow$ saves attempt directly to `localStorage` (`lingua_jp_fulltext_attempts`) without blocking the learner.
+
+---
+
+### 8.3 Mobile 360px Ergonomics & Furigana Toggle Compatibility
+
+To guarantee effortless handwriting and composition on `360px × 800px` mobile viewports without overlapping chrome:
+1. **Canvas Footprint & Viewport Budget (Mode A)**:
+   * On `360px` width (`px-3` = `336px` inner width), the Mode A vector canvas renders as a centered **`280px × 280px` (`max-w-[300px] aspect-square`)** touch target with `touch-action: none` and `overscroll-behavior: contain`, eliminating accidental page scroll while writing.
+   * Instead of rendering an unreadable 20-column *genkōyōshi* grid inline above the canvas on mobile, Mode A displays a **Single-Row Snap-Scrolling Focus Strip** (`5–7` visible cells around the active cursor, auto-centered via `scrollIntoView({ inline: 'center', behavior: 'smooth' })`), with full *genkōyōshi* view available in a 1-tap bottom sheet.
+   * Controls below the canvas wrap into a two-row grid of **`≥ 48px × 48px`** thumb-zone buttons, with `pb-24` bottom clearance so the fixed mobile bottom navigation bar never overlaps the canvas or action bar.
+2. **Mobile Composer & Phrase Bank (Mode B)**:
+   * Chat incoming bubble and reply textarea stack vertically (`max-h-[34vh]` scrollable thread) so the virtual keyboard never pushes the incoming prompt completely out of sight.
+   * Phrase Bank chips render as a **horizontal swipe rail (`overflow-x-auto flex-nowrap`)** directly above the textarea on `< 640px` screens so tapping a hint never requires scrolling up and down.
+3. **Global Furigana Compatibility (`FuriganaContext`)**:
+   * All Japanese text in incoming bubbles, phrase chips, strip cells, and model answers renders through `renderFurigana(text)` with `leading-[2.1]` line-height and `py-1` bubble padding so `<rt>` ruby readings (`9px`) sit cleanly above Kanji without clipping against chat bubble borders or *genkōyōshi* cell frames.
+   * Toggling `ふりがな` in the top Navbar immediately updates all Mode A strip headers and Mode B threads in real time without resetting drawn strokes or composed text.
+
+---
+
+### 8.4 Acceptance Criteria (Given / When / Then — Scenarios 83–90)
+
+### 4.33 Unified Switch & Strict Track / Level Isolation
+* **Scenario 83: Switching Between Mode A and Mode B Within a Level-Locked Scenario**
+  * **Given** a learner is on the Japanese Track (`jlpt_n4`) inside the Real-World Writing Studio,
+  * **When** they select scenario `jp_w_n4_chat_polite` and toggle between `Mode A: Tulis Tangan Terpandu` and `Mode B: Susun Balasan Sendiri`,
+  * **Then**:
+    1. Only JLPT N4 scenarios (`jp_w_n4_chat_polite`, `jp_w_n4_email_semiformal`) are active for the N4 filter; zero IELTS prompts or N5 fallback prompts appear.
+    2. Switching between Mode A and Mode B preserves the selected scenario, active language (`id`/`en`), and `furiganaEnabled` state.
+    3. Switching global track to `ielts_academic` immediately switches to `WritingStudioView` with zero Japanese Full-Text UI visible.
+
+### 4.34 Mode A Multi-Character Handwriting, Composite Kana & Full-Sentence TTS
+* **Scenario 84: Multi-Character Strip Writing with Dakuten, Small Kana & Auto-Fill Punctuation**
+  * **Given** a learner launches Mode A on `jp_w_n5_chat_casual` (`けんじくん、ごめん！...`),
+  * **When** they write `け`, `ん`, and voiced `じ` (`し` + 2 dakuten strokes),
+  * **Then**:
+    1. `じ` resolves deterministically via Unicode NFD decomposition (`し` + `\u3099` two upper-right strokes) and validates all strokes via `strokeValidator.ts`.
+    2. Completing `ん` advances to `く`, `ん`, and upon completing `ん`, the punctuation mark `、` auto-fills in `220ms` (`auto_filled` badge) and advances the active canvas automatically to `ご`.
+    3. Small kana (e.g., `ょ` in `土曜`) scales its base strokes (`よ` at `0.68x` bottom-left anchor) and displays a `"Sutegana"` badge.
+* **Scenario 85: Mode A Study Toggles & Full-Sentence TTS Playback on Completion**
+  * **Given** a learner toggles `Panduan Bayangan` (Ghost), `Romaji`, `ふりがな`, and `Arti Kata` while writing in Mode A,
+  * **When** they complete the final writable character of the scenario,
+  * **Then**:
+    1. Ghost silhouette, stroke numbers, Furigana above Kanji, Romaji subtext, and word-by-word gloss drawer update synchronously without erasing drawn strokes.
+    2. Completion stamps the vermilion `完` seal, displays $S_{\text{seq}}$, persists the attempt (`mode_a_handwriting`), and unlocks the **Full-Sentence TTS Playback** bar (`0.8x` / `1.0x`) which speaks the completed Japanese sentence or runs synchronized token highlights if `ja-JP` browser voice is unavailable.
+
+### 4.35 Mode B Real-World Chat / Letter Composition & Deterministic Register Rubric
+* **Scenario 86: LINE Chat Thread & Structured Letter Composer with Phrase Bank Insertion**
+  * **Given** a learner opens Mode B on `jp_w_n2_letter_formal` (*Oreijō* to Yamada-sama),
+  * **When** they tap the Phrase Bank chips `拝啓`, `新緑の候`, and `敬具`,
+  * **Then**:
+    1. The composer renders structured sections (`Pembuka & Sapaan`, `Isi Utama`, `Penutup & Hormat`) instead of a generic single essay box.
+    2. Tapping a phrase chip inserts the exact Japanese string at the active field cursor and increments the live character counter immediately.
+* **Scenario 87: Deterministic Register Awareness & Register Drift Detection**
+  * **Given** a learner is replying to `jp_w_n4_chat_polite` (target register: `POLITE` / `です・ます体`),
+  * **When** they submit `"高橋先輩、お疲れ様です。授業が長引くから、十五分遅れるだ。よろしくお願いします。"`,
+  * **Then**:
+    1. The client-side deterministic evaluator completes in $< 10\text{ms}$ and flags a **Register Drift** warning on sentence 2 (`十五分遅れるだ` $\rightarrow$ detected `CASUAL` inside `POLITE` context).
+    2. Required key points (`apology/greeting`, `class reason`, `lateness`) are checked deterministically, missing `"can stay until closing"` is flagged in the checklist, and $S_{\text{comp}}$ reflects the $35\% / 30\% / 20\% / 15\%$ rubric.
+
+### 4.36 Mode B to Mode A Model Answer Handoff
+* **Scenario 88: One-Click Handwrite Model Reply Transition**
+  * **Given** a learner views the Furigana-annotated Model Reply in Mode B for `jp_w_n3_diary_nikki`,
+  * **When** they click `"Latih Tulis Jawaban Model (Mode A)"`,
+  * **Then** the view switches immediately to Mode A loaded with the exact verified `modelText` of `jp_w_n3_diary_nikki`, ready for stroke-by-stroke *Genkōyōshi* handwriting practice.
+
+### 4.37 Mobile 360px Ergonomics & Furigana Compatibility
+* **Scenario 89: Zero Horizontal Overflow & Non-Occluded Touch Writing at 360×800px**
+  * **Given** the viewport is set to `360×800px` on a mobile device,
+  * **When** a learner uses both Mode A (drawing on the `280px` vector canvas) and Mode B (swiping Phrase Bank chips and typing in the LINE composer),
+  * **Then**:
+    1. `document.documentElement.scrollWidth <= 360` (zero horizontal overflow).
+    2. All interactive buttons and strip navigation controls meet the `≥ 48px` tap target standard and sit cleanly above the bottom navigation bar (`pb-24`).
+    3. Dragging across the Mode A canvas executes `touch-action: none` without scrolling the page, and `<rt>` Furigana labels render with zero line clipping.
+
+### 4.38 Complete Indonesian Localization & Anti-Template Prose
+* **Scenario 90: 100% Indonesian (`id`) Chrome Without English Leakage**
+  * **Given** `language === 'id'` (`Mode Bahasa Indonesia`),
+  * **When** navigating all 10 scenarios (N5–N1) across Mode A and Mode B, including rubric breakdowns, register badges, phrase bank categories, and TTS notices,
+  * **Then** 100% of UI chrome, instructions, and diagnostic tips render in natural Indonesian (`Ragam Kasual`, `Ragam Sopan`, `Ragam Formal & Kehormatan`, `Tanda baca terisi otomatis`, `Putar Suara Kalimat Utuh`) with zero stray English UI strings and zero generic AI SaaS clichés.
+
+
