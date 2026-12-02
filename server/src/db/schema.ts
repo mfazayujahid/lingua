@@ -149,6 +149,21 @@ export interface WritingSubmissionRow {
   created_at: string;
 }
 
+export interface JapaneseFulltextAttemptRow {
+  id: string;
+  user_id: string;
+  scenario_id: string;
+  jlpt_level: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  mode: 'mode_a_handwriting' | 'mode_b_composition';
+  submitted_text: string;
+  composite_score: number;
+  register_score: number | null;
+  key_points_matched: number | null;
+  key_points_total: number | null;
+  writable_chars_completed: number | null;
+  completed_at: string;
+}
+
 export type { SpeakingExamPackage, SpeakingSessionRecord };
 export type { IeltsListeningPackage, ListeningSessionRecord, ListeningEvaluationResult } from '../types';
 export type {
@@ -167,7 +182,19 @@ export type {
   SentenceAnnotation,
   CriterionDiagnosticDetail,
   DiagnosticScorecardResult,
-  EssaySubmissionPayload
+  EssaySubmissionPayload,
+  JapaneseScenarioFormat,
+  JapaneseRegisterCode,
+  JapaneseFulltextMode,
+  JapanesePhraseHint,
+  ScenarioKeyPoint,
+  WordGlossToken,
+  JapaneseWritingScenario,
+  ModeBClauseDiagnostic,
+  ModeBCompositionResult,
+  JapaneseFulltextAttemptRecord,
+  JapaneseFulltextAttemptPayload,
+  JapaneseFulltextScenarioCompletion
 } from '../types';
 
 

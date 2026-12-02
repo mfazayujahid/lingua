@@ -949,3 +949,144 @@ export interface EssaySubmissionPayload {
   locale?: 'en' | 'id';
   userId?: string;
 }
+
+// ==========================================
+// Stage 3: Full-Text Japanese Writing Studio (Option 3 — Unified Mode A & Mode B)
+// ==========================================
+
+export type JapaneseScenarioFormat =
+  | 'chat_casual'
+  | 'diary_nikki'
+  | 'chat_polite'
+  | 'email_semiformal'
+  | 'letter_formal';
+
+export type JapaneseRegisterCode = 'CASUAL' | 'POLITE' | 'FORMAL_KEIGO';
+
+export type JapaneseFulltextMode = 'mode_a_handwriting' | 'mode_b_composition';
+
+export interface JapanesePhraseHint {
+  id: string;
+  japanese: string;
+  reading?: string;       // Optional kana gloss for multi-word expression
+  romaji?: string;        // Shown when learner enables Romaji aid (N5/N4)
+  meaningId: string;
+  meaningEn: string;
+  category: 'opening' | 'core' | 'connector' | 'closing';
+}
+
+export interface ScenarioKeyPoint {
+  id: string;
+  labelId: string;
+  labelEn: string;
+  patterns: string[];     // Regex/substring variants (Kanji + Kana)
+}
+
+export interface WordGlossToken {
+  surface: string;
+  reading?: string;
+  meaningId: string;
+  meaningEn: string;
+}
+
+export interface JapaneseWritingScenario {
+  id: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  format: JapaneseScenarioFormat;
+  targetRegister: JapaneseRegisterCode;
+  titleJp: string;
+  titleId: string;
+  titleEn: string;
+  contextSender?: {
+    nameJp: string;
+    roleId: string;
+    roleEn: string;
+    avatarChar: string;   // Single kanji/kana seal (e.g. '健', '先', '田')
+  };
+  incomingMessages?: Array<{
+    sender: 'partner' | 'system';
+    textJp: string;
+    meaningId: string;
+    meaningEn: string;
+    timestamp: string;
+  }>;
+  promptId: string;
+  promptEn: string;
+  minChars: number;
+  maxChars: number;
+  requiresEpistolaryStructure: boolean;
+  keyPoints: ScenarioKeyPoint[];
+  phraseBank: JapanesePhraseHint[];
+  modelText: string;       // 100% verified against KANA_SEEDS + joyoVectors.json
+  modelMeaningId: string;
+  modelMeaningEn: string;
+  modelRationaleId: string;
+  modelRationaleEn: string;
+  wordGloss: WordGlossToken[];
+}
+
+export interface ModeBClauseDiagnostic {
+  clauseIndex: number;
+  clauseText: string;
+  detectedRegister: JapaneseRegisterCode | 'FRAGMENT';
+  isRegisterMatch: boolean;
+  tipId?: string;
+  tipEn?: string;
+}
+
+export interface ModeBCompositionResult {
+  scenarioId: string;
+  totalScore: number;
+  verdictTier: 'natural' | 'good' | 'revise';
+  breakdown: {
+    registerScore: number;
+    keyPointsScore: number;
+    structureScore: number;
+    naturalnessScore: number;
+  };
+  charCount: number;
+  matchedKeyPointIds: string[];
+  missingKeyPointIds: string[];
+  clauseDiagnostics: ModeBClauseDiagnostic[];
+  tipsId: string[];
+  tipsEn: string[];
+}
+
+export interface JapaneseFulltextAttemptRecord {
+  id: string;
+  userId: string;
+  scenarioId: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  mode: JapaneseFulltextMode;
+  submittedText: string;
+  compositeScore: number;
+  registerScore?: number | null;
+  keyPointsMatched?: number | null;
+  keyPointsTotal?: number | null;
+  writableCharsCompleted?: number | null;
+  completedAt: string;
+}
+
+export interface JapaneseFulltextAttemptPayload {
+  userId?: string;
+  scenarioId: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  mode: JapaneseFulltextMode;
+  submittedText: string;
+  compositeScore: number;
+  registerScore?: number | null;
+  keyPointsMatched?: number | null;
+  keyPointsTotal?: number | null;
+  writableCharsCompleted?: number | null;
+  practicedKanji?: string[];
+}
+
+export interface JapaneseFulltextScenarioCompletion {
+  scenarioId: string;
+  modeACompleted: boolean;
+  modeBCompleted: boolean;
+  bestModeAScore: number | null;
+  bestModeBScore: number | null;
+  attemptsCount: number;
+  lastCompletedAt: string | null;
+}

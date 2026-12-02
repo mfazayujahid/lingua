@@ -1,7 +1,7 @@
 // SQLite Database Connection & Schema Definition
 import Database from 'better-sqlite3';
 import path from 'path';
-import { WritingPromptRow, WritingSubmissionRow } from './schema';
+import { WritingPromptRow, WritingSubmissionRow, JapaneseFulltextAttemptRow } from './schema';
 
 const DB_PATH = path.join(__dirname, '../../lingua_mastery.db');
 
@@ -286,6 +286,24 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_writing_prompts_task_type ON writing_prompts(task_type);
     CREATE INDEX IF NOT EXISTS idx_writing_submissions_prompt ON writing_submissions(prompt_id);
     CREATE INDEX IF NOT EXISTS idx_writing_submissions_user ON writing_submissions(user_id);
+
+    CREATE TABLE IF NOT EXISTS japanese_fulltext_attempts (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      scenario_id TEXT NOT NULL,
+      jlpt_level TEXT NOT NULL CHECK (jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')),
+      mode TEXT NOT NULL CHECK (mode IN ('mode_a_handwriting', 'mode_b_composition')),
+      submitted_text TEXT NOT NULL,
+      composite_score REAL NOT NULL,
+      register_score REAL,
+      key_points_matched INTEGER,
+      key_points_total INTEGER,
+      writable_chars_completed INTEGER,
+      completed_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_jp_fulltext_user_scenario
+      ON japanese_fulltext_attempts(user_id, scenario_id, mode);
   `);
 
   try {
@@ -360,4 +378,45 @@ export function getWritingSubmissions(userId?: string): WritingSubmissionRow[] {
 
 export function getWritingSubmissionById(id: string): WritingSubmissionRow | undefined {
   return db.prepare(`SELECT * FROM writing_submissions WHERE id = ?`).get(id) as WritingSubmissionRow | undefined;
+}
+
+export function saveJapaneseFulltextAttempt(attempt: JapaneseFulltextAttemptRow): void {
+  db.prepare(`
+    INSERT INTO japanese_fulltext_attempts (
+      id, user_id, scenario_id, jlpt_level, mode, submitted_text,
+      composite_score, register_score, key_points_matched, key_points_total,
+      writable_chars_completed, completed_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    attempt.id,
+    attempt.user_id,
+    attempt.scenario_id,
+    attempt.jlpt_level,
+    attempt.mode,
+    attempt.submitted_text,
+    attempt.composite_score,
+    attempt.register_score,
+    attempt.key_points_matched,
+    attempt.key_points_total,
+    attempt.writable_chars_completed,
+    attempt.completed_at
+  );
+}
+
+export function getJapaneseFulltextAttempts(
+  userId: string,
+  scenarioId?: string
+): JapaneseFulltextAttemptRow[] {
+  if (scenarioId) {
+    return db.prepare(`
+      SELECT * FROM japanese_fulltext_attempts
+      WHERE user_id = ? AND scenario_id = ?
+      ORDER BY completed_at DESC
+    `).all(userId, scenarioId) as JapaneseFulltextAttemptRow[];
+  }
+  return db.prepare(`
+    SELECT * FROM japanese_fulltext_attempts
+    WHERE user_id = ?
+    ORDER BY completed_at DESC
+  `).all(userId) as JapaneseFulltextAttemptRow[];
 }
