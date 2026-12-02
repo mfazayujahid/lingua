@@ -268,3 +268,26 @@ Pure deterministic state machine returning a single authoritative `NextStepRecom
 4. **Verification & Build**:
    - `npm run build` (`tsc && vite build`) inside `client/` must pass with zero errors.
    - Playwright E2E verification on first-time user onboarding, "Aha!" challenge, Next Step Hero Card CTA, and 360px mobile layout.
+
+
+---
+
+## 13. Real-World Japanese Full-Text Writing Studio (Option 3 — Unified Mode A & Mode B)
+
+### 13.1 Owner-Approved Decisions
+- **Deployment Policy**: Local-only (`D:\personal\pj\orca\japanlish`). **DO NOT push to `origin/main`** until owner completes local verification and approves release.
+- **Katakana Elongation Mark (`ー`)**: **Auto-fill by default** (`220ms` stamp) with an optional `"Manual ー"` toggle in Mode A controls.
+
+### 13.2 Minimal Folder & File Map
+- `shared/types.ts`: Add `JapaneseScenarioFormat`, `JapaneseRegisterCode`, `JapanesePhraseHint`, `ScenarioKeyPoint`, `WordGlossToken`, `JapaneseWritingScenario`, `ModeBClauseDiagnostic`, `ModeBCompositionResult`, `JapaneseFulltextAttemptRecord`, `JapaneseFulltextAttemptPayload`.
+- `server/src/db/database.ts`: Add `japanese_fulltext_attempts` table + `idx_jp_fulltext_user_scenario` index.
+- `server/src/routes/jpFulltext.ts` (new) & `server/src/index.ts`: Mount `/api/writing/fulltext`:
+  - `GET /api/writing/fulltext/attempts` (optional `?scenarioId=...`, returns user attempts + per-scenario completion map)
+  - `POST /api/writing/fulltext/attempt` (validates and persists `mode_a_handwriting` or `mode_b_composition` attempt; updates FSRS/kanji review metadata if `practicedKanji` provided)
+- `client/src/data/japaneseFulltextScenarios.ts` (new): All 10 verified JLPT N5–N1 scenarios (2 per level) from `docs/DOMAIN_BLUEPRINT.md` Section 7.6.
+- `client/src/lib/japaneseVectorResolver.ts` (new): Multi-character stroke resolver (`resolveCharacterStrokes`) supporting `AUTO_FILL_SET` (including `ー` when `manualChoonpu === false`), 92 `KANA_SEEDS`, Unicode NFD dakuten/handakuten composition, `SMALL_KANA_MAP` `0.68x` bottom-left affine scaling, `々` 3-stroke KanjiVG, `ー` 1-stroke horizontal, and `2,136` Jōyō Kanji via `kanjiVgLoader.ts`.
+- `client/src/lib/japaneseFulltextEvaluator.ts` (new): Deterministic `<10ms` Mode B evaluator implementing the 4-criterion rubric (`35%` register match & clause drift + `30%` key points + `20%` structure/punctuation/length + `15%` naturalness/orthography).
+- `client/src/components/JapaneseFulltextStudioView.tsx` (new): Unified Mode A + Mode B workspace (LINE-style chat threads, *washi/genkōyōshi/binsen* stationery, 280px mobile `touch-action: none` canvas, single-row snap-scrolling strip + Genkōyōshi sheet, Phrase Bank chip insertion, Mode B→A model handoff, full-sentence `ja-JP` TTS with visual highlight fallback).
+- `client/src/components/StudioView.tsx`: Integrate `JapaneseFulltextStudioView` as the primary Japanese Writing experience while keeping long-form *Sakubun* essays accessible under a secondary `"Esai Panjang (Sakubun)"` tab; keep IELTS tracks strictly isolated.
+- `client/src/context/LanguageContext.tsx`: Add all `jp_ft.*` Indonesian (`id`) and English (`en`) keys from Section 7.7.
+- `client/src/api.ts`: Add `fetchJapaneseFulltextAttempts()` and `submitJapaneseFulltextAttempt()` with `localStorage` (`lingua_jp_fulltext_attempts`) offline-first mirror.
