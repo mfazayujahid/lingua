@@ -151,6 +151,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
   const [ttsFallbackUsed, setTtsFallbackUsed] = useState<boolean>(false);
 
   // Mode A Refs
+  const cellsRef = useRef<CellRuntimeState[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const currentPathRef = useRef<StrokePoint[]>([]);
   const stripCellRefs = useRef<Record<number, HTMLButtonElement | null>>({});
@@ -255,6 +256,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
         violations: 0,
         drawnPaths: []
       }));
+      cellsRef.current = initialCells;
       setCells(initialCells);
       setActiveCellIdx(0);
     } catch (err) {
@@ -285,13 +287,29 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
   // Finalize Mode A sequence completion (Hanko seal + save attempt + FSRS Kanji sync)
   const finalizeModeASequence = useCallback(
     async (finalCells: CellRuntimeState[]) => {
-      const writableCells = finalCells.filter(c => c.resolved.kind === 'writable');
+      const sourceCells = finalCells.length > 0 ? finalCells : cellsRef.current;
+      if (sourceCells.length === 0) {
+        console.error(
+          '[JapaneseFulltextStudioView] finalizeModeASequence called with empty cells snapshot; aborting attempt submission.'
+        );
+        return;
+      }
+
+      const completedWritableCells = sourceCells.filter(
+        c => c.resolved.kind === 'writable' && c.status === 'completed'
+      );
+      if (completedWritableCells.length === 0) {
+        console.warn(
+          '[JapaneseFulltextStudioView] finalizeModeASequence found 0 completed writable cells; using compositeScore=0 instead of fallback 100.'
+        );
+      }
       const avgScore =
-        writableCells.length > 0
+        completedWritableCells.length > 0
           ? Math.round(
-              writableCells.reduce((acc, c) => acc + c.score, 0) / writableCells.length
+              completedWritableCells.reduce((acc, c) => acc + c.score, 0) /
+                completedWritableCells.length
             )
-          : 100;
+          : 0;
 
       setSequenceAccuracy(avgScore);
       setSequenceCompleted(true);
@@ -306,7 +324,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
           mode: 'mode_a_handwriting',
           submittedText: scenario.modelText,
           compositeScore: avgScore,
-          writableCharsCompleted: writableCells.length,
+          writableCharsCompleted: completedWritableCells.length,
           practicedKanji: uniqueKanji
         });
         const refreshed = await fetchJapaneseFulltextAttempts();
@@ -329,24 +347,22 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
     const delay = cell.resolved.autoFillDelayMs || 220;
 
     autoFillTimerRef.current = setTimeout(() => {
-      let updatedCellsSnapshot: CellRuntimeState[] = [];
       const nextIdx = activeCellIdx + 1;
-
-      setCells(prev => {
-        const next = prev.map((c, idx) => {
-          if (idx === activeCellIdx) {
-            return { ...c, status: 'auto_filled' as const, score: 100 };
-          }
-          if (idx === nextIdx && c.status === 'pending') {
-            return { ...c, status: 'active' as const };
-          }
-          return c;
-        });
-        updatedCellsSnapshot = next;
-        return next;
+      const currentCells = cellsRef.current.length > 0 ? cellsRef.current : cells;
+      const updatedCellsSnapshot: CellRuntimeState[] = currentCells.map((c, idx) => {
+        if (idx === activeCellIdx) {
+          return { ...c, status: 'auto_filled' as const, score: 100 };
+        }
+        if (idx === nextIdx && c.status === 'pending') {
+          return { ...c, status: 'active' as const };
+        }
+        return c;
       });
 
-      if (nextIdx >= cells.length) {
+      cellsRef.current = updatedCellsSnapshot;
+      setCells(updatedCellsSnapshot);
+
+      if (nextIdx >= updatedCellsSnapshot.length) {
         setAutoFillBadgeChar(null);
         finalizeModeASequence(updatedCellsSnapshot);
       } else {
@@ -541,26 +557,25 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
       const capturedPaths = nextAccepted.map(idx => nextUserStrokes[idx]).filter(Boolean);
       const nextIdx = activeCellIdx + 1;
 
-      let updatedSnapshot: CellRuntimeState[] = [];
-      setCells(prev => {
-        const next = prev.map((c, idx) => {
-          if (idx === activeCellIdx) {
-            return {
-              ...c,
-              status: 'completed' as const,
-              score: charScore,
-              violations: cellViolations,
-              drawnPaths: capturedPaths
-            };
-          }
-          if (idx === nextIdx && c.status === 'pending') {
-            return { ...c, status: 'active' as const };
-          }
-          return c;
-        });
-        updatedSnapshot = next;
-        return next;
+      const currentCells = cellsRef.current.length > 0 ? cellsRef.current : cells;
+      const updatedCellsSnapshot: CellRuntimeState[] = currentCells.map((c, idx) => {
+        if (idx === activeCellIdx) {
+          return {
+            ...c,
+            status: 'completed' as const,
+            score: charScore,
+            violations: cellViolations,
+            drawnPaths: capturedPaths
+          };
+        }
+        if (idx === nextIdx && c.status === 'pending') {
+          return { ...c, status: 'active' as const };
+        }
+        return c;
       });
+
+      cellsRef.current = updatedCellsSnapshot;
+      setCells(updatedCellsSnapshot);
 
       playCharacterCompleteSound();
 
@@ -572,8 +587,8 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
         setStrokeScores([]);
         setCellViolations(0);
 
-        if (nextIdx >= cells.length) {
-          finalizeModeASequence(updatedSnapshot);
+        if (nextIdx >= updatedCellsSnapshot.length) {
+          finalizeModeASequence(updatedCellsSnapshot);
         } else {
           setActiveCellIdx(nextIdx);
         }
@@ -704,14 +719,15 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
     setStrokeScores([]);
     setCellViolations(0);
     setStrokeFeedback(null);
-    setCells(prev =>
-      prev.map((c, i) => {
-        if (i === idx) {
-          return c.status === 'pending' ? { ...c, status: 'active' as const } : c;
-        }
-        return c.status === 'active' ? { ...c, status: 'pending' as const } : c;
-      })
-    );
+    const currentCells = cellsRef.current.length > 0 ? cellsRef.current : cells;
+    const updatedCellsSnapshot: CellRuntimeState[] = currentCells.map((c, i) => {
+      if (i === idx) {
+        return c.status === 'pending' ? { ...c, status: 'active' as const } : c;
+      }
+      return c.status === 'active' ? { ...c, status: 'pending' as const } : c;
+    });
+    cellsRef.current = updatedCellsSnapshot;
+    setCells(updatedCellsSnapshot);
   };
 
   // Full-Sentence ja-JP TTS Playback with synchronized visual highlight fallback
