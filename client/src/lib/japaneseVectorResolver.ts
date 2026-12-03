@@ -14,9 +14,11 @@ import {
   getCachedOrPreloadedVector,
   loadKanjiVgVector
 } from './kanjiVgLoader';
+import { localizeStrokeGuidance, StrokeLocale } from './strokeLocalization';
 
 export interface ResolveCharacterOptions {
   manualChoonpu?: boolean;
+  language?: StrokeLocale;
 }
 
 export type ResolvedCharacterStrokes =
@@ -254,13 +256,26 @@ function scaleStrokesForSutegana(strokes: StrokeDefinition[]): StrokeDefinition[
   }));
 }
 
-function cloneStrokes(strokes: StrokeDefinition[]): StrokeDefinition[] {
-  return strokes.map((s, idx) => ({
-    ...s,
-    strokeIndex: idx + 1,
-    startPoint: [s.startPoint[0], s.startPoint[1]],
-    endPoint: [s.endPoint[0], s.endPoint[1]]
-  }));
+function cloneStrokes(
+  strokes: StrokeDefinition[],
+  language?: StrokeLocale,
+  char?: string
+): StrokeDefinition[] {
+  return strokes.map((s, idx) => {
+    const cloned: StrokeDefinition = {
+      ...s,
+      strokeIndex: idx + 1,
+      startPoint: [s.startPoint[0], s.startPoint[1]],
+      endPoint: [s.endPoint[0], s.endPoint[1]]
+    };
+    if (!language) return cloned;
+    const localized = localizeStrokeGuidance(cloned, language, char);
+    return {
+      ...cloned,
+      directionalHint: localized.directionalHint,
+      pedagogicalRule: localized.pedagogicalRule
+    };
+  });
 }
 
 export function isAutoFillChar(ch: string, options?: ResolveCharacterOptions): boolean {
@@ -279,6 +294,7 @@ export function resolveCharacterStrokesSync(
   options: ResolveCharacterOptions = {}
 ): ResolvedCharacterStrokes | null {
   const manualChoonpu = Boolean(options.manualChoonpu);
+  const language = options.language;
 
   // 1. AUTO_FILL_SET (including 'ー' when manualChoonpu === false)
   if (isAutoFillChar(ch, { manualChoonpu })) {
@@ -297,7 +313,7 @@ export function resolveCharacterStrokesSync(
     return {
       kind: 'writable',
       char: ch,
-      strokes: cloneStrokes(directKana.strokes),
+      strokes: cloneStrokes(directKana.strokes, language, ch),
       isSutegana: false,
       hasDakuten: false,
       hasHandakuten: false,
@@ -314,11 +330,21 @@ export function resolveCharacterStrokesSync(
     if (mark === '\u3099' || mark === '\u309A') {
       const baseSeed = KANA_SEED_BY_CHAR.get(baseChar);
       if (baseSeed) {
-        const baseStrokes = cloneStrokes(baseSeed.strokes);
+        const baseStrokes = cloneStrokes(baseSeed.strokes, language, baseChar);
         const isDakuten = mark === '\u3099';
-        const extraStrokes = isDakuten
+        const rawExtraStrokes = isDakuten
           ? createDakutenStrokes(baseStrokes.length + 1)
           : [createHandakutenStroke(baseStrokes.length + 1)];
+        const extraStrokes = language
+          ? rawExtraStrokes.map(s => {
+              const localized = localizeStrokeGuidance(s, language, ch);
+              return {
+                ...s,
+                directionalHint: localized.directionalHint,
+                pedagogicalRule: localized.pedagogicalRule
+              };
+            })
+          : rawExtraStrokes;
 
         return {
           kind: 'writable',
@@ -342,7 +368,7 @@ export function resolveCharacterStrokesSync(
       return {
         kind: 'writable',
         char: ch,
-        strokes: scaleStrokesForSutegana(cloneStrokes(baseSeed.strokes)),
+        strokes: scaleStrokesForSutegana(cloneStrokes(baseSeed.strokes, language, ch)),
         isSutegana: true,
         hasDakuten: false,
         hasHandakuten: false,
@@ -357,7 +383,7 @@ export function resolveCharacterStrokesSync(
     return {
       kind: 'writable',
       char: ch,
-      strokes: cloneStrokes(NOMA_STROKES),
+      strokes: cloneStrokes(NOMA_STROKES, language, ch),
       isSutegana: false,
       hasDakuten: false,
       hasHandakuten: false,
@@ -370,7 +396,7 @@ export function resolveCharacterStrokesSync(
     return {
       kind: 'writable',
       char: ch,
-      strokes: cloneStrokes(CHOONPU_STROKES),
+      strokes: cloneStrokes(CHOONPU_STROKES, language, ch),
       isSutegana: false,
       hasDakuten: false,
       hasHandakuten: false,
@@ -385,7 +411,7 @@ export function resolveCharacterStrokesSync(
     return {
       kind: 'writable',
       char: ch,
-      strokes: cloneStrokes(cachedKanji),
+      strokes: cloneStrokes(cachedKanji, language, ch),
       isSutegana: false,
       hasDakuten: false,
       hasHandakuten: false,
@@ -412,7 +438,7 @@ export async function resolveCharacterStrokes(
     return {
       kind: 'writable',
       char: ch,
-      strokes: cloneStrokes(kanjiStrokes),
+      strokes: cloneStrokes(kanjiStrokes, options.language, ch),
       isSutegana: false,
       hasDakuten: false,
       hasHandakuten: false,

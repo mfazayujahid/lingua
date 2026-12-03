@@ -457,7 +457,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             role="dialog"
             aria-modal="false"
             aria-label={language === 'id' ? 'Menu Studio & Latihan' : 'Studios & Practice Menu'}
-            className="fixed left-0 right-0 bottom-[57px] z-50 mx-auto w-full max-w-full bg-washi-50 dark:bg-sumi-900 border-t-2 border-washi-300 dark:border-sumi-700 rounded-t-2xl shadow-2xl px-3 pt-3 pb-3 max-h-[72vh] overflow-y-auto animate-fadeIn"
+            className="fixed left-0 right-0 bottom-[60px] z-50 mx-auto w-full max-w-full bg-washi-50 dark:bg-sumi-900 border-t-2 border-washi-300 dark:border-sumi-700 rounded-t-2xl shadow-2xl px-3 pt-3 pb-3 max-h-[72vh] overflow-y-auto animate-fadeIn"
           >
             {/* Sheet Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-washi-200 dark:border-sumi-800">

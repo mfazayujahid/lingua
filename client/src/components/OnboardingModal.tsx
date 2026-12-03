@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { KANA_SEEDS } from '../data/kanaSeeds';
 import { validateDrawnStroke, ValidationOutcome } from '../lib/strokeValidator';
+import { localizeStrokeGuidance } from '../lib/strokeLocalization';
 import {
   playStrokeSuccessSound,
   playStrokeErrorSound,
@@ -912,13 +913,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               {isId ? 'goresan' : 'strokes'}
                             </span>
                           </div>
-                          {!ahaCompleted && activeStrokeInfo && (
-                            <p className="text-stone-600 dark:text-stone-300">
-                              {isId
-                                ? `Tarik garis mulai dari titik merah angka ${activeStrokeInfo.strokeIndex}: ${activeStrokeInfo.directionalHint || ''}`
-                                : `Draw from red dot ${activeStrokeInfo.strokeIndex}: ${activeStrokeInfo.directionalHint || ''}`}
-                            </p>
-                          )}
+                          {!ahaCompleted && activeStrokeInfo && (() => {
+                            const localizedHint = localizeStrokeGuidance(
+                              activeStrokeInfo,
+                              isId ? 'id' : 'en',
+                              'あ'
+                            ).directionalHint;
+                            return (
+                              <p className="text-stone-600 dark:text-stone-300">
+                                {isId
+                                  ? `Tarik garis mulai dari titik merah angka ${activeStrokeInfo.strokeIndex}: ${localizedHint}`
+                                  : `Draw from red dot ${activeStrokeInfo.strokeIndex}: ${localizedHint}`}
+                              </p>
+                            );
+                          })()}
                           <p className="text-stone-500 dark:text-stone-400">
                             {isId
                               ? 'Mnemonik: Bayangkan sebuah apel (あ) bertangkai dengan pita melingkar.'

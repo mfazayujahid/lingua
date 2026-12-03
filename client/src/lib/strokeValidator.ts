@@ -1,5 +1,6 @@
 // 60 FPS Vector Mathematics, Arc-Length Resampling & Human-Friendly Hitsujun Validation Engine
 import { StrokeDefinition, StrokePoint } from '../../../shared/types';
+import { localizeStrokeGuidance } from './strokeLocalization';
 
 export interface ValidationOutcome {
   isValid: boolean;
@@ -276,6 +277,8 @@ export function validateDrawnStroke(
     };
   }
 
+  const localizedGuidance = localizeStrokeGuidance(targetStroke, lang);
+
   // Target start & end coordinates
   const tStart: StrokePoint = { x: targetStroke.startPoint[0], y: targetStroke.startPoint[1] };
   const tEnd: StrokePoint = { x: targetStroke.endPoint[0], y: targetStroke.endPoint[1] };
@@ -300,13 +303,13 @@ export function validateDrawnStroke(
       isValid: false,
       status: 'reversed',
       message: isId
-        ? `Arah Terbalik! Dalam urutan goresan Jepang, goresan ini ditarik ${targetStroke.directionalHint || 'dari kiri ke kanan'}.`
-        : `Reverse Direction! In Japanese hitsujun, this stroke flows ${targetStroke.directionalHint || 'from left to right'}.`,
+        ? `Arah Terbalik! Panduan urutan goresan Jepang: ${localizedGuidance.directionalHint}.`
+        : `Reverse Direction! Japanese hitsujun guide: ${localizedGuidance.directionalHint}.`,
       geometryScore: 40,
       animatedGuide: {
         start: targetStroke.startPoint,
         end: targetStroke.endPoint,
-        pedagogicalRule: targetStroke.pedagogicalRule
+        pedagogicalRule: localizedGuidance.pedagogicalRule
       }
     };
   }
@@ -338,7 +341,7 @@ export function validateDrawnStroke(
         animatedGuide: {
           start: targetStroke.startPoint,
           end: targetStroke.endPoint,
-          pedagogicalRule: targetStroke.pedagogicalRule
+          pedagogicalRule: localizedGuidance.pedagogicalRule
         }
       };
     }
@@ -356,7 +359,7 @@ export function validateDrawnStroke(
         animatedGuide: {
           start: targetStroke.startPoint,
           end: targetStroke.endPoint,
-          pedagogicalRule: targetStroke.pedagogicalRule
+          pedagogicalRule: localizedGuidance.pedagogicalRule
         }
       };
     }
@@ -370,13 +373,13 @@ export function validateDrawnStroke(
       isValid: false,
       status: 'shape_mismatch',
       message: isId
-        ? `Arah goresan tidak sesuai (${targetStroke.directionalHint || 'Tarik sesuai panduan'}).`
-        : `Stroke angle misaligned (${targetStroke.directionalHint || 'Follow guide'}).`,
+        ? `Arah goresan tidak sesuai (${localizedGuidance.directionalHint}).`
+        : `Stroke angle misaligned (${localizedGuidance.directionalHint}).`,
       geometryScore: 40,
       animatedGuide: {
         start: targetStroke.startPoint,
         end: targetStroke.endPoint,
-        pedagogicalRule: targetStroke.pedagogicalRule
+        pedagogicalRule: localizedGuidance.pedagogicalRule
       }
     };
   }
@@ -410,7 +413,7 @@ export function validateDrawnStroke(
             animatedGuide: {
               start: targetStroke.startPoint,
               end: targetStroke.endPoint,
-              pedagogicalRule: targetStroke.pedagogicalRule
+              pedagogicalRule: localizedGuidance.pedagogicalRule
             }
           };
         }
@@ -462,7 +465,7 @@ export function validateDrawnStroke(
           animatedGuide: {
             start: targetStroke.startPoint,
             end: targetStroke.endPoint,
-            pedagogicalRule: targetStroke.pedagogicalRule
+            pedagogicalRule: localizedGuidance.pedagogicalRule
           }
         };
       }

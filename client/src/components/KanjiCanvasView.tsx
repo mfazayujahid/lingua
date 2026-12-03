@@ -15,6 +15,7 @@ import {
   sampleSvgPathPoints,
   ValidationOutcome
 } from '../lib/strokeValidator';
+import { localizeStrokeGuidance } from '../lib/strokeLocalization';
 import {
   playStrokeSuccessSound,
   playStrokeErrorSound,
@@ -112,6 +113,11 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<ValidationOutcome | null>(null);
   const [completedModal, setCompletedModal] = useState<any>(null);
+
+  // Clear stale stroke feedback banner when UI language toggles
+  useEffect(() => {
+    setFeedback(null);
+  }, [language]);
 
   // Canvas Refs
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -254,12 +260,11 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
     if (!char) return;
 
     try {
-      const res = await scheduleKanjiSrs(char, srsPacing);
+      await scheduleKanjiSrs(char, srsPacing);
       setSrsScheduledToast(
-        res.message ||
-          (language === 'id'
-            ? `Kanji 「${char}」 telah dijadwalkan ke dek ulasan FSRS!`
-            : `Kanji 「${char}」 scheduled into FSRS review deck!`)
+        language === 'id'
+          ? `Kanji 「${char}」 telah dijadwalkan ke dek ulasan FSRS!`
+          : `Kanji 「${char}」 scheduled into FSRS review deck!`
       );
       setTimeout(() => setSrsScheduledToast(null), 4000);
     } catch (err) {
@@ -1435,7 +1440,13 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                   {feedback.isValid ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertTriangle className="w-4 h-4 flex-shrink-0" />}
                   <span>{feedback.message}</span>
                 </div>
-              ) : (
+              ) : (() => {
+                const localizedStroke = localizeStrokeGuidance(
+                  currentStrokeDef,
+                  language,
+                  kanjiData?.character
+                );
+                return (
                 <div className="p-2.5 rounded-lg bg-washi-100 dark:bg-sumi-850 text-stone-700 dark:text-stone-300 text-xs border border-washi-200 dark:border-sumi-800 flex items-center justify-between">
                   <div className="flex items-center gap-1.5 truncate">
                     <span className="w-2 h-2 rounded-full bg-vermilion-500 animate-pulse flex-shrink-0" />
@@ -1443,16 +1454,17 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       {language === 'id' ? `Goresan ${Math.min(currentStrokeIdx, kanjiData?.strokeCount || 1)}:` : `Stroke ${Math.min(currentStrokeIdx, kanjiData?.strokeCount || 1)}:`}
                     </span>
                     <span className="truncate">
-                      {currentStrokeDef?.directionalHint || (language === 'id' ? 'Tarik goresan di dalam kisi kaligrafi.' : 'Draw stroke inside the calligraphic grid.')}
+                      {localizedStroke.directionalHint}
                     </span>
                   </div>
-                  {currentStrokeDef?.pedagogicalRule && (
+                  {localizedStroke.pedagogicalRule && (
                     <span className="hidden md:inline text-[10px] text-stone-500 italic max-w-[220px] truncate">
-                      {currentStrokeDef.pedagogicalRule}
+                      {localizedStroke.pedagogicalRule}
                     </span>
                   )}
                 </div>
-              )}
+                );
+              })()}
             </div>
           </div>
         </div>
