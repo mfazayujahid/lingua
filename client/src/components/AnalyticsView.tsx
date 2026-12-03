@@ -148,7 +148,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <span>{t('analytics.trajectory_title')}</span>
             </div>
             <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-              {isJLPT ? 'Perkembangan Skor Simulasi Baterai 1–5' : 'Packs 1–5 Mock Progression Trajectory'}
+              {language === 'id'
+                ? isJLPT
+                  ? 'Perkembangan Skor Simulasi Baterai 1–5'
+                  : 'Lintasan Kemajuan Simulasi Paket 1–5'
+                : isJLPT
+                ? 'JLPT Mock Battery 1–5 Score Progression'
+                : 'Packs 1–5 Mock Progression Trajectory'}
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">
               {t('analytics.trajectory_desc')}
@@ -194,7 +200,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 onClick={() => onNavigateToExam()}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs shadow-md transition-colors"
               >
-                <span>{t('analytics.launch_pack')} (Paket 1)</span>
+                <span>{t('analytics.launch_pack')} ({language === 'id' ? 'Paket 1' : 'Pack 1'})</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -231,7 +237,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       : 'text-rose-600 dark:text-rose-400'
                   }`}>
                     {trajectory.readinessMargin >= 0 ? `+${trajectory.readinessMargin}` : trajectory.readinessMargin}
-                    <span className="text-xs font-normal ml-1">{isJLPT ? 'Pts' : 'Band'}</span>
+                    <span className="text-xs font-normal ml-1">{isJLPT ? (language === 'id' ? 'Poin' : 'Pts') : 'Band'}</span>
                   </span>
                   <span className="text-[10px] text-stone-400 font-mono">
                     {language === 'id' ? 'vs Target' : 'vs Target'} ({trajectory.targetThreshold})
@@ -250,7 +256,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl font-black text-stone-900 dark:text-stone-100">
-                    {trajectory.attempts.length} <span className="text-xs text-stone-400 font-normal">/ 5 Packs</span>
+                    {trajectory.attempts.length}{' '}
+                    <span className="text-xs text-stone-400 font-normal">
+                      {language === 'id' ? '/ 5 Paket' : '/ 5 Packs'}
+                    </span>
                   </span>
                 </div>
                 <p className="text-[10px] text-stone-400 line-clamp-1">
@@ -464,7 +473,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-vermilion-600 dark:text-vermilion-500">
-              {isJLPT ? (data.activeTrack === 'jlpt_n5' ? '80 Pts' : '90 Pts') : `${data.targetScore} Band`}
+              {isJLPT
+                ? data.activeTrack === 'jlpt_n5'
+                  ? language === 'id'
+                    ? '80 Poin'
+                    : '80 Pts'
+                  : language === 'id'
+                  ? '90 Poin'
+                  : '90 Pts'
+                : `${data.targetScore} Band`}
             </span>
             <span className="text-xs text-stone-500">{t('analytics.target_label')}</span>
           </div>

@@ -741,8 +741,8 @@ function localizePillarTitle(title: string, lang: string): string {
     .replace(/General Training Reading Comprehension/i, 'Pemahaman Membaca Pelatihan Umum')
     .replace(/General Practical Correspondence/i, 'Korespondensi Praktis Pelatihan Umum')
     .replace(/General Workplace & Social Listening/i, 'Menyimak Sosial & Tempat Kerja Pelatihan Umum')
-    .replace(/Language Knowledge:s*Kanji & Vocabulary/i, 'Pengetahuan Bahasa: Kanji & Kosakata')
-    .replace(/Language Knowledge:s*Grammar & Reading/i, 'Pengetahuan Bahasa: Tata Bahasa & Membaca')
+    .replace(/Language Knowledge:\s*Kanji & Vocabulary/i, 'Pengetahuan Bahasa: Kanji & Kosakata')
+    .replace(/Language Knowledge:\s*Grammar & Reading/i, 'Pengetahuan Bahasa: Tata Bahasa & Membaca')
     .replace(/Listening Comprehension/i, 'Pemahaman Menyimak');
 }
 
@@ -868,7 +868,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-stone-500">{t('dashboard.en_track')}</span>
+          <span className="text-xs font-semibold text-stone-500">{t('dashboard.ielts_track')}</span>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => onTrackChange && onTrackChange('ielts_academic')}
@@ -1066,7 +1066,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                                   </span>
                                 )}
                                 <span className="text-stone-400">•</span>
-                                <span className="font-mono text-stone-500">{les.estimatedMinutes || 20} min</span>
+                                <span className="font-mono text-stone-500">
+                                  {les.estimatedMinutes || 20} {language === 'id' ? 'mnt' : 'min'}
+                                </span>
                               </div>
                               <h5 className="font-bold text-xs text-stone-800 dark:text-stone-200 truncate font-jp">
                                 {renderFurigana(les.title)}

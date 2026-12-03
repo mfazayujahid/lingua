@@ -236,7 +236,7 @@ export const AppContent: React.FC = () => {
         onOpenDisclaimer={() => setIsDisclaimerOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-8 pb-24 md:pb-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-8 pb-24 lg:pb-8">
         {activeView === 'dashboard' && (
           <DashboardView
             data={dashboardData}

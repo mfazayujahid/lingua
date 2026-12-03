@@ -181,7 +181,15 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800 pb-3">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 rounded bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-500 border border-vermilion-500/20 uppercase font-semibold text-[10px]">
-            {current.itemType}
+            {language === 'id'
+              ? current.itemType === 'kanji'
+                ? 'Kanji'
+                : current.itemType === 'vocab'
+                ? 'Kosakata'
+                : current.itemType === 'grammar'
+                ? 'Tata Bahasa'
+                : current.itemType
+              : current.itemType}
           </span>
           <span>
             {language === 'id' ? `Kartu ${currentIndex + 1} dari ${items.length}` : `Card ${currentIndex + 1} of ${items.length}`}
@@ -193,7 +201,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
             <button
               onClick={toggleFurigana}
               className="hover:text-stone-900 dark:hover:text-stone-200 flex items-center gap-1 transition-colors"
-              title="Toggle Furigana reading hints"
+              title={language === 'id' ? 'Aktifkan/nonaktifkan petunjuk baca Furigana' : 'Toggle Furigana reading hints'}
             >
               {furiganaEnabled ? <Eye className="w-3.5 h-3.5 text-vermilion-600 dark:text-vermilion-500" /> : <EyeOff className="w-3.5 h-3.5" />}
               <span>ふりがな</span>
@@ -266,7 +274,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
                   speakText(back.furigana || current.prompt);
                 }}
                 className="p-2 rounded-lg bg-washi-200 dark:bg-sumi-800 hover:bg-washi-300 dark:hover:bg-sumi-750 text-stone-700 dark:text-stone-300 transition-colors"
-                title="Audio Pronunciation"
+                title={language === 'id' ? 'Pelafalan Audio' : 'Audio Pronunciation'}
               >
                 <Volume2 className="w-4 h-4 text-vermilion-600 dark:text-vermilion-500" />
               </button>
@@ -310,7 +318,9 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
             className="py-3 px-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center transition-all hover:-translate-y-0.5"
           >
             <span className="block font-bold">{language === 'id' ? '1: Ulangi' : '1: Again'}</span>
-            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">&lt; 10 min</span>
+            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">
+              {language === 'id' ? '< 10 mnt' : '< 10 min'}
+            </span>
           </button>
 
           <button
@@ -326,7 +336,9 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
             className="py-3 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-semibold text-center transition-all hover:-translate-y-0.5"
           >
             <span className="block font-bold">{language === 'id' ? '3: Baik' : '3: Good'}</span>
-            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">+{Math.round(current.easeFactor)}d</span>
+            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">
+              +{Math.round(current.easeFactor)}{language === 'id' ? ' hr' : 'd'}
+            </span>
           </button>
 
           <button
@@ -334,7 +346,9 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
             className="py-3 px-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold text-center transition-all hover:-translate-y-0.5"
           >
             <span className="block font-bold">{language === 'id' ? '4: Mudah' : '4: Easy'}</span>
-            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">+{Math.round(current.easeFactor * 1.3)}d</span>
+            <span className="text-[10px] text-stone-400 dark:text-stone-500 mt-0.5 block">
+              +{Math.round(current.easeFactor * 1.3)}{language === 'id' ? ' hr' : 'd'}
+            </span>
           </button>
         </div>
       ) : (

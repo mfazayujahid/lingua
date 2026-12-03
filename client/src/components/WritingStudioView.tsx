@@ -288,7 +288,7 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
             <div>
               <div className="flex items-center justify-between text-[11px] mb-1 font-mono font-bold">
                 <span className={taskType === 'task1_academic' ? 'text-white' : 'text-stone-500'}>
-                  150w • 20 min
+                  {language === 'id' ? '150 kata • 20 mnt' : '150w • 20 min'}
                 </span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                   taskType === 'task1_academic' ? 'bg-white/20 text-white' : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
@@ -314,7 +314,7 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
             <div>
               <div className="flex items-center justify-between text-[11px] mb-1 font-mono font-bold">
                 <span className={taskType === 'task1_general' ? 'text-white' : 'text-stone-500'}>
-                  150w • 20 min
+                  {language === 'id' ? '150 kata • 20 mnt' : '150w • 20 min'}
                 </span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                   taskType === 'task1_general' ? 'bg-white/20 text-white' : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
@@ -340,7 +340,7 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
             <div>
               <div className="flex items-center justify-between text-[11px] mb-1 font-mono font-bold">
                 <span className={taskType === 'task2_discursive' ? 'text-white' : 'text-stone-500'}>
-                  250w • 40 min
+                  {language === 'id' ? '250 kata • 40 mnt' : '250w • 40 min'}
                 </span>
                 <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                   taskType === 'task2_discursive' ? 'bg-white/20 text-white' : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
@@ -371,8 +371,8 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
                 {/* Prompt Header */}
                 <div className="space-y-1.5 border-b border-washi-200 dark:border-sumi-800 pb-3">
                   <div className="flex items-center justify-between text-xs font-mono font-bold text-stone-500">
-                    <span>{currentPrompt.suggestedMinutes} MIN</span>
-                    <span>MIN {currentPrompt.minimumWords} WORDS</span>
+                    <span>{currentPrompt.suggestedMinutes} {language === 'id' ? 'MNT' : 'MIN'}</span>
+                    <span>{language === 'id' ? `MIN ${currentPrompt.minimumWords} KATA` : `MIN ${currentPrompt.minimumWords} WORDS`}</span>
                   </div>
                   <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100 leading-snug">
                     {language === 'id' ? currentPrompt.titleId : currentPrompt.title}
@@ -384,7 +384,9 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
                   <div className="bg-washi-50 dark:bg-sumi-950 p-4 rounded-xl border border-washi-200 dark:border-sumi-800 space-y-3">
                     <div className="flex items-center justify-between text-[11px] text-stone-500 font-mono">
                       <span>{language === 'id' ? 'Visualisasi Data Garis (2000–2030)' : 'Data Line Graph (2000–2030)'}</span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">● High Fidelity</span>
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                        {language === 'id' ? '● Resolusi Tinggi' : '● High Fidelity'}
+                      </span>
                     </div>
 
                     {/* High-Resolution SVG Line Graph */}
@@ -561,11 +563,11 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
               </div>
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-stone-500 dark:text-stone-400">
-                <span>{wordCount} / {targetMin}w</span>
+                <span>{wordCount} / {targetMin}{language === 'id' ? ' kata' : 'w'}</span>
                 <span>•</span>
-                <span>{characterCount} chars</span>
+                <span>{characterCount} {language === 'id' ? 'karakter' : 'chars'}</span>
                 <span>•</span>
-                <span>{paragraphCount} para</span>
+                <span>{paragraphCount} {language === 'id' ? 'paragraf' : 'para'}</span>
               </div>
             </div>
 
@@ -641,16 +643,32 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
                 <span>{t('writing.scorecard_title')}</span>
               </div>
               <h2 className="text-2xl font-black tracking-tight">
-                {currentPrompt ? (language === 'id' ? currentPrompt.titleId : currentPrompt.title) : 'Writing Diagnostic Assessment'}
+                {currentPrompt
+                  ? language === 'id'
+                    ? currentPrompt.titleId
+                    : currentPrompt.title
+                  : language === 'id'
+                  ? 'Evaluasi Diagnostik Menulis'
+                  : 'Writing Diagnostic Assessment'}
               </h2>
               <div className="flex flex-wrap items-center gap-3 text-xs text-stone-400 font-mono">
                 <span className="px-2.5 py-0.5 rounded bg-stone-800 text-stone-300">
                   {currentPrompt?.taskType === 'task2_discursive' ? t('writing.task2_weight') : t('writing.task1_weight')}
                 </span>
                 <span>•</span>
-                <span>{scorecard.wordCountMetrics.totalWords} words ({scorecard.wordCountMetrics.isUnderlength ? 'Underlength' : 'Compliant'})</span>
+                <span>
+                  {scorecard.wordCountMetrics.totalWords} {language === 'id' ? 'kata' : 'words'} (
+                  {scorecard.wordCountMetrics.isUnderlength
+                    ? language === 'id'
+                      ? 'Kurang Panjang'
+                      : 'Underlength'
+                    : language === 'id'
+                    ? 'Memenuhi Target'
+                    : 'Compliant'}
+                  )
+                </span>
                 <span>•</span>
-                <span>Duration: {formatTime(scorecard.durationSeconds)}</span>
+                <span>{language === 'id' ? 'Durasi' : 'Duration'}: {formatTime(scorecard.durationSeconds)}</span>
               </div>
             </div>
 
@@ -787,7 +805,7 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
                             {language === 'id' ? crit.data.nameId : crit.data.nameEn}
                           </h4>
                           <span className="text-[10px] text-stone-500 font-mono">
-                            Cambridge Criterion Benchmark
+                            {language === 'id' ? 'Tolok Ukur Kriteria Cambridge' : 'Cambridge Criterion Benchmark'}
                           </span>
                         </div>
                       </div>
@@ -1106,7 +1124,7 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
                   {t('writing.underlength_modal_title')}
                 </h3>
                 <span className="text-xs font-mono font-bold">
-                  {wordCount} / {targetMin} Words
+                  {wordCount} / {targetMin} {language === 'id' ? 'Kata' : 'Words'}
                 </span>
               </div>
             </div>

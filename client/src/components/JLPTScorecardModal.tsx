@@ -148,7 +148,9 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-washi-300 dark:border-sumi-800 pb-6">
           <div className="space-y-1.5">
             <div className="text-[11px] font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">
-              LINGUAMASTERY • INDEPENDENT JLPT-FORMAT PREPARATION REPORT
+              {language === 'id'
+                ? 'LINGUAMASTERY • LAPORAN PERSIAPAN FORMAT JLPT INDEPENDEN'
+                : 'LINGUAMASTERY • INDEPENDENT JLPT-FORMAT PREPARATION REPORT'}
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900 dark:text-stone-100">
               {t('jlpt_exam.score_report_title')}
@@ -457,8 +459,8 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     {q.sectionCategory === 'language_knowledge'
                       ? language === 'id' ? 'Pengetahuan Bahasa' : 'Language Knowledge'
                       : q.sectionCategory === 'reading'
-                        ? 'Dokkai (Membaca)'
-                        : 'Chokai (Menyimak)'}
+                        ? language === 'id' ? 'Dokkai (Membaca)' : 'Dokkai (Reading)'
+                        : language === 'id' ? 'Chokai (Menyimak)' : 'Chokai (Listening)'}
                   </span>
                 </div>
                 {q.isCorrect ? (

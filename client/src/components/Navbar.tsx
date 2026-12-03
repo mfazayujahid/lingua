@@ -21,7 +21,9 @@ import {
   Headphones,
   Scale,
   ChevronDown,
-  Sparkles
+  ChevronUp,
+  Sparkles,
+  X
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -47,11 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { furiganaEnabled, toggleFurigana } = useFurigana();
   const { language, toggleLanguage, t } = useLanguage();
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [mobileStudioSheetOpen, setMobileStudioSheetOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isJapaneseTrack = activeTrack.startsWith('jlpt_') || activeTrack.startsWith('ja_');
+  const trackLevelBadge = isJapaneseTrack
+    ? `JLPT ${activeTrack.replace('jlpt_', '').toUpperCase()}`
+    : activeTrack === 'ielts_general'
+    ? 'IELTS General'
+    : 'IELTS Academic';
 
-  // Close dropdown on outside click
+  // Close desktop dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -62,8 +70,29 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Close desktop dropdown & mobile slide-up sheet on Escape
+  useEffect(() => {
+    if (!moreMenuOpen && !mobileStudioSheetOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreMenuOpen(false);
+        setMobileStudioSheetOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [moreMenuOpen, mobileStudioSheetOpen]);
+
+  // Close sheets whenever track or view changes externally
+  useEffect(() => {
+    setMobileStudioSheetOpen(false);
+    setMoreMenuOpen(false);
+  }, [activeTrack]);
+
   // Toggle between Japanese and English tracks
   const handleToggleTrackLanguage = () => {
+    setMobileStudioSheetOpen(false);
+    setMoreMenuOpen(false);
     if (isJapaneseTrack) {
       onTrackChange('ielts_academic');
       if (activeView === 'kanji') setActiveView('dashboard');
@@ -80,40 +109,105 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'exam', label: language === 'id' ? 'Simulasi Ujian' : 'Mock Exam', icon: Clock }
   ];
 
-  // Secondary practice studio links grouped in "Studios" dropdown on desktop
+  // Track-appropriate practice studio links shared between desktop dropdown and mobile slide-up sheet
   const studioItems = isJapaneseTrack
     ? [
-        { id: 'lecture', label: t('nav.lecture'), icon: GraduationCap, desc: language === 'id' ? 'Materi Pelajaran' : 'Grammar Lessons' },
-        { id: 'kanji', label: t('nav.kanji'), icon: Feather, desc: language === 'id' ? 'Studio Tulis Kanji & Kana' : 'Kana & Kanji Canvas' },
-        { id: 'studio', label: t('nav.studio'), icon: PenTool, desc: language === 'id' ? 'Studio Menulis Komposisi' : 'Writing Studio' },
-        { id: 'analytics', label: t('nav.analytics'), icon: BarChart3, desc: language === 'id' ? 'Analitik Kemampuan' : 'Readiness Analytics' }
+        {
+          id: 'studio',
+          label: language === 'id' ? 'Studio Menulis' : 'Writing Studio',
+          icon: PenTool,
+          desc: language === 'id' ? 'Obrolan/Surat Kontekstual & Sakubun' : 'Full-Text Chat, Letters & Sakubun'
+        },
+        {
+          id: 'kanji',
+          label: language === 'id' ? 'Studio Kanji & Kana' : 'Kana & Kanji Studio',
+          icon: Feather,
+          desc: language === 'id' ? '92 Kana & 2.136 Kanji Jōyō' : '92 Kana & 2,136 Jōyō Kanji'
+        },
+        {
+          id: 'lecture',
+          label: t('nav.lecture'),
+          icon: GraduationCap,
+          desc: language === 'id' ? 'Materi Tata Bahasa, Strategi & Kosakata' : 'Grammar, Strategy & Vocabulary Modules'
+        },
+        {
+          id: 'analytics',
+          label: language === 'id' ? 'Analisis Diagnostik' : 'Diagnostic Analytics',
+          icon: BarChart3,
+          desc: language === 'id' ? 'Proyeksi Skor & Batas Seksi JLPT' : 'Readiness Trajectory & Sectional Cutoffs'
+        }
       ]
     : [
-        { id: 'listening', label: t('nav.ielts_listening'), icon: Headphones, desc: language === 'id' ? 'Studio Menyimak CD-IELTS' : 'IELTS Listening Studio' },
-        { id: 'speaking', label: t('nav.ielts_speaking'), icon: Mic, desc: language === 'id' ? 'Wawancara Speaking AI' : 'IELTS Speaking Studio' },
-        { id: 'studio', label: t('nav.ielts_studio'), icon: PenTool, desc: language === 'id' ? 'Studio Esai Task 1 & 2' : 'Academic Writing Studio' },
-        { id: 'lecture', label: t('nav.lecture'), icon: GraduationCap, desc: language === 'id' ? 'Modul Pelajaran' : 'Study Modules' },
-        { id: 'analytics', label: t('nav.ielts_analytics'), icon: BarChart3, desc: language === 'id' ? 'Analisis Band Score' : 'Band Diagnostics' }
+        {
+          id: 'studio',
+          label: language === 'id' ? 'Studio Menulis' : 'Writing Studio',
+          icon: PenTool,
+          desc: language === 'id' ? 'Laporan Task 1 & Esai Task 2' : 'Task 1 & 2 Academic Writing Studio'
+        },
+        {
+          id: 'speaking',
+          label: language === 'id' ? 'Studio Berbicara' : 'Speaking Studio',
+          icon: Mic,
+          desc: language === 'id' ? 'Wawancara Lisan 9-Band (Part 1–3)' : '9-Band Voice Interview (Parts 1–3)'
+        },
+        {
+          id: 'listening',
+          label: language === 'id' ? 'Studio Menyimak' : 'Listening Studio',
+          icon: Headphones,
+          desc: language === 'id' ? 'Audio CD-IELTS & Multi-Aksen' : 'CD-IELTS Multi-Accent Audio'
+        },
+        {
+          id: 'lecture',
+          label: t('nav.lecture'),
+          icon: GraduationCap,
+          desc: language === 'id' ? 'Modul Strategi & Kosakata' : 'Strategy & Vocabulary Modules'
+        },
+        {
+          id: 'analytics',
+          label: language === 'id' ? 'Analisis Diagnostik' : 'Diagnostic Analytics',
+          icon: BarChart3,
+          desc: language === 'id' ? 'Analisis Skor Band & Progresi' : 'Band Diagnostics & Trajectory'
+        }
       ];
 
-  // 5 accessible touch targets (>= 48px) for mobile bottom bar
-  const mobileNavItems = isJapaneseTrack
-    ? [
-        { id: 'dashboard', label: t('nav.dashboard'), shortLabel: t('nav.short.dashboard'), icon: BookOpen },
-        { id: 'curriculum', label: t('nav.curriculum'), shortLabel: t('nav.short.curriculum'), icon: Layers },
-        { id: 'kanji', label: t('nav.kanji'), shortLabel: t('nav.short.kanji'), icon: Feather },
-        { id: 'srs', label: t('nav.srs'), shortLabel: t('nav.short.srs'), icon: CheckCircle2, badge: srsDueCount },
-        { id: 'exam', label: t('nav.exam'), shortLabel: t('nav.short.exam'), icon: Clock }
-      ]
-    : [
-        { id: 'dashboard', label: t('nav.dashboard'), shortLabel: t('nav.short.dashboard'), icon: BookOpen },
-        { id: 'curriculum', label: t('nav.curriculum'), shortLabel: t('nav.short.curriculum'), icon: Layers },
-        { id: 'studio', label: t('nav.ielts_studio'), shortLabel: t('nav.short.studio'), icon: PenTool },
-        { id: 'srs', label: t('nav.ielts_vocab'), shortLabel: t('nav.short.srs'), icon: CheckCircle2, badge: srsDueCount },
-        { id: 'exam', label: t('nav.ielts_exam'), shortLabel: t('nav.short.exam'), icon: Clock }
-      ];
+  const studioViewIds = new Set(['studio', 'kanji', 'listening', 'speaking', 'analytics', 'lecture']);
+  const isStudioActive = studioViewIds.has(activeView);
 
-  const isStudioActive = studioItems.some(item => item.id === activeView);
+  // 5 accessible touch targets (>= 48px) for mobile bottom bar across all tracks
+  const mobileNavItems = [
+    {
+      id: 'dashboard',
+      label: language === 'id' ? 'Beranda' : 'Dashboard',
+      shortLabel: language === 'id' ? 'Beranda' : 'Dashboard',
+      icon: BookOpen
+    },
+    {
+      id: 'curriculum',
+      label: t('nav.curriculum'),
+      shortLabel: t('nav.short.curriculum'),
+      icon: Layers
+    },
+    {
+      id: 'studio_sheet',
+      label: language === 'id' ? 'Studio & Latihan' : 'Studios',
+      shortLabel: language === 'id' ? 'Studio' : 'Studios',
+      icon: Sparkles,
+      isSheetTrigger: true
+    },
+    {
+      id: 'srs',
+      label: isJapaneseTrack ? t('nav.srs') : t('nav.ielts_vocab'),
+      shortLabel: t('nav.short.srs'),
+      icon: CheckCircle2,
+      badge: srsDueCount
+    },
+    {
+      id: 'exam',
+      label: isJapaneseTrack ? t('nav.exam') : t('nav.ielts_exam'),
+      shortLabel: t('nav.short.exam'),
+      icon: Clock
+    }
+  ];
 
   return (
     <>
@@ -136,7 +230,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Lingua<span className={isJapaneseTrack ? 'text-vermilion-500 font-extrabold' : 'text-indigo-600 dark:text-indigo-400 font-extrabold'}>Mastery</span>
                 </span>
                 <span className="text-[10px] text-stone-400 font-medium hidden md:block -mt-1">
-                  {isJapaneseTrack ? 'JLPT Prep Hub' : 'IELTS Prep Hub'}
+                  {language === 'id'
+                    ? isJapaneseTrack
+                      ? 'Pusat Persiapan JLPT'
+                      : 'Pusat Persiapan IELTS'
+                    : isJapaneseTrack
+                    ? 'JLPT Prep Hub'
+                    : 'IELTS Prep Hub'}
                 </span>
               </div>
             </button>
@@ -210,7 +310,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                               : 'text-stone-700 dark:text-stone-300 hover:bg-washi-200 dark:hover:bg-sumi-800'
                           }`}
                         >
-                          <div className={`p-1.5 rounded-lg ${isActive ? 'bg-vermilion-500 text-white' : 'bg-stone-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'}`}>
+                          <div
+                            className={`p-1.5 rounded-lg ${
+                              isActive
+                                ? isJapaneseTrack
+                                  ? 'bg-vermilion-500 text-white'
+                                  : 'bg-indigo-600 text-white'
+                                : 'bg-stone-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
+                            }`}
+                          >
                             <Icon className="w-3.5 h-3.5" />
                           </div>
                           <div>
@@ -238,7 +346,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'bg-indigo-600 text-white shadow-indigo-600/20'
                   }`}
                   title={isJapaneseTrack ? t('topbar.switch_to_en') : t('topbar.switch_to_jp')}
-                  aria-label="Toggle Learning Track"
+                  aria-label={isJapaneseTrack ? t('topbar.switch_to_en') : t('topbar.switch_to_jp')}
                 >
                   <span className="text-[11px] sm:text-xs leading-none">{isJapaneseTrack ? 'JP' : 'EN'}</span>
                   <ArrowLeftRight className="w-2.5 h-2.5 opacity-80" />
@@ -248,18 +356,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   value={activeTrack}
                   onChange={(e) => onTrackChange(e.target.value as LevelCode)}
                   className="bg-transparent text-stone-800 dark:text-stone-200 text-xs font-semibold px-0.5 sm:px-2 py-0.5 sm:py-1 rounded-lg focus:outline-none cursor-pointer max-w-[50px] sm:max-w-none"
-                  aria-label="Select Target Level"
+                  aria-label={language === 'id' ? 'Pilih Tingkat Target' : 'Select Target Level'}
                 >
-                  <optgroup label="🇯🇵 JLPT (Japanese)">
+                  <optgroup label={language === 'id' ? '🇯🇵 JLPT (Bahasa Jepang)' : '🇯🇵 JLPT (Japanese)'}>
                     <option value="jlpt_n5" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">N5</option>
                     <option value="jlpt_n4" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">N4</option>
                     <option value="jlpt_n3" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">N3</option>
                     <option value="jlpt_n2" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">N2</option>
                     <option value="jlpt_n1" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">N1</option>
                   </optgroup>
-                  <optgroup label="🇬🇧 IELTS (English)">
-                    <option value="ielts_academic" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">Academic</option>
-                    <option value="ielts_general" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">General</option>
+                  <optgroup label={language === 'id' ? '🇬🇧 IELTS (Bahasa Inggris)' : '🇬🇧 IELTS (English)'}>
+                    <option value="ielts_academic" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">{language === 'id' ? 'Akademik' : 'Academic'}</option>
+                    <option value="ielts_general" className="bg-white dark:bg-sumi-850 text-stone-900 dark:text-stone-100">{language === 'id' ? 'Umum' : 'General'}</option>
                   </optgroup>
                 </select>
               </div>
@@ -292,7 +400,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={toggleLanguage}
                   className="px-1 sm:px-2 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-vermilion-500 hover:bg-white dark:hover:bg-sumi-800 transition-all font-mono"
                   title={t('topbar.lang_tooltip')}
-                  aria-label="Toggle Language"
+                  aria-label={language === 'id' ? 'Ganti Bahasa Antarmuka' : 'Toggle Interface Language'}
                 >
                   {language === 'id' ? 'ID' : 'EN'}
                 </button>
@@ -302,7 +410,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={toggleTheme}
                   className="p-1 sm:p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white dark:hover:bg-sumi-800 transition-colors"
                   title={theme === 'light' ? t('topbar.theme_tooltip_dark') : t('topbar.theme_tooltip_light')}
-                  aria-label="Toggle Theme"
+                  aria-label={language === 'id' ? 'Ganti Tema' : 'Toggle Theme'}
                 >
                   {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
                 </button>
@@ -313,7 +421,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={onOpenDisclaimer}
                     className="p-1 sm:p-1.5 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-sumi-800 transition-colors"
                     title={language === 'id' ? 'Penafian Hukum & Merek (Fair Use)' : 'Legal Disclaimer & Fair Use'}
-                    aria-label="Legal Disclaimer"
+                    aria-label={language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer'}
                   >
                     <Scale className="w-3.5 h-3.5" />
                   </button>
@@ -323,7 +431,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Streak Badge (Desktop only) */}
               <div className="hidden xl:flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/40 text-amber-800 dark:text-amber-300 text-xs font-bold shrink-0">
                 <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>{streakDays}d</span>
+                <span>{streakDays}{t('topbar.streak_suffix')}</span>
               </div>
 
             </div>
@@ -331,33 +439,165 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
+      {/* Mobile Studio & Latihan Slide-Up Sheet (<lg) */}
+      {mobileStudioSheetOpen && (
+        <div className="lg:hidden">
+          {/* Backdrop dismiss overlay */}
+          <div
+            data-testid="mobile-studio-backdrop"
+            className="fixed inset-0 z-40 bg-sumi-950/55 backdrop-blur-[1px]"
+            onClick={() => setMobileStudioSheetOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* High-contrast Slide-Up Sheet right above the bottom nav */}
+          <div
+            id="mobile-studio-sheet"
+            data-testid="mobile-studio-sheet"
+            role="dialog"
+            aria-modal="false"
+            aria-label={language === 'id' ? 'Menu Studio & Latihan' : 'Studios & Practice Menu'}
+            className="fixed left-0 right-0 bottom-[57px] z-50 mx-auto w-full max-w-full bg-washi-50 dark:bg-sumi-900 border-t-2 border-washi-300 dark:border-sumi-700 rounded-t-2xl shadow-2xl px-3 pt-3 pb-3 max-h-[72vh] overflow-y-auto animate-fadeIn"
+          >
+            {/* Sheet Header */}
+            <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-washi-200 dark:border-sumi-800">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className={`w-4 h-4 shrink-0 ${isJapaneseTrack ? 'text-vermilion-500' : 'text-indigo-500'}`} aria-hidden="true" />
+                <span className="text-sm font-extrabold text-stone-900 dark:text-stone-100 truncate">
+                  {language === 'id' ? 'Studio & Latihan' : 'Studios & Practice'}
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    isJapaneseTrack
+                      ? 'bg-vermilion-500/15 text-vermilion-700 dark:text-vermilion-300'
+                      : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                  }`}
+                >
+                  {trackLevelBadge}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileStudioSheetOpen(false)}
+                className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-center rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-washi-200 dark:hover:bg-sumi-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500"
+                aria-label={language === 'id' ? 'Tutup menu Studio' : 'Close Studios menu'}
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Studio Action Rows (>=48px touch targets) */}
+            <div className="space-y-1.5">
+              {studioItems.map(item => {
+                const Icon = item.icon;
+                const isActive = activeView === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`mobile-studio-item-${item.id}`}
+                    onClick={() => {
+                      setActiveView(item.id);
+                      setMobileStudioSheetOpen(false);
+                    }}
+                    className={`w-full min-h-[52px] text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 ${
+                      isActive
+                        ? isJapaneseTrack
+                          ? 'bg-vermilion-500/12 border-vermilion-500/50 text-vermilion-700 dark:text-vermilion-300'
+                          : 'bg-indigo-500/12 border-indigo-500/50 text-indigo-700 dark:text-indigo-300'
+                        : 'bg-white dark:bg-sumi-850 border-washi-200 dark:border-sumi-800 text-stone-800 dark:text-stone-200 hover:bg-washi-100 dark:hover:bg-sumi-800'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                          isActive
+                            ? isJapaneseTrack
+                              ? 'bg-vermilion-500 text-white'
+                              : 'bg-indigo-600 text-white'
+                            : 'bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-bold leading-tight truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-stone-500 dark:text-stone-400 leading-snug truncate mt-0.5">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+
+                    {isActive && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                          isJapaneseTrack
+                            ? 'bg-vermilion-500 text-white'
+                            : 'bg-indigo-600 text-white'
+                        }`}
+                      >
+                        {language === 'id' ? 'Aktif' : 'Active'}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Bottom Navigation Bar (5 targets, >= 48px touch areas) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-washi-50/95 dark:bg-sumi-900/95 backdrop-blur-md border-t border-washi-300 dark:border-sumi-800 px-1 py-1 flex items-center justify-around shadow-lg safe-bottom">
+      <nav
+        aria-label={language === 'id' ? 'Navigasi Utama Seluler' : 'Mobile Primary Navigation'}
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-washi-50/95 dark:bg-sumi-900/95 backdrop-blur-md border-t border-washi-300 dark:border-sumi-800 px-1 py-1 flex items-center justify-around shadow-lg safe-bottom w-full max-w-full overflow-x-clip"
+      >
         {mobileNavItems.map(item => {
           const Icon = item.icon;
-          const isActive = activeView === item.id;
+          const isTrigger = Boolean(item.isSheetTrigger);
+          const isActive = isTrigger ? isStudioActive || mobileStudioSheetOpen : activeView === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveView(item.id)}
+              data-testid={isTrigger ? 'mobile-studio-trigger' : `mobile-nav-${item.id}`}
+              aria-expanded={isTrigger ? mobileStudioSheetOpen : undefined}
+              aria-controls={isTrigger ? 'mobile-studio-sheet' : undefined}
+              onClick={() => {
+                if (isTrigger) {
+                  setMobileStudioSheetOpen(prev => !prev);
+                } else {
+                  setMobileStudioSheetOpen(false);
+                  setActiveView(item.id);
+                }
+              }}
               className={`flex flex-col items-center justify-center flex-1 min-w-[48px] min-h-[48px] py-1 px-0.5 rounded-xl transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 ${
                 isActive
                   ? isJapaneseTrack
-                    ? 'text-vermilion-600 dark:text-vermilion-400 font-bold'
-                    : 'text-indigo-600 dark:text-indigo-400 font-bold'
+                    ? 'text-vermilion-600 dark:text-vermilion-400 font-bold bg-vermilion-500/8'
+                    : 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-500/8'
                   : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
               }`}
             >
-              <div className="relative">
+              <div className="relative flex items-center justify-center">
                 <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.75]'}`} aria-hidden="true" />
+                {isTrigger && (
+                  <ChevronUp
+                    className={`w-2.5 h-2.5 ml-0.5 transition-transform ${
+                      mobileStudioSheetOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
                 {item.badge && item.badge > 0 ? (
                   <span className={`absolute -top-1 -right-2 px-1 rounded-full ${isJapaneseTrack ? 'bg-vermilion-500' : 'bg-indigo-600'} text-white text-[8px] font-bold`}>
                     {item.badge}
                   </span>
                 ) : null}
               </div>
-              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[60px] text-center">
+              <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[64px] text-center">
                 {item.shortLabel || item.label}
               </span>
             </button>

@@ -684,25 +684,45 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             wordsPerMinute: resAny.wpm ?? resAny.criteria?.fluencyAndCoherence?.wpm ?? 0,
             silentPausesCount: resAny.criteria?.fluencyAndCoherence?.pausesCount ?? 0,
             continuityPercentage: Math.max(0, 100 - (resAny.criteria?.fluencyAndCoherence?.continuityPenalty ?? (wordCount < 10 ? 60 : 0))),
-            feedback: [resAny.criteria?.fluencyAndCoherence?.feedback || 'Fluency evaluated from recorded speech rate and continuity.']
+            feedback: [
+              resAny.criteria?.fluencyAndCoherence?.feedback ||
+                (language === 'id'
+                  ? 'Kelancaran dievaluasi dari kecepatan bicara dan kesinambungan rekaman.'
+                  : 'Fluency evaluated from recorded speech rate and continuity.')
+            ]
           },
           lexicalResource: {
             band: resAny.criteria?.lexicalResource?.score ?? resAny.lexicalScore ?? baseBand,
             uniqueWordsCount: wordCount,
             typeTokenRatio: resAny.criteria?.lexicalResource?.typeTokenRatio ?? 0,
             awlWordsUsed: resAny.criteria?.lexicalResource?.awlWordsDetected ?? [],
-            feedback: [resAny.criteria?.lexicalResource?.feedback || 'Lexical range evaluated from unique word diversity.']
+            feedback: [
+              resAny.criteria?.lexicalResource?.feedback ||
+                (language === 'id'
+                  ? 'Rentang leksikal dievaluasi dari keberagaman kosakata unik.'
+                  : 'Lexical range evaluated from unique word diversity.')
+            ]
           },
           grammaticalRangeAccuracy: {
             band: resAny.criteria?.grammaticalRangeAndAccuracy?.score ?? resAny.grammarScore ?? baseBand,
             complexSentenceRatio: resAny.criteria?.grammaticalRangeAndAccuracy?.complexClauseRatio ?? 0,
-            feedback: [resAny.criteria?.grammaticalRangeAndAccuracy?.feedback || 'Grammatical range evaluated from clause complexity.']
+            feedback: [
+              resAny.criteria?.grammaticalRangeAndAccuracy?.feedback ||
+                (language === 'id'
+                  ? 'Rentang tata bahasa dievaluasi dari kompleksitas klausa kalimat.'
+                  : 'Grammatical range evaluated from clause complexity.')
+            ]
           },
           pronunciation: {
             band: resAny.criteria?.pronunciation?.score ?? resAny.pronunciationScore ?? baseBand,
             intelligibilityRating: resAny.criteria?.pronunciation?.intelligibilityEstimate ?? (wordCount === 0 ? 0 : 60),
             chunkingEfficiency: wordCount === 0 ? 0 : wordCount < 10 ? 35 : 85,
-            feedback: [resAny.criteria?.pronunciation?.feedback || 'Pronunciation intelligibility estimated from speech recognition.']
+            feedback: [
+              resAny.criteria?.pronunciation?.feedback ||
+                (language === 'id'
+                  ? 'Kejelasan pelafalan diperkirakan dari hasil pengenalan suara.'
+                  : 'Pronunciation intelligibility estimated from speech recognition.')
+            ]
           }
         }
       };
@@ -719,25 +739,29 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             wordsPerMinute: 0,
             silentPausesCount: 0,
             continuityPercentage: 0,
-            feedback: ['Unable to evaluate speech. Please check your microphone and try again.']
+            feedback: [
+              language === 'id'
+                ? 'Tidak dapat mengevaluasi ucapan. Periksa mikrofon Anda lalu coba lagi.'
+                : 'Unable to evaluate speech. Please check your microphone and try again.'
+            ]
           },
           lexicalResource: {
             band: 0,
             uniqueWordsCount: 0,
             typeTokenRatio: 0,
             awlWordsUsed: [],
-            feedback: ['No vocabulary sample evaluated.']
+            feedback: [language === 'id' ? 'Belum ada sampel kosakata yang dievaluasi.' : 'No vocabulary sample evaluated.']
           },
           grammaticalRangeAccuracy: {
             band: 0,
             complexSentenceRatio: 0,
-            feedback: ['No grammatical structures evaluated.']
+            feedback: [language === 'id' ? 'Belum ada struktur tata bahasa yang dievaluasi.' : 'No grammatical structures evaluated.']
           },
           pronunciation: {
             band: 0,
             intelligibilityRating: 0,
             chunkingEfficiency: 0,
-            feedback: ['No audio speech evaluated.']
+            feedback: [language === 'id' ? 'Belum ada audio ucapan yang dievaluasi.' : 'No audio speech evaluated.']
           }
         }
       };
@@ -766,7 +790,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex items-center gap-2">
               <span>{t('speaking.header_title')}</span>
               <span className="text-xs px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono font-semibold">
-                9-BAND MATRIX
+                {language === 'id' ? 'MATRIKS 9-BAND' : '9-BAND MATRIX'}
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
@@ -832,9 +856,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               <div className="flex items-center justify-between w-full max-w-xl pt-2 text-[11px] text-stone-400 font-mono">
                 <span className="flex items-center gap-1">
                   <span className={`w-2 h-2 rounded-full ${micCalibrated ? 'bg-emerald-500 animate-pulse' : 'bg-stone-600'}`} />
-                  {micCalibrated ? t('speaking.mic_ready') : 'Waiting for calibration...'}
+                  {micCalibrated ? t('speaking.mic_ready') : (language === 'id' ? 'Menunggu kalibrasi...' : 'Waiting for calibration...')}
                 </span>
-                <span>Signal Level: {audioLevel}%</span>
+                <span>{language === 'id' ? 'Level Sinyal' : 'Signal Level'}: {audioLevel}%</span>
               </div>
             </div>
 
@@ -850,10 +874,14 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               >
                 <div className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center justify-between">
                   <span>{t('speaking.mode_full')}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-200 dark:bg-sumi-700">11–14 MIN</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-200 dark:bg-sumi-700">
+                    {language === 'id' ? '11–14 MNT' : '11–14 MIN'}
+                  </span>
                 </div>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                  Complete official simulation: Part 1 Personal Q&A, Part 2 Cue Card Long Turn, and Part 3 Two-Way Discussion.
+                  {language === 'id'
+                    ? 'Simulasi resmi lengkap: Bagian 1 Tanya Jawab Pribadi, Bagian 2 Monolog Cue Card, dan Bagian 3 Diskusi Dua Arah.'
+                    : 'Complete official simulation: Part 1 Personal Q&A, Part 2 Cue Card Long Turn, and Part 3 Two-Way Discussion.'}
                 </p>
               </button>
 
@@ -867,10 +895,14 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               >
                 <div className="font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center justify-between">
                   <span>{t('speaking.mode_cue_card')}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-200 dark:bg-sumi-700">3–4 MIN</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-200 dark:bg-sumi-700">
+                    {language === 'id' ? '3–4 MNT' : '3–4 MIN'}
+                  </span>
                 </div>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-                  Targeted practice: 60-second preparation scratchpad and 120-second uninterrupted recorded monologue.
+                  {language === 'id'
+                    ? 'Latihan terfokus: 60 detik catatan persiapan dan 120 detik monolog terekam tanpa jeda.'
+                    : 'Targeted practice: 60-second preparation scratchpad and 120-second uninterrupted recorded monologue.'}
                 </p>
               </button>
             </div>
@@ -915,7 +947,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               <span>{t('speaking.part1_title')}</span>
             </span>
             <span className="text-xs font-mono text-stone-500">
-              Question {part1Index + 1} of {battery.part1.questions.length}
+              {language === 'id'
+                ? `Pertanyaan ${part1Index + 1} dari ${battery.part1.questions.length}`
+                : `Question ${part1Index + 1} of ${battery.part1.questions.length}`}
             </span>
           </div>
 
@@ -930,11 +964,11 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="space-y-1.5 flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 uppercase">
-                  British Council Examiner
+                  {language === 'id' ? 'Penguji IELTS Virtual' : 'British Council Examiner'}
                 </span>
                 {isExaminerSpeaking && (
                   <span className="text-[10px] text-vermilion-500 font-bold flex items-center gap-1 animate-pulse">
-                    <Volume2 className="w-3.5 h-3.5" /> Speaking prompt...
+                    <Volume2 className="w-3.5 h-3.5" /> {language === 'id' ? 'Membacakan pertanyaan...' : 'Speaking prompt...'}
                   </span>
                 )}
               </div>
@@ -946,7 +980,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <button
               onClick={() => speakExaminerPrompt(battery.part1.questions[part1Index].promptText)}
               className="p-2.5 rounded-xl border border-washi-300 dark:border-sumi-700 bg-washi-100 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:text-vermilion-500 shrink-0"
-              title="Repeat examiner voice prompt"
+              title={language === 'id' ? 'Ulangi suara pertanyaan penguji' : 'Repeat examiner voice prompt'}
             >
               <Volume2 className="w-4 h-4" />
             </button>
@@ -957,23 +991,35 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="flex items-center justify-between text-xs text-stone-500">
               <span className="flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300">
                 <Mic className={`w-4 h-4 ${isRecording ? 'text-vermilion-500 animate-pulse' : 'text-stone-400'}`} />
-                {isRecording ? 'Recording your answer...' : 'Microphone standby'}
+                {isRecording
+                  ? language === 'id'
+                    ? 'Merekam jawaban Anda...'
+                    : 'Recording your answer...'
+                  : language === 'id'
+                  ? 'Mikrofon siaga'
+                  : 'Microphone standby'}
               </span>
-              <span className="text-[11px] font-mono">Target: 15–25s response</span>
+              <span className="text-[11px] font-mono">
+                {language === 'id' ? 'Target: jawaban 15–25 dtk' : 'Target: 15–25s response'}
+              </span>
             </div>
 
             {/* Live Transcription Box */}
             <div className="w-full min-h-[90px] p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/50 dark:bg-sumi-950/50 text-stone-800 dark:text-stone-200 text-xs sm:text-sm font-sans leading-relaxed">
               {liveTranscript || (
                 <span className="text-stone-400 italic">
-                  Speak clearly into your microphone. Your words will transcribe here in real-time...
+                  {language === 'id'
+                    ? 'Berbicaralah dengan jelas ke mikrofon. Ucapan Anda akan ditranskripsikan secara langsung di sini...'
+                    : 'Speak clearly into your microphone. Your words will transcribe here in real-time...'}
                 </span>
               )}
             </div>
 
             {/* Suggested High-Band Keywords */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-stone-400 font-medium">Topic Lexicon:</span>
+              <span className="text-[11px] text-stone-400 font-medium">
+                {language === 'id' ? 'Kosakata Topik:' : 'Topic Lexicon:'}
+              </span>
               {battery.part1.questions[part1Index].suggestedKeywords.map(kw => (
                 <span key={kw} className="text-[10px] px-2 py-0.5 rounded-md bg-stone-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-sumi-700">
                   {kw}
@@ -988,7 +1034,15 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               onClick={handleNextPart1Question}
               className="px-5 py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all"
             >
-              <span>{part1Index < battery.part1.questions.length - 1 ? 'Next Question' : 'Proceed to Part 2 Cue Card'}</span>
+              <span>
+                {part1Index < battery.part1.questions.length - 1
+                  ? language === 'id'
+                    ? 'Pertanyaan Berikutnya'
+                    : 'Next Question'
+                  : language === 'id'
+                  ? 'Lanjut ke Cue Card Bagian 2'
+                  : 'Proceed to Part 2 Cue Card'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -1005,7 +1059,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                 {t('speaking.part2_title')}
               </span>
               <h2 className="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">
-                Official Candidate Task Card
+                {language === 'id' ? 'Kartu Tugas Kandidat Resmi' : 'Official Candidate Task Card'}
               </h2>
             </div>
 
@@ -1028,23 +1082,23 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="bg-white/90 dark:bg-sumi-850/90 p-6 rounded-2xl border border-washi-300 dark:border-sumi-750 space-y-4 shadow-sm">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-mono">
-                  IELTS CUE CARD
+                  {language === 'id' ? 'KARTU TOPIK IELTS' : 'IELTS CUE CARD'}
                 </span>
                 <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">
-                  {battery.part2.titleEn}
+                  {language === 'id' ? battery.part2.titleId : battery.part2.titleEn}
                 </h3>
               </div>
 
               <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 italic font-serif leading-relaxed">
-                {battery.part2.leadInEn}
+                {language === 'id' ? battery.part2.leadInId : battery.part2.leadInEn}
               </p>
 
               <div className="space-y-2 pt-1">
                 <span className="text-xs font-bold text-stone-900 dark:text-stone-100 uppercase tracking-wider block">
-                  You should say:
+                  {language === 'id' ? 'Poin yang perlu Anda jelaskan:' : 'You should say:'}
                 </span>
                 <ul className="space-y-2 text-xs text-stone-600 dark:text-stone-300">
-                  {battery.part2.bulletsEn.map((bullet, idx) => (
+                  {(language === 'id' ? battery.part2.bulletsId : battery.part2.bulletsEn).map((bullet, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-vermilion-500 mt-1.5 shrink-0" />
                       <span>{bullet}</span>
@@ -1054,7 +1108,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               </div>
 
               <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700 text-xs text-stone-800 dark:text-stone-200 font-medium">
-                {battery.part2.conclusionPromptEn}
+                {language === 'id' ? battery.part2.conclusionPromptId : battery.part2.conclusionPromptEn}
               </div>
             </div>
 
@@ -1066,7 +1120,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                     <FileText className="w-4 h-4 text-vermilion-500" />
                     <span>{t('speaking.scratchpad_label')}</span>
                   </span>
-                  <span className="text-[10px] text-stone-400">Past → Present → Future Scaffold</span>
+                  <span className="text-[10px] text-stone-400">
+                    {language === 'id' ? 'Kerangka Masa Lalu → Sekarang → Depan' : 'Past → Present → Future Scaffold'}
+                  </span>
                 </div>
 
                 <textarea
@@ -1079,7 +1135,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
 
               <div className="flex items-center justify-between pt-2">
                 <span className="text-[11px] text-stone-400">
-                  Timer auto-advances to speaking at 00:00
+                  {language === 'id'
+                    ? 'Timer otomatis lanjut ke sesi bicara pada 00:00'
+                    : 'Timer auto-advances to speaking at 00:00'}
                 </span>
                 <button
                   onClick={startPart2Speaking}
@@ -1102,10 +1160,10 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-3">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-vermilion-600 dark:text-vermilion-400 block">
-                  {t('speaking.part2_title')} • Uninterrupted Monologue
+                  {t('speaking.part2_title')} • {language === 'id' ? 'Monolog Tanpa Jeda' : 'Uninterrupted Monologue'}
                 </span>
                 <h2 className="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100">
-                  {battery.part2.titleEn}
+                  {language === 'id' ? battery.part2.titleId : battery.part2.titleEn}
                 </h2>
               </div>
 
@@ -1120,8 +1178,8 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="space-y-1.5">
               <div className="w-full bg-stone-200 dark:bg-sumi-800 h-3.5 rounded-full overflow-hidden relative shadow-inner">
                 {/* 3 Zone Threshold Markers */}
-                <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-stone-400 z-10" title="1 Min Minimum" />
-                <div className="absolute top-0 bottom-0 left-3/4 w-0.5 bg-stone-400 z-10" title="1.5 Min Optimal" />
+                <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-stone-400 z-10" title={language === 'id' ? 'Minimum 1 Menit' : '1 Min Minimum'} />
+                <div className="absolute top-0 bottom-0 left-3/4 w-0.5 bg-stone-400 z-10" title={language === 'id' ? 'Optimal 1,5 Menit' : '1.5 Min Optimal'} />
                 
                 <div
                   className={`h-full transition-all duration-300 rounded-full ${
@@ -1153,26 +1211,34 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
           {/* Cue Card Bullets Reference + Candidate Scratchpad Preview */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl bg-white/70 dark:bg-sumi-850/70 border border-washi-200 dark:border-sumi-750 space-y-2">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Prompts Reference:</span>
+              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                {language === 'id' ? 'Referensi Poin:' : 'Prompts Reference:'}
+              </span>
               <ul className="space-y-1 text-xs text-stone-700 dark:text-stone-300">
-                {battery.part2.bulletsEn.map((b, i) => (
+                {(language === 'id' ? battery.part2.bulletsId : battery.part2.bulletsEn).map((b, i) => (
                   <li key={i} className="line-clamp-2">• {b}</li>
                 ))}
               </ul>
             </div>
 
             <div className="p-4 rounded-xl bg-white/70 dark:bg-sumi-850/70 border border-washi-200 dark:border-sumi-750 space-y-2">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Your Scratchpad Notes:</span>
+              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                {language === 'id' ? 'Catatan Persiapan Anda:' : 'Your Scratchpad Notes:'}
+              </span>
               <p className="text-xs text-stone-700 dark:text-stone-300 font-mono whitespace-pre-wrap line-clamp-4">
-                {scratchpadText || '(No notes recorded during preparation)'}
+                {scratchpadText || (language === 'id' ? '(Tidak ada catatan yang ditulis saat persiapan)' : '(No notes recorded during preparation)')}
               </p>
             </div>
 
             <div className="p-4 rounded-xl bg-white/70 dark:bg-sumi-850/70 border border-washi-200 dark:border-sumi-750 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Pacing Cadence:</span>
+                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                  {language === 'id' ? 'Irama Bicara:' : 'Pacing Cadence:'}
+                </span>
                 <span className="text-xs font-semibold text-stone-800 dark:text-stone-200 mt-1 block">
-                  Aim for continuous elaboration without prolonged silent gaps.
+                  {language === 'id'
+                    ? 'Jaga kelancaran elaborasi tanpa jeda hening yang terlalu lama.'
+                    : 'Aim for continuous elaboration without prolonged silent gaps.'}
                 </span>
               </div>
               <div className="pt-2">
@@ -1181,7 +1247,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                   className="w-full py-2 rounded-lg bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 text-white dark:text-stone-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
                 >
                   <Square className="w-3.5 h-3.5" />
-                  <span>Finish Speaking & Proceed</span>
+                  <span>{language === 'id' ? 'Selesai Bicara & Lanjut' : 'Finish Speaking & Proceed'}</span>
                 </button>
               </div>
             </div>
@@ -1191,12 +1257,14 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
           <div className="space-y-2">
             <span className="text-xs font-bold text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
               <Mic className="w-3.5 h-3.5 text-vermilion-500 animate-pulse" />
-              <span>Real-Time Speech Transcription Stream</span>
+              <span>{language === 'id' ? 'Aliran Transkripsi Ucapan Langsung' : 'Real-Time Speech Transcription Stream'}</span>
             </span>
             <div className="w-full min-h-[110px] p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/70 dark:bg-sumi-950/70 text-stone-800 dark:text-stone-200 text-xs sm:text-sm font-sans leading-relaxed">
               {liveTranscript || (
                 <span className="text-stone-400 italic">
-                  Continue speaking your monologue. Speech recognition is actively capturing your words...
+                  {language === 'id'
+                    ? 'Lanjutkan monolog Anda. Pengenalan suara sedang menangkap ucapan secara aktif...'
+                    : 'Continue speaking your monologue. Speech recognition is actively capturing your words...'}
                 </span>
               )}
             </div>
@@ -1212,7 +1280,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               <Layers className="w-4 h-4" />
               <span>{t('speaking.part3_title')}</span>
             </span>
-            <span className="text-xs font-mono text-stone-500">Abstract Two-Way Discussion</span>
+            <span className="text-xs font-mono text-stone-500">
+              {language === 'id' ? 'Diskusi Abstrak Dua Arah' : 'Abstract Two-Way Discussion'}
+            </span>
           </div>
 
           {/* Virtual Examiner Speech Box */}
@@ -1222,7 +1292,7 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             </div>
             <div className="space-y-1 flex-1">
               <span className="text-[10px] font-bold uppercase text-stone-400 font-mono">
-                Examiner Analytical Inquiry:
+                {language === 'id' ? 'Pertanyaan Analitis Penguji:' : 'Examiner Analytical Inquiry:'}
               </span>
               <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">
                 "{battery.part3.questions[0].promptText}"
@@ -1235,7 +1305,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             <div className="w-full min-h-[90px] p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/50 dark:bg-sumi-950/50 text-stone-800 dark:text-stone-200 text-xs sm:text-sm leading-relaxed">
               {liveTranscript || (
                 <span className="text-stone-400 italic">
-                  Deliver your analytical response. Justify points with macro-societal arguments...
+                  {language === 'id'
+                    ? 'Sampaikan tanggapan analitis Anda. Perkuat argumen dengan sudut pandang sosial makro...'
+                    : 'Deliver your analytical response. Justify points with macro-societal arguments...'}
                 </span>
               )}
             </div>
@@ -1246,7 +1318,11 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               onClick={handleFinishPart3}
               className="px-6 py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all"
             >
-              <span>Complete Interview & Generate 9-Band Diagnostics</span>
+              <span>
+                {language === 'id'
+                  ? 'Selesaikan Wawancara & Buat Diagnostik 9-Band'
+                  : 'Complete Interview & Generate 9-Band Diagnostics'}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -1261,7 +1337,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
             {t('speaking.evaluating')}
           </h2>
           <p className="text-xs text-stone-500 max-w-md mx-auto">
-            Aggregating Words-Per-Minute, lexical diversity (Type-Token Ratio), complex sentence coordination, and phonological continuity...
+            {language === 'id'
+              ? 'Mengukur kecepatan kata per menit (WPM), keragaman leksikal (TTR), kompleksitas kalimat, dan kesinambungan fonologis...'
+              : 'Aggregating Words-Per-Minute, lexical diversity (Type-Token Ratio), complex sentence coordination, and phonological continuity...'}
           </p>
         </div>
       )}
@@ -1277,23 +1355,31 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                 {t('speaking.scorecard_title')}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
-                Projected IELTS Speaking Assessment
+                {language === 'id' ? 'Proyeksi Penilaian IELTS Speaking' : 'Projected IELTS Speaking Assessment'}
               </h2>
               <p className="text-xs text-stone-600 dark:text-stone-400 max-w-xl">
-                Assessed against official Cambridge & British Council 9-Band descriptors across all 4 oral criteria.
+                {language === 'id'
+                  ? 'Dinilai berdasarkan deskriptor 9-Band resmi Cambridge & British Council pada keempat kriteria lisan.'
+                  : 'Assessed against official Cambridge & British Council 9-Band descriptors across all 4 oral criteria.'}
               </p>
             </div>
 
             {/* Band Badge */}
             <div className="bg-gradient-to-br from-vermilion-500 to-amber-600 text-white p-6 rounded-2xl shadow-lg text-center shrink-0 min-w-[170px]">
               <span className="text-[10px] font-bold uppercase tracking-wider opacity-90 block">
-                Overall Band Score
+                {language === 'id' ? 'Skor Band Keseluruhan' : 'Overall Band Score'}
               </span>
               <div className="text-4xl sm:text-5xl font-black font-mono my-1 tracking-tight">
                 {evalResult.overallBand.toFixed(1)}
               </div>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm inline-block">
-                {evalResult.overallBand >= 7.5 ? 'Very Good User' : 'Competent User'}
+                {evalResult.overallBand >= 7.5
+                  ? language === 'id'
+                    ? 'Pengguna Sangat Baik'
+                    : 'Very Good User'
+                  : language === 'id'
+                  ? 'Pengguna Kompeten'
+                  : 'Competent User'}
               </span>
             </div>
           </div>
@@ -1321,13 +1407,17 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                  <span className="text-[10px] text-stone-400 block">Silent Pauses</span>
+                  <span className="text-[10px] text-stone-400 block">
+                    {language === 'id' ? 'Jeda Hening' : 'Silent Pauses'}
+                  </span>
                   <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
                     {evalResult.criteriaScores.fluencyCoherence.silentPausesCount}
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                  <span className="text-[10px] text-stone-400 block">Continuity</span>
+                  <span className="text-[10px] text-stone-400 block">
+                    {language === 'id' ? 'Kesinambungan' : 'Continuity'}
+                  </span>
                   <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
                     {evalResult.criteriaScores.fluencyCoherence.continuityPercentage}%
                   </span>
@@ -1335,7 +1425,10 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               </div>
 
               <p className="text-xs text-stone-500 dark:text-stone-400 leading-normal">
-                {evalResult.criteriaScores.fluencyCoherence.feedback?.[0] || 'Speech maintained consistent temporal momentum without hesitation.'}
+                {evalResult.criteriaScores.fluencyCoherence.feedback?.[0] ||
+                  (language === 'id'
+                    ? 'Ucapan mempertahankan alur tempo yang konsisten tanpa keraguan berarti.'
+                    : 'Speech maintained consistent temporal momentum without hesitation.')}
               </p>
             </div>
 
@@ -1352,13 +1445,21 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               </div>
 
               <div className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-300 py-1">
-                <span>Unique Lexemes: <strong>{evalResult.criteriaScores.lexicalResource.uniqueWordsCount}</strong></span>
-                <span>Type-Token Ratio: <strong>{evalResult.criteriaScores.lexicalResource.typeTokenRatio}</strong></span>
+                <span>
+                  {language === 'id' ? 'Leksem Unik:' : 'Unique Lexemes:'}{' '}
+                  <strong>{evalResult.criteriaScores.lexicalResource.uniqueWordsCount}</strong>
+                </span>
+                <span>
+                  {language === 'id' ? 'Rasio Tipe-Token:' : 'Type-Token Ratio:'}{' '}
+                  <strong>{evalResult.criteriaScores.lexicalResource.typeTokenRatio}</strong>
+                </span>
               </div>
 
               {/* AWL Words Tag Chips */}
               <div className="flex flex-wrap items-center gap-1">
-                <span className="text-[10px] text-stone-400 block w-full">AWL & Idiomatic Lexicon Detected:</span>
+                <span className="text-[10px] text-stone-400 block w-full">
+                  {language === 'id' ? 'Kosakata Akademik (AWL) & Idiomatik Terdeteksi:' : 'AWL & Idiomatic Lexicon Detected:'}
+                </span>
                 {(evalResult.criteriaScores.lexicalResource.awlWordsUsed || []).slice(0, 5).map((w: string) => (
                   <span key={w} className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
                     {w}
@@ -1380,12 +1481,20 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               </div>
 
               <div className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-300 py-1">
-                <span>Complex Clause Ratio: <strong>{evalResult.criteriaScores.grammaticalRangeAccuracy.complexSentenceRatio}%</strong></span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Subordinate Coordination Active</span>
+                <span>
+                  {language === 'id' ? 'Rasio Klausa Majemuk:' : 'Complex Clause Ratio:'}{' '}
+                  <strong>{evalResult.criteriaScores.grammaticalRangeAccuracy.complexSentenceRatio}%</strong>
+                </span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {language === 'id' ? 'Koordinasi Subordinatif Aktif' : 'Subordinate Coordination Active'}
+                </span>
               </div>
 
               <p className="text-xs text-stone-500 dark:text-stone-400 leading-normal">
-                {evalResult.criteriaScores.grammaticalRangeAccuracy.feedback?.[0] || 'Varied clause structures deployed accurately across responses.'}
+                {evalResult.criteriaScores.grammaticalRangeAccuracy.feedback?.[0] ||
+                  (language === 'id'
+                    ? 'Variasi struktur klausa diterapkan secara akurat di sepanjang jawaban.'
+                    : 'Varied clause structures deployed accurately across responses.')}
               </p>
             </div>
 
@@ -1402,12 +1511,21 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
               </div>
 
               <div className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-300 py-1">
-                <span>Intelligibility: <strong>{evalResult.criteriaScores.pronunciation.intelligibilityRating}%</strong></span>
-                <span>Chunking: <strong>{evalResult.criteriaScores.pronunciation.chunkingEfficiency}%</strong></span>
+                <span>
+                  {language === 'id' ? 'Kejelasan:' : 'Intelligibility:'}{' '}
+                  <strong>{evalResult.criteriaScores.pronunciation.intelligibilityRating}%</strong>
+                </span>
+                <span>
+                  {language === 'id' ? 'Pengelompokan Frasa:' : 'Chunking:'}{' '}
+                  <strong>{evalResult.criteriaScores.pronunciation.chunkingEfficiency}%</strong>
+                </span>
               </div>
 
               <p className="text-xs text-stone-500 dark:text-stone-400 leading-normal">
-                {evalResult.criteriaScores.pronunciation.feedback?.[0] || 'Phonological clarity and thought-group chunking demonstrated high intelligibility.'}
+                {evalResult.criteriaScores.pronunciation.feedback?.[0] ||
+                  (language === 'id'
+                    ? 'Kejelasan fonologis dan pengelompokan jeda frasa menunjukkan keterpahaman tinggi.'
+                    : 'Phonological clarity and thought-group chunking demonstrated high intelligibility.')}
               </p>
             </div>
           </div>
@@ -1415,19 +1533,35 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
           {/* Recorded Audio Player & Candidate Speech Review */}
           <div className="bg-white/80 dark:bg-sumi-850/80 p-5 rounded-xl border border-washi-300 dark:border-sumi-750 space-y-3 shadow-sm">
             <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
-              Audio Playback & Full Transcript:
+              {language === 'id' ? 'Pemutaran Audio & Transkrip Lengkap:' : 'Audio Playback & Full Transcript:'}
             </span>
 
             {recordedAudioUrl ? (
               <audio controls preload="metadata" src={recordedAudioUrl} className="w-full h-10 rounded" />
             ) : (
               <div className="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">
-                No microphone audio was captured for playback. Make sure you click <strong>Enable Microphone</strong> during setup and allow mic access in your browser.
+                {language === 'id' ? (
+                  <>
+                    Tidak ada audio mikrofon yang terekam untuk diputar. Pastikan Anda menekan{' '}
+                    <strong>Izinkan Akses Mikrofon</strong> saat kalibrasi dan mengizinkan akses mikrofon di peramban.
+                  </>
+                ) : (
+                  <>
+                    No microphone audio was captured for playback. Make sure you click{' '}
+                    <strong>Enable Microphone</strong> during setup and allow mic access in your browser.
+                  </>
+                )}
               </div>
             )}
 
             <div className="p-4 rounded-xl bg-washi-50 dark:bg-sumi-900 border border-washi-200 dark:border-sumi-800 text-xs text-stone-700 dark:text-stone-300 font-serif leading-relaxed">
-              {evalResult.transcribedText ? `"${evalResult.transcribedText}"` : <span className="italic text-stone-400">No speech detected.</span>}
+              {evalResult.transcribedText ? (
+                `"${evalResult.transcribedText}"`
+              ) : (
+                <span className="italic text-stone-400">
+                  {language === 'id' ? 'Tidak ada ucapan yang terdeteksi.' : 'No speech detected.'}
+                </span>
+              )}
             </div>
           </div>
 
@@ -1442,7 +1576,13 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                 <span>{t('speaking.model_answer_title')}</span>
               </span>
               <span className="text-stone-400 text-[11px] font-mono">
-                {showModelAnswer ? 'Hide Benchmark' : 'View Band 8.5 Model Transcript'}
+                {showModelAnswer
+                  ? language === 'id'
+                    ? 'Sembunyikan Acuan'
+                    : 'Hide Benchmark'
+                  : language === 'id'
+                  ? 'Lihat Transkrip Model Band 8.5'
+                  : 'View Band 8.5 Model Transcript'}
               </span>
             </button>
 
@@ -1452,7 +1592,9 @@ export const SpeakingStudioView: React.FC<SpeakingStudioViewProps> = ({ activeTr
                   "{battery.part2.modelBand8Transcript}"
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                  <span className="text-[11px] text-stone-400 font-medium">Benchmark Collocations:</span>
+                  <span className="text-[11px] text-stone-400 font-medium">
+                    {language === 'id' ? 'Kolokasi Acuan:' : 'Benchmark Collocations:'}
+                  </span>
                   {battery.part2.keywords.map(kw => (
                     <span key={kw} className="text-[10px] px-2 py-0.5 rounded-md bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-medium">
                       {kw}

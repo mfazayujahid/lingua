@@ -136,6 +136,7 @@ const DICTIONARY: Record<Language, Record<string, string>> = {
     'dashboard.ielts_step3_btn': 'Start Timed Mock Exam',
     'dashboard.jp_track': 'Japanese Track:',
     'dashboard.ielts_track': 'IELTS Track:',
+    'dashboard.en_track': 'IELTS Track:',
     'dashboard.academic': 'Academic',
     'dashboard.general': 'General Training',
 
@@ -701,6 +702,7 @@ const DICTIONARY: Record<Language, Record<string, string>> = {
     'dashboard.ielts_step3_btn': 'Mulai Ujian Simulasi',
     'dashboard.jp_track': 'Jalur Jepang:',
     'dashboard.ielts_track': 'Jalur IELTS:',
+    'dashboard.en_track': 'Jalur IELTS:',
     'dashboard.academic': 'Akademik',
     'dashboard.general': 'Pelatihan Umum',
 
@@ -1037,7 +1039,7 @@ const DICTIONARY: Record<Language, Record<string, string>> = {
     'jlpt_exam.select_pack_label': 'Pilih Paket Simulasi (1–5)',
     'jlpt_exam.launch_btn': 'Mulai Simulasi JLPT',
     'jlpt_exam.marksheet_title': 'Lembar Jawab Komputer (マークシート)',
-    'jlpt_exam.marksheet_toggle': 'Mark Sheet',
+    'jlpt_exam.marksheet_toggle': 'Lembar Jawab',
     'jlpt_exam.flag_btn': 'Ragu-ragu',
     'jlpt_exam.flagged_btn': 'Ditandai Ragu-ragu',
     'jlpt_exam.reset_star': 'Reset Susunan',

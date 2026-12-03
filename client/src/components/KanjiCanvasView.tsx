@@ -255,7 +255,12 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 
     try {
       const res = await scheduleKanjiSrs(char, srsPacing);
-      setSrsScheduledToast(res.message || `Kanji 「${char}」 scheduled into FSRS review deck!`);
+      setSrsScheduledToast(
+        res.message ||
+          (language === 'id'
+            ? `Kanji 「${char}」 telah dijadwalkan ke dek ulasan FSRS!`
+            : `Kanji 「${char}」 scheduled into FSRS review deck!`)
+      );
       setTimeout(() => setSrsScheduledToast(null), 4000);
     } catch (err) {
       console.error('Failed to schedule SRS', err);
@@ -778,7 +783,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
               category === 'KANJI' ? 'bg-white/20 text-white' : 'bg-vermilion-500/10 text-vermilion-600'
             }`}>
-              Full
+              {language === 'id' ? 'Lengkap' : 'Full'}
             </span>
           </button>
         </div>
@@ -799,7 +804,13 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                     : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
                 }`}
               >
-                {row === 'ALL' ? (language === 'id' ? 'Semua Baris (46)' : 'All Rows (46)') : `${row.toUpperCase()}-line`}
+                {row === 'ALL'
+                  ? language === 'id'
+                    ? 'Semua Baris (46)'
+                    : 'All Rows (46)'
+                  : language === 'id'
+                  ? `Baris ${row.toUpperCase()}`
+                  : `${row.toUpperCase()}-line`}
               </button>
             ))}
           </div>
@@ -864,7 +875,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                         : 'bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-750'
                     }`}
                   >
-                    <span>{lvl}</span>
+                    <span>{lvl === 'ALL' ? (language === 'id' ? 'Semua' : 'ALL') : lvl}</span>
                     <span className="text-[10px] opacity-75">({count})</span>
                   </button>
                 );
@@ -887,9 +898,13 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
           {/* Quick Select Kanji Grid */}
           <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pt-1 pr-1">
             {catalogLoading ? (
-              <div className="w-full py-6 text-center text-xs text-stone-500">Loading Joyo Kanji catalog...</div>
+              <div className="w-full py-6 text-center text-xs text-stone-500">
+                {language === 'id' ? 'Memuat katalog Kanji Jōyō...' : 'Loading Joyo Kanji catalog...'}
+              </div>
             ) : joyoCatalog.length === 0 ? (
-              <div className="w-full py-6 text-center text-xs text-stone-500">No Kanji found matching query.</div>
+              <div className="w-full py-6 text-center text-xs text-stone-500">
+                {language === 'id' ? 'Tidak ada Kanji yang cocok dengan pencarian.' : 'No Kanji found matching query.'}
+              </div>
             ) : (
               joyoCatalog.map(joyoItem => {
                 const isSelected = (kanjiData?.character || joyoDetail?.character) === joyoItem.character;
@@ -905,7 +920,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                           ? 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-500/60 dark:border-emerald-500/50 hover:bg-emerald-100/80 shadow-sm'
                           : 'bg-washi-100 dark:bg-sumi-850 hover:bg-washi-200 dark:hover:bg-sumi-750 text-stone-800 dark:text-stone-200 border border-washi-200 dark:border-sumi-800'
                     }`}
-                    title={`${joyoItem.meanings.join(', ')} • ${joyoItem.jlptLevel} • ${joyoItem.strokeCount} strokes${isMastered ? (language === 'id' ? ' • Selesai Dikuasai ✓' : ' • Mastered ✓') : ''}`}
+                    title={`${joyoItem.meanings.join(', ')} • ${joyoItem.jlptLevel} • ${joyoItem.strokeCount} ${language === 'id' ? 'goresan' : 'strokes'}${isMastered ? (language === 'id' ? ' • Selesai Dikuasai ✓' : ' • Mastered ✓') : ''}`}
                   >
                     <span className="font-bold">{renderFurigana(joyoItem.character)}</span>
                     <span className="text-[10px] opacity-75">{joyoItem.meanings[0]}</span>
@@ -974,18 +989,28 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 <button
                   onClick={handleScheduleSrs}
                   className="px-3 py-1.5 rounded-lg bg-vermilion-500 hover:bg-vermilion-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
-                  title="Directly schedule this character into your active FSRS spaced repetition deck"
+                  title={
+                    language === 'id'
+                      ? 'Jadwalkan langsung karakter ini ke dek pengulangan berjeda FSRS Anda'
+                      : 'Directly schedule this character into your active FSRS spaced repetition deck'
+                  }
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{renderFurigana('FSRSデッキに追加')}</span>
+                  <span>{language === 'id' ? 'Tambah ke Dek FSRS' : 'Add to FSRS Deck'}</span>
                 </button>
                 <div className="flex items-center gap-1 text-[11px] text-stone-500">
-                  <span>ペース:</span>
+                  <span>{language === 'id' ? 'Ritme:' : 'Pace:'}</span>
                   <button
                     onClick={() => setSrsPacing(srsPacing === 'SUSTAINABLE' ? 'SPRINT' : 'SUSTAINABLE')}
                     className="text-vermilion-600 dark:text-vermilion-400 font-semibold underline"
                   >
-                    {renderFurigana(srsPacing === 'SUSTAINABLE' ? '習慣 (3-6字/日)' : '加速 (10-25字/日)')}
+                    {srsPacing === 'SUSTAINABLE'
+                      ? language === 'id'
+                        ? 'Berkelanjutan (3–6/hari)'
+                        : 'Sustainable (3–6/day)'
+                      : language === 'id'
+                      ? 'Intensif (10–25/hari)'
+                      : 'Sprint (10–25/day)'}
                   </button>
                 </div>
               </div>
@@ -1103,7 +1128,10 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                         <span>{renderFurigana(language === 'id' ? 'Kisah Makna (意味の記憶術)' : 'Meaning Story (意味の記憶術)')}</span>
                       </div>
                       <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-                        {joyoDetail?.mnemonicMeaning || `Visualize the combination of ${(joyoDetail?.radicals || ['its radicals']).join(' and ')} representing the fundamental meaning "${joyoDetail?.meanings?.[0] || kanjiData?.englishGloss}".`}
+                        {joyoDetail?.mnemonicMeaning ||
+                          (language === 'id'
+                            ? `Bayangkan kombinasi ${(joyoDetail?.radicals || ['radikal penyusunnya']).join(' dan ')} yang melambangkan makna inti "${joyoDetail?.meanings?.[0] || kanjiData?.englishGloss || ''}".`
+                            : `Visualize the combination of ${(joyoDetail?.radicals || ['its radicals']).join(' and ')} representing the fundamental meaning "${joyoDetail?.meanings?.[0] || kanjiData?.englishGloss || ''}".`)}
                       </p>
                     </div>
 
@@ -1113,7 +1141,10 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                         <span>{renderFurigana(language === 'id' ? 'Mnemonik Cara Baca (音訓の記憶術)' : 'Reading Mnemonic (音訓の記憶術)')}</span>
                       </div>
                       <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-                        {joyoDetail?.mnemonicReading || `Connect the auditory pronunciation with the image to lock in fast native recall.`}
+                        {joyoDetail?.mnemonicReading ||
+                          (language === 'id'
+                            ? 'Hubungkan pelafalan bunyi dengan citra visual karakter untuk mengunci ingatan alami dengan cepat.'
+                            : 'Connect the auditory pronunciation with the image to lock in fast native recall.')}
                       </p>
                     </div>
                   </div>
@@ -1133,8 +1164,16 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     {(joyoDetail?.vocabulary || [
-                      { compound: `${kanjiData?.character}学`, reading: 'がく', meaning: 'study / theory' },
-                      { compound: `大${kanjiData?.character}`, reading: 'だい', meaning: 'major / primary' }
+                      {
+                        compound: `${kanjiData?.character}学`,
+                        reading: 'がく',
+                        meaning: language === 'id' ? 'studi / teori' : 'study / theory'
+                      },
+                      {
+                        compound: `大${kanjiData?.character}`,
+                        reading: 'だい',
+                        meaning: language === 'id' ? 'utama / besar' : 'major / primary'
+                      }
                     ]).map((v: any, idx: number) => (
                       <div
                         key={idx}
@@ -1152,7 +1191,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                           <span className="text-[11px] text-stone-500 mt-0.5 block">{v.meaning}</span>
                         </div>
                         <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-semibold border border-emerald-500/20">
-                          Active
+                          {language === 'id' ? 'Aktif' : 'Active'}
                         </span>
                       </div>
                     ))}
@@ -1183,13 +1222,15 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-vermilion-500" />
-                          <span>{renderFurigana(language === 'id' ? 'Mode Kebiasaan Berkelanjutan (Sustainable)' : '継続習慣モード (Sustainable)')}</span>
+                          <span>{language === 'id' ? 'Mode Kebiasaan Berkelanjutan' : 'Sustainable Habit Mode'}</span>
                         </span>
                         {srsPacing === 'SUSTAINABLE' && <Check className="w-4 h-4 text-vermilion-500" />}
                       </div>
                       <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-2">
-                        • <strong>{renderFurigana('3–6 新規漢字/日')}</strong> (~15–20 {renderFurigana('分')})<br />
-                        • Steady long-term retention without review backlog panic.
+                        • <strong>{language === 'id' ? '3–6 Kanji Baru/hari' : '3–6 New Kanji/day'}</strong> ({language === 'id' ? '~15–20 menit' : '~15–20 mins'})<br />
+                        • {language === 'id'
+                          ? 'Retensi jangka panjang yang stabil tanpa panik tumpukan ulasan.'
+                          : 'Steady long-term retention without review backlog panic.'}
                       </div>
                     </div>
 
@@ -1204,13 +1245,15 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                           <Flame className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{renderFurigana(language === 'id' ? 'Mode Akselerasi Intensif (Sprint)' : '集中加速モード (Sprint)')}</span>
+                          <span>{language === 'id' ? 'Mode Akselerasi Intensif' : 'Intensive Sprint Mode'}</span>
                         </span>
                         {srsPacing === 'SPRINT' && <Check className="w-4 h-4 text-vermilion-500" />}
                       </div>
                       <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-2">
-                        • <strong>{renderFurigana('10–25 新規漢字/日')}</strong> (~45–60 {renderFurigana('分')})<br />
-                        • Accelerated recognition pass for imminent exam targets.
+                        • <strong>{language === 'id' ? '10–25 Kanji Baru/hari' : '10–25 New Kanji/day'}</strong> ({language === 'id' ? '~45–60 menit' : '~45–60 mins'})<br />
+                        • {language === 'id'
+                          ? 'Pengenalan akselerasi cepat untuk target ujian yang sudah dekat.'
+                          : 'Accelerated recognition pass for imminent exam targets.'}
                       </div>
                     </div>
                   </div>
@@ -1221,7 +1264,11 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       className="w-full py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all"
                     >
                       <Calendar className="w-4 h-4" />
-                      <span>{renderFurigana(language === 'id' ? `Daftarkan 「${kanjiData?.character || joyoDetail?.character}」 ke Dek Ulasan FSRS Sekarang` : `「${kanjiData?.character || joyoDetail?.character}」をFSRSデッキに即時登録`)}</span>
+                      <span>
+                        {language === 'id'
+                          ? `Daftarkan 「${kanjiData?.character || joyoDetail?.character}」 ke Dek Ulasan FSRS Sekarang`
+                          : `Enroll 「${kanjiData?.character || joyoDetail?.character}」 into FSRS Review Deck Now`}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -1438,13 +1485,19 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
               <div>
                 <div className="text-[10px] text-stone-500 font-semibold">{language === 'id' ? 'Kesiapan' : 'Readiness'}</div>
                 <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  {completedModal.progressPct ? `${completedModal.progressPct}%` : '+4% Tercatat'}
+                  {completedModal.progressPct
+                    ? `${completedModal.progressPct}%`
+                    : language === 'id'
+                    ? '+4% Tercatat'
+                    : '+4% Recorded'}
                 </div>
               </div>
               <div>
                 <div className="text-[10px] text-stone-500 font-semibold">{language === 'id' ? 'Runtutan' : 'Streak'}</div>
                 <div className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">
-                  {completedModal.streakDays ? `${completedModal.streakDays} Hari` : '1 Hari'}
+                  {language === 'id'
+                    ? `${completedModal.streakDays || 1} Hari`
+                    : `${completedModal.streakDays || 1} ${(completedModal.streakDays || 1) === 1 ? 'Day' : 'Days'}`}
                 </div>
               </div>
               <div>

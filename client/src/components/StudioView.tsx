@@ -81,8 +81,8 @@ const LOCALIZED_STUDIO_PROMPTS: Record<string, {
     modelRationaleId: 'Kritik filosofis yang terintegrasi mendalam berdasarkan semiotika dan epistemologi, dengan eksekusi sempurna penanda ragam bahasa puncak.'
   },
   ielts_academic: {
-    promptId: '[Writing Task 1 & 2]Present a reasoned argument or analysis on academic trends, organizing your response with formal register, appropriate cohesive devices, and varied lexical resource.',
-    guidelinesId: 'Length: 250+ words • Recommended Time: 40 minutes • Formal academic register required',
+    promptId: '【Tugas Menulis 1 & 2】Sajikan argumen atau analisis terstruktur mengenai tren akademik dengan ragam bahasa formal, penghubung kohesif yang tepat, dan variasi kosakata akademik.',
+    guidelinesId: 'Panjang: minimal 250 kata • Waktu Disarankan: 40 menit • Wajib menggunakan ragam bahasa akademik formal',
     rubricLabelsId: {
       c1: 'Respon Tugas (Task Achievement / Response)',
       c2: 'Koherensi & Keterpaduan (Coherence & Cohesion)',
@@ -92,8 +92,8 @@ const LOCALIZED_STUDIO_PROMPTS: Record<string, {
     modelRationaleId: 'Logika argumen yang tertata dengan piranti kohesi yang bervariasi dan struktur kalimat kompleks yang akurat.'
   },
   ielts_general: {
-    promptId: '[Writing Task 1 & 2]Write a formal or semi-formal letter explaining a situation and requesting appropriate action from the relevant authority or organization.',
-    guidelinesId: 'Length: 150+ words for Task 1, 250+ words for Task 2 • Recommended Time: 40 minutes',
+    promptId: '【Tugas Menulis 1 & 2】Tulis surat formal atau semi-formal yang menjelaskan suatu situasi secara jelas dan meminta tindak lanjut yang sesuai dari pihak berwenang atau organisasi terkait.',
+    guidelinesId: 'Panjang: minimal 150 kata untuk Task 1, 250 kata untuk Task 2 • Waktu Disarankan: 40 menit',
     rubricLabelsId: {
       c1: 'Pemenuhan Tujuan Komunikasi (Task Achievement)',
       c2: 'Koherensi & Alur Surat (Coherence & Cohesion)',
@@ -412,7 +412,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
                   <div className="bg-washi-100 dark:bg-sumi-950 p-3 rounded-lg border border-washi-200 dark:border-sumi-850">
                     <div className="flex justify-between text-xs font-semibold mb-1">
                       <span className="text-stone-800 dark:text-stone-200">
-                        {renderFurigana(rubricLabels?.c1 || 'Kriteria 1')}
+                        {renderFurigana(rubricLabels?.c1 || (language === 'id' ? 'Kriteria 1' : 'Criterion 1'))}
                       </span>
                       <span className="text-vermilion-600 dark:text-vermilion-500 font-bold">
                         {evaluation.criteria.taskResponseOrAchievement.score}
@@ -426,7 +426,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
                   <div className="bg-washi-100 dark:bg-sumi-950 p-3 rounded-lg border border-washi-200 dark:border-sumi-850">
                     <div className="flex justify-between text-xs font-semibold mb-1">
                       <span className="text-stone-800 dark:text-stone-200">
-                        {renderFurigana(rubricLabels?.c2 || 'Kriteria 2')}
+                        {renderFurigana(rubricLabels?.c2 || (language === 'id' ? 'Kriteria 2' : 'Criterion 2'))}
                       </span>
                       <span className="text-vermilion-600 dark:text-vermilion-500 font-bold">
                         {evaluation.criteria.coherenceAndCohesion.score}
@@ -440,7 +440,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
                   <div className="bg-washi-100 dark:bg-sumi-950 p-3 rounded-lg border border-washi-200 dark:border-sumi-850">
                     <div className="flex justify-between text-xs font-semibold mb-1">
                       <span className="text-stone-800 dark:text-stone-200">
-                        {renderFurigana(rubricLabels?.c3 || 'Kriteria 3')}
+                        {renderFurigana(rubricLabels?.c3 || (language === 'id' ? 'Kriteria 3' : 'Criterion 3'))}
                       </span>
                       <span className="text-vermilion-600 dark:text-vermilion-500 font-bold">
                         {evaluation.criteria.lexicalResource.score}
@@ -454,7 +454,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
                   <div className="bg-washi-100 dark:bg-sumi-950 p-3 rounded-lg border border-washi-200 dark:border-sumi-850">
                     <div className="flex justify-between text-xs font-semibold mb-1">
                       <span className="text-stone-800 dark:text-stone-200">
-                        {renderFurigana(rubricLabels?.c4 || 'Kriteria 4')}
+                        {renderFurigana(rubricLabels?.c4 || (language === 'id' ? 'Kriteria 4' : 'Criterion 4'))}
                       </span>
                       <span className="text-vermilion-600 dark:text-vermilion-500 font-bold">
                         {evaluation.criteria.grammaticalRangeAndAccuracy.score}

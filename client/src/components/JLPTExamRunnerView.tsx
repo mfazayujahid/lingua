@@ -635,10 +635,22 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                             ? t('jlpt_exam.highlight_yellow')
                             : col === 'green'
                               ? t('jlpt_exam.highlight_green')
-                              : 'Off'
+                              : language === 'id'
+                              ? 'Matikan Stabilo'
+                              : 'Highlighter Off'
                         }
                       >
-                        {col === 'none' ? 'Off' : col === 'yellow' ? 'Kuning' : 'Hijau'}
+                        {col === 'none'
+                          ? language === 'id'
+                            ? 'Mati'
+                            : 'Off'
+                          : col === 'yellow'
+                          ? language === 'id'
+                            ? 'Kuning'
+                            : 'Yellow'
+                          : language === 'id'
+                          ? 'Hijau'
+                          : 'Green'}
                       </button>
                     ))}
                   </div>

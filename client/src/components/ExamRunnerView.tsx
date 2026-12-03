@@ -206,9 +206,9 @@ const BILINGUAL_EXAM_PRESETS: Record<string, ExamPresetItem[]> = {
 function localizeExamTitle(title: string, lang: string): string {
   if (lang !== 'id') return title;
   return title
-    .replace(/Section 1 Reading:s*/i, 'Membaca Bagian 1: ')
-    .replace(/Section 2 Reading:s*/i, 'Membaca Bagian 2: ')
-    .replace(/Section 3 Reading:s*/i, 'Membaca Bagian 3: ')
+    .replace(/Section 1 Reading:\s*/i, 'Membaca Bagian 1: ')
+    .replace(/Section 2 Reading:\s*/i, 'Membaca Bagian 2: ')
+    .replace(/Section 3 Reading:\s*/i, 'Membaca Bagian 3: ')
     .replace(/Cognitive Architecture & Executive Function/i, 'Arsitektur Kognitif & Fungsi Eksekutif')
     .replace(/Passive Cooling & Urban Microclimates/i, 'Pendinginan Pasif & Iklim Mikro Perkotaan')
     .replace(/Epistemology & Archaeological Typology/i, 'Epistemologi & Tipologi Arkeologi')
@@ -869,7 +869,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
                 <div className="pt-3 border-t border-washi-200 dark:border-sumi-800 mt-2 space-y-1.5">
                   <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono">
-                    <span>{pkg.totalDurationMinutes} min</span>
+                    <span>{pkg.totalDurationMinutes} {language === 'id' ? 'mnt' : 'min'}</span>
                     <span>{pkg.questionCount} {language === 'id' ? 'soal' : 'items'}</span>
                   </div>
 
@@ -928,7 +928,13 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <div>
                 <span className="text-[10px] font-mono tracking-widest text-emerald-400 font-bold uppercase block">
-                  {isFullMockExam ? 'Official Computer-Delivered IELTS Simulation' : 'Standardized Exam Battery'}
+                  {language === 'id'
+                    ? isFullMockExam
+                      ? 'Simulasi Computer-Delivered IELTS Resmi'
+                      : 'Baterai Ujian Terstandarisasi'
+                    : isFullMockExam
+                    ? 'Official Computer-Delivered IELTS Simulation'
+                    : 'Standardized Exam Battery'}
                 </span>
                 <h2 className="text-xs sm:text-sm font-bold text-white tracking-wide">
                   {localizeExamTitle(lessonInfo?.title || '', language)}
@@ -960,7 +966,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 <button
                   onClick={() => setShowExitConfirmModal(true)}
                   className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-red-400 text-xs font-semibold border border-stone-700 transition-all flex items-center gap-1"
-                  title="Keluar dari ujian (Skor 0.0)"
+                  title={language === 'id' ? 'Keluar dari ujian (Skor 0.0)' : 'Abandon exam (Score 0.0)'}
                 >
                   <X className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{language === 'id' ? 'Batal Ujian' : 'Abandon'}</span>
@@ -992,7 +998,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                       : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
                   }`}
                 >
-                  Part 1 (Q 1 - 13)
+                  {language === 'id' ? 'Bagian 1 (Soal 1–13)' : 'Part 1 (Q 1 - 13)'}
                 </button>
                 {items.length >= 26 && (
                   <button
@@ -1003,7 +1009,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
                     }`}
                   >
-                    Part 2 (Q 14 - 26)
+                    {language === 'id' ? 'Bagian 2 (Soal 14–26)' : 'Part 2 (Q 14 - 26)'}
                   </button>
                 )}
                 {items.length >= 40 && (
@@ -1015,7 +1021,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
                     }`}
                   >
-                    Part 3 (Q 27 - 40)
+                    {language === 'id' ? 'Bagian 3 (Soal 27–40)' : 'Part 3 (Q 27 - 40)'}
                   </button>
                 )}
               </div>
@@ -1055,7 +1061,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     <span>{currentItem.passageTitle || t('exam.reference_title')}</span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-washi-100 dark:bg-sumi-800 text-stone-500">
-                    Part {currentPart} of 3
+                    {language === 'id' ? `Bagian ${currentPart} dari 3` : `Part ${currentPart} of 3`}
                   </span>
                 </div>
 
@@ -1076,7 +1082,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 {/* Question Top Metadata */}
                 <div className="flex items-center justify-between border-b border-washi-200 dark:border-sumi-800 pb-2.5">
                   <span className="text-xs font-bold font-mono px-2.5 py-1 rounded-md bg-stone-100 dark:bg-sumi-850 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800">
-                    Question {currentIdx + 1} of {items.length}
+                    {language === 'id' ? `Soal ${currentIdx + 1} dari ${items.length}` : `Question ${currentIdx + 1} of ${items.length}`}
                   </span>
 
                   <button
@@ -1245,7 +1251,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     key={item.id}
                     onClick={() => setCurrentIdx(qIdx)}
                     className={`relative h-8 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center ${pillStyle}`}
-                    title={`Question ${qIdx + 1}`}
+                    title={language === 'id' ? `Soal ${qIdx + 1}` : `Question ${qIdx + 1}`}
                   >
                     <span>{qIdx + 1}</span>
                     {isFlagged && (
@@ -1323,7 +1329,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                       : 'text-amber-600'
                   }`}>
                     {result.disqualified
-                      ? 'GUGUR (0.0)'
+                      ? (language === 'id' ? 'GUGUR (0.0)' : 'FORFEITED (0.0)')
                       : result.passed
                       ? (language === 'id' ? 'LULUS TARGET (7.5+)' : 'TARGET MET (7.5+)')
                       : (language === 'id' ? 'PERLU LATIHAN' : 'NEEDS PRACTICE')}

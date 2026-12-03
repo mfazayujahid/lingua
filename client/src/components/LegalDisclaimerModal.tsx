@@ -37,7 +37,7 @@ export const LegalDisclaimerModal: React.FC<LegalDisclaimerModalProps> = ({ isOp
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-washi-200 dark:hover:bg-sumi-800 transition-colors"
-            aria-label="Close"
+            aria-label={language === 'id' ? 'Tutup' : 'Close'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -99,15 +99,33 @@ export const LegalDisclaimerModal: React.FC<LegalDisclaimerModalProps> = ({ isOp
               {language === 'id' ? 'Atribusi Lisensi Pihak Ketiga' : 'Third-Party License Attributions'}
             </h3>
             <p className="text-xs text-stone-500 dark:text-stone-400">
-              Kanji stroke order vector diagrams are derived from{' '}
-              <a 
-                href="https://kanjivg.tagaini.net/" 
-                target="_blank" 
-                rel="noreferrer"
-                className="text-vermilion-500 hover:underline inline-flex items-center gap-0.5"
-              >
-                KanjiVG <ExternalLink className="w-3 h-3" />
-              </a>, copyright © 2009-2023 Ulrich Apel, licensed under Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0). Japanese typography is rendered using Noto Serif JP and Noto Sans JP (SIL Open Font License).
+              {language === 'id' ? (
+                <>
+                  Diagram vektor urutan goresan Kanji bersumber dari{' '}
+                  <a
+                    href="https://kanjivg.tagaini.net/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-vermilion-500 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    KanjiVG <ExternalLink className="w-3 h-3" />
+                  </a>
+                  , hak cipta © 2009–2023 Ulrich Apel, berlisensi Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0). Tipografi Jepang dirender menggunakan Noto Serif JP dan Noto Sans JP (SIL Open Font License).
+                </>
+              ) : (
+                <>
+                  Kanji stroke order vector diagrams are derived from{' '}
+                  <a
+                    href="https://kanjivg.tagaini.net/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-vermilion-500 hover:underline inline-flex items-center gap-0.5"
+                  >
+                    KanjiVG <ExternalLink className="w-3 h-3" />
+                  </a>
+                  , copyright © 2009–2023 Ulrich Apel, licensed under Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0). Japanese typography is rendered using Noto Serif JP and Noto Sans JP (SIL Open Font License).
+                </>
+              )}
             </p>
           </div>
         </div>

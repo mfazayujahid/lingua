@@ -1260,7 +1260,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex items-center gap-2">
               <span>{t('listening.header_title')}</span>
               <span className="text-xs px-2 py-0.5 rounded bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-mono font-semibold">
-                CD-IELTS SIMULATION
+                {language === 'id' ? 'SIMULASI CD-IELTS' : 'CD-IELTS SIMULATION'}
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
@@ -1338,9 +1338,11 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono">
-                    SECTIONS 1–4
+                    {language === 'id' ? 'BAGIAN 1–4' : 'SECTIONS 1–4'}
                   </span>
-                  <span className="text-xs font-mono text-stone-500">40 Qs • 32m</span>
+                  <span className="text-xs font-mono text-stone-500">
+                    {language === 'id' ? '40 Soal • 32 mnt' : '40 Qs • 32m'}
+                  </span>
                 </div>
                 <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">
                   {t('listening.battery_full_title')}
@@ -1350,7 +1352,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 </p>
               </div>
               <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                <span>Select Full Mock</span> <ArrowRight className="w-3.5 h-3.5" />
+                <span>{language === 'id' ? 'Pilih Simulasi Penuh' : 'Select Full Mock'}</span> <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
@@ -1366,9 +1368,11 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono">
-                    SECTIONS 1–2
+                    {language === 'id' ? 'BAGIAN 1–2' : 'SECTIONS 1–2'}
                   </span>
-                  <span className="text-xs font-mono text-stone-500">20 Qs • 15m</span>
+                  <span className="text-xs font-mono text-stone-500">
+                    {language === 'id' ? '20 Soal • 15 mnt' : '20 Qs • 15m'}
+                  </span>
                 </div>
                 <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">
                   {t('listening.battery_social_title')}
@@ -1378,7 +1382,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 </p>
               </div>
               <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                <span>Select Social Survival</span> <ArrowRight className="w-3.5 h-3.5" />
+                <span>{language === 'id' ? 'Pilih Percakapan Sosial' : 'Select Social Survival'}</span> <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
 
@@ -1394,9 +1398,11 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono">
-                    SECTIONS 3–4
+                    {language === 'id' ? 'BAGIAN 3–4' : 'SECTIONS 3–4'}
                   </span>
-                  <span className="text-xs font-mono text-stone-500">20 Qs • 17m</span>
+                  <span className="text-xs font-mono text-stone-500">
+                    {language === 'id' ? '20 Soal • 17 mnt' : '20 Qs • 17m'}
+                  </span>
                 </div>
                 <h3 className="font-bold text-sm text-stone-900 dark:text-stone-100">
                   {t('listening.battery_academic_title')}
@@ -1406,7 +1412,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 </p>
               </div>
               <div className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                <span>Select Academic Focus</span> <ArrowRight className="w-3.5 h-3.5" />
+                <span>{language === 'id' ? 'Pilih Konteks Akademik' : 'Select Academic Focus'}</span> <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </div>
@@ -1416,10 +1422,12 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             <div className="space-y-1">
               <span className="text-xs font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-indigo-500" />
-                <span>Audio Playback Policy:</span>
+                <span>{language === 'id' ? 'Kebijakan Pemutaran Audio:' : 'Audio Playback Policy:'}</span>
               </span>
               <p className="text-[11px] text-stone-500 max-w-xl">
-                Exam Mode locks scrubbing and limits stream to single-play ($N=1$). Practice Mode unlocks speed adjustments (0.8x–1.2x) and audio seeking.
+                {language === 'id'
+                  ? 'Mode Ujian mengunci tombol geser dan membatasi audio hanya sekali putar (N=1). Mode Latihan membuka pengaturan kecepatan (0.8x–1.2x) dan putar ulang bebas.'
+                  : 'Exam Mode locks scrubbing and limits stream to single-play (N=1). Practice Mode unlocks speed adjustments (0.8x–1.2x) and audio seeking.'}
               </p>
             </div>
 
@@ -1433,7 +1441,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Exam Mode (N=1)</span>
+                <span>{language === 'id' ? 'Mode Ujian (N=1)' : 'Exam Mode (N=1)'}</span>
               </button>
               <button
                 onClick={() => setExamType('practice')}
@@ -1444,7 +1452,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 }`}
               >
                 <Unlock className="w-3.5 h-3.5" />
-                <span>Practice Mode</span>
+                <span>{language === 'id' ? 'Mode Latihan' : 'Practice Mode'}</span>
               </button>
             </div>
           </div>
@@ -1479,16 +1487,18 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                  Stereo Headphone Output Verification
+                  {language === 'id' ? 'Verifikasi Output Headphone Stereo' : 'Stereo Headphone Output Verification'}
                 </span>
                 {chimeTested && (
                   <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-mono">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Stereo Verified
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {language === 'id' ? 'Stereo Terverifikasi' : 'Stereo Verified'}
                   </span>
                 )}
               </div>
               <p className="text-xs text-stone-500">
-                Click to play an official calibration frequency chime to confirm clear audio transmission.
+                {language === 'id'
+                  ? 'Klik untuk memutar nada lonceng kalibrasi resmi guna memastikan transmisi audio jernih.'
+                  : 'Click to play an official calibration frequency chime to confirm clear audio transmission.'}
               </p>
             </div>
 
@@ -1508,7 +1518,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 {t('listening.accents_title')}
               </span>
               <span className="text-[11px] text-stone-400">
-                Official Multi-Regional IELTS Audio Matrix
+                {language === 'id' ? 'Matriks Audio Multi-Aksen IELTS Resmi' : 'Official Multi-Regional IELTS Audio Matrix'}
               </span>
             </div>
 
@@ -1518,10 +1528,14 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
               <div className="p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/60 dark:bg-sumi-850/60 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-stone-900 dark:text-stone-100">British RP</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">Sec 1 & 4</span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">
+                    {language === 'id' ? 'Bag. 1 & 4' : 'Sec 1 & 4'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-500 line-clamp-2">
-                  Clear received pronunciation, non-rhotic vowels, measured cadence.
+                  {language === 'id'
+                    ? 'Pelafalan Inggris baku jernih, vokal non-rotik, intonasi terukur.'
+                    : 'Clear received pronunciation, non-rhotic vowels, measured cadence.'}
                 </p>
                 <button
                   onClick={() => handlePreviewAccent('british_rp')}
@@ -1529,18 +1543,28 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   className="w-full py-1.5 rounded-lg border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] hover:bg-indigo-500/10 flex items-center justify-center gap-1 transition-all"
                 >
                   <Volume1 className="w-3.5 h-3.5" />
-                  <span>{previewingAccent === 'british_rp' ? 'Speaking...' : 'Preview Voice'}</span>
+                  <span>
+                    {previewingAccent === 'british_rp'
+                      ? language === 'id' ? 'Memutar...' : 'Speaking...'
+                      : language === 'id' ? 'Pratinjau Suara' : 'Preview Voice'}
+                  </span>
                 </button>
               </div>
 
               {/* Australian */}
               <div className="p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/60 dark:bg-sumi-850/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Australian</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">Sec 1</span>
+                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                    {language === 'id' ? 'Australia' : 'Australian'}
+                  </span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">
+                    {language === 'id' ? 'Bag. 1' : 'Sec 1'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-500 line-clamp-2">
-                  Broad diphthong shifts, rising inflections, relaxed conversational tone.
+                  {language === 'id'
+                    ? 'Pergeseran diftong khas, intonasi naik, nada percakapan santai.'
+                    : 'Broad diphthong shifts, rising inflections, relaxed conversational tone.'}
                 </p>
                 <button
                   onClick={() => handlePreviewAccent('australian')}
@@ -1548,18 +1572,28 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   className="w-full py-1.5 rounded-lg border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] hover:bg-indigo-500/10 flex items-center justify-center gap-1 transition-all"
                 >
                   <Volume1 className="w-3.5 h-3.5" />
-                  <span>{previewingAccent === 'australian' ? 'Speaking...' : 'Preview Voice'}</span>
+                  <span>
+                    {previewingAccent === 'australian'
+                      ? language === 'id' ? 'Memutar...' : 'Speaking...'
+                      : language === 'id' ? 'Pratinjau Suara' : 'Preview Voice'}
+                  </span>
                 </button>
               </div>
 
               {/* Scottish */}
               <div className="p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/60 dark:bg-sumi-850/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Scottish</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">Sec 2</span>
+                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                    {language === 'id' ? 'Skotlandia' : 'Scottish'}
+                  </span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">
+                    {language === 'id' ? 'Bag. 2' : 'Sec 2'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-500 line-clamp-2">
-                  Lowland Scottish lilt, rhotic alveolar tap, distinct vowel lengths.
+                  {language === 'id'
+                    ? 'Irama Skotlandia khas, konsonan R rotik, panjang vokal berbeda.'
+                    : 'Lowland Scottish lilt, rhotic alveolar tap, distinct vowel lengths.'}
                 </p>
                 <button
                   onClick={() => handlePreviewAccent('scottish')}
@@ -1567,18 +1601,28 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   className="w-full py-1.5 rounded-lg border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] hover:bg-indigo-500/10 flex items-center justify-center gap-1 transition-all"
                 >
                   <Volume1 className="w-3.5 h-3.5" />
-                  <span>{previewingAccent === 'scottish' ? 'Speaking...' : 'Preview Voice'}</span>
+                  <span>
+                    {previewingAccent === 'scottish'
+                      ? language === 'id' ? 'Memutar...' : 'Speaking...'
+                      : language === 'id' ? 'Pratinjau Suara' : 'Preview Voice'}
+                  </span>
                 </button>
               </div>
 
               {/* General American */}
               <div className="p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/60 dark:bg-sumi-850/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">North American</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">Sec 3</span>
+                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                    {language === 'id' ? 'Amerika Utara' : 'North American'}
+                  </span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-sumi-700">
+                    {language === 'id' ? 'Bag. 3' : 'Sec 3'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-stone-500 line-clamp-2">
-                  Collegiate discourse pacing, rhotic retroflex consonants, flapped T.
+                  {language === 'id'
+                    ? 'Ritme diskusi kampus, konsonan R rotik, bunyi T lembut (flapped T).'
+                    : 'Collegiate discourse pacing, rhotic retroflex consonants, flapped T.'}
                 </p>
                 <button
                   onClick={() => handlePreviewAccent('general_american')}
@@ -1586,7 +1630,11 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   className="w-full py-1.5 rounded-lg border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-[11px] hover:bg-indigo-500/10 flex items-center justify-center gap-1 transition-all"
                 >
                   <Volume1 className="w-3.5 h-3.5" />
-                  <span>{previewingAccent === 'general_american' ? 'Speaking...' : 'Preview Voice'}</span>
+                  <span>
+                    {previewingAccent === 'general_american'
+                      ? language === 'id' ? 'Memutar...' : 'Speaking...'
+                      : language === 'id' ? 'Pratinjau Suara' : 'Preview Voice'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -1597,7 +1645,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
               onClick={() => setStage('battery_select')}
               className="px-4 py-2 text-xs font-semibold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
             >
-              Back to Battery Selection
+              {language === 'id' ? 'Kembali ke Pemilihan Paket' : 'Back to Battery Selection'}
             </button>
             <button
               onClick={handleStartListening}
@@ -1626,19 +1674,19 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono">
-                      SECTION {activeSection} OF 4
+                      {language === 'id' ? `BAGIAN ${activeSection} DARI 4` : `SECTION ${activeSection} OF 4`}
                     </span>
                     {examType === 'exam' && (
                       <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-                        <Lock className="w-3 h-3" /> N=1 Locked
+                        <Lock className="w-3 h-3" /> {language === 'id' ? 'Kunci N=1' : 'N=1 Locked'}
                       </span>
                     )}
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate max-w-sm">
-                    {activeSection === 1 && 'Sec 1: Lakeview Eco-Lodge Booking (UK + AU Accents)'}
-                    {activeSection === 2 && 'Sec 2: Riverside Arts Complex Map (Scottish Accent)'}
-                    {activeSection === 3 && 'Sec 3: Subterranean Hydrogen Storage Tutorial (RP + US)'}
-                    {activeSection === 4 && 'Sec 4: Cetacean Bioacoustics Lecture (British RP)'}
+                    {activeSection === 1 && (language === 'id' ? 'Bag. 1: Pemesanan Lakeview Eco-Lodge (Aksen UK + AU)' : 'Sec 1: Lakeview Eco-Lodge Booking (UK + AU Accents)')}
+                    {activeSection === 2 && (language === 'id' ? 'Bag. 2: Denah Riverside Arts Complex (Aksen Skotlandia)' : 'Sec 2: Riverside Arts Complex Map (Scottish Accent)')}
+                    {activeSection === 3 && (language === 'id' ? 'Bag. 3: Tutorial Penyimpanan Hidrogen (RP + US)' : 'Sec 3: Subterranean Hydrogen Storage Tutorial (RP + US)')}
+                    {activeSection === 4 && (language === 'id' ? 'Bag. 4: Kuliah Bioakustik Paus Orca (British RP)' : 'Sec 4: Cetacean Bioacoustics Lecture (British RP)')}
                   </h3>
                 </div>
               </div>
@@ -1711,7 +1759,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             
             {/* Section Quick Tabs */}
             <div className="flex items-center gap-1.5 pt-2 border-t border-washi-200 dark:border-sumi-800">
-              <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mr-2">Section:</span>
+              <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mr-2">
+                {language === 'id' ? 'Bagian:' : 'Section:'}
+              </span>
               {[1, 2, 3, 4].map(sNum => (
                 <button
                   key={sNum}
@@ -1722,7 +1772,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-300 hover:bg-washi-200'
                   }`}
                 >
-                  Section {sNum} {sNum === 2 ? '• Map' : ''}
+                  {language === 'id' ? `Bagian ${sNum}` : `Section ${sNum}`} {sNum === 2 ? (language === 'id' ? '• Denah' : '• Map') : ''}
                 </button>
               ))}
             </div>
@@ -1781,9 +1831,15 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                     <MapPin className="w-4 h-4" />
-                    <span>Riverside Community Arts Complex • Architectural Layout Plan</span>
+                    <span>
+                      {language === 'id'
+                        ? 'Riverside Community Arts Complex • Denah Tata Ruang Arsitektur'
+                        : 'Riverside Community Arts Complex • Architectural Layout Plan'}
+                    </span>
                   </span>
-                  <span className="text-[11px] font-mono text-stone-400">Questions 11–15 Map Pins (A–G)</span>
+                  <span className="text-[11px] font-mono text-stone-400">
+                    {language === 'id' ? 'Pin Denah Soal 11–15 (A–G)' : 'Questions 11–15 Map Pins (A–G)'}
+                  </span>
                 </div>
 
                 {/* Interactive SVG Floorplan */}
@@ -1881,7 +1937,17 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                           {q.number}
                         </span>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 dark:bg-sumi-750 font-mono text-stone-500">
-                          {q.type.replace('_', ' ').toUpperCase()}
+                          {language === 'id'
+                            ? q.type === 'form_completion'
+                              ? 'ISI FORMULIR'
+                              : q.type === 'map_labelling'
+                              ? 'LABEL DENAH'
+                              : q.type === 'multiple_choice'
+                              ? 'PILIHAN GANDA'
+                              : q.type === 'voice_attribution'
+                              ? 'ATRIBUSI PEMBICARA'
+                              : 'LENGKAPI CATATAN'
+                            : q.type.replace('_', ' ').toUpperCase()}
                         </span>
                         {q.wordLimit && (
                           <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
@@ -1897,7 +1963,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                             ? 'bg-amber-500/10 border-amber-500 text-amber-600'
                             : 'border-washi-200 dark:border-sumi-700 text-stone-400 hover:text-stone-600'
                         }`}
-                        title="Flag question for review"
+                        title={language === 'id' ? 'Tandai soal untuk ditinjau' : 'Flag question for review'}
                       >
                         <Bookmark className="w-3.5 h-3.5" />
                       </button>
@@ -2009,17 +2075,17 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           <div className="bg-washi-50/95 dark:bg-sumi-900/95 backdrop-blur-md border border-washi-300 dark:border-sumi-800 rounded-2xl p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-stone-800 dark:text-stone-200">
-                {t('listening.palette_title')} ({activeQuestions.length} Questions)
+                {t('listening.palette_title')} ({activeQuestions.length} {language === 'id' ? 'Soal' : 'Questions'})
               </span>
               <div className="flex items-center gap-3 text-[11px] font-mono text-stone-500">
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded bg-indigo-600" /> Answered
+                  <span className="w-2.5 h-2.5 rounded bg-indigo-600" /> {language === 'id' ? 'Dijawab' : 'Answered'}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded bg-amber-500" /> Flagged
+                  <span className="w-2.5 h-2.5 rounded bg-amber-500" /> {language === 'id' ? 'Ditandai' : 'Flagged'}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded bg-stone-300 dark:bg-sumi-700" /> Unanswered
+                  <span className="w-2.5 h-2.5 rounded bg-stone-300 dark:bg-sumi-700" /> {language === 'id' ? 'Belum Dijawab' : 'Unanswered'}
                 </span>
               </div>
             </div>
@@ -2061,23 +2127,25 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 {t('listening.scorecard_title')}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
-                Official IELTS Listening Band Assessment
+                {language === 'id' ? 'Penilaian Band Menyimak IELTS Resmi' : 'Official IELTS Listening Band Assessment'}
               </h2>
               <p className="text-xs text-stone-600 dark:text-stone-400 max-w-xl">
-                Diagnostic breakdown matching official Cambridge Assessment English raw-to-band conversion.
+                {language === 'id'
+                  ? 'Rincian diagnostik sesuai tabel konversi skor mentah ke Band resmi Cambridge Assessment English.'
+                  : 'Diagnostic breakdown matching official Cambridge Assessment English raw-to-band conversion.'}
               </p>
             </div>
 
             {/* Overall Band Card */}
             <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white p-6 rounded-2xl shadow-lg text-center shrink-0 min-w-[190px]">
               <span className="text-[10px] font-bold uppercase tracking-wider opacity-90 block">
-                Official Listening Band
+                {language === 'id' ? 'Skor Band Menyimak' : 'Official Listening Band'}
               </span>
               <div className="text-4xl sm:text-5xl font-black font-mono my-1 tracking-tight">
                 Band {evaluationResult.overallBand.toFixed(1)}
               </div>
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm inline-block">
-                {evaluationResult.rawScore} / {evaluationResult.totalQuestions} Marks ({evaluationResult.cefrLevel})
+                {evaluationResult.rawScore} / {evaluationResult.totalQuestions} {language === 'id' ? 'Benar' : 'Marks'} ({evaluationResult.cefrLevel})
               </span>
             </div>
           </div>
@@ -2092,7 +2160,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 <div key={secNum} className="p-4 rounded-xl border border-washi-300 dark:border-sumi-750 bg-white/80 dark:bg-sumi-850/80 space-y-2 shadow-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-stone-900 dark:text-stone-100 font-mono">
-                      SECTION {secNum}
+                      {language === 'id' ? `BAGIAN ${secNum}` : `SECTION ${secNum}`}
                     </span>
                     <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
                       {sec.correct}/{sec.total} ({pct}%)
@@ -2107,10 +2175,10 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   </div>
 
                   <span className="text-[11px] text-stone-400 block truncate">
-                    {secNum === 1 && 'Lakeview Lodge Booking'}
-                    {secNum === 2 && 'Riverside Arts Complex Map'}
-                    {secNum === 3 && 'Hydrogen Storage Colloquium'}
-                    {secNum === 4 && 'Cetacean Bioacoustics Lecture'}
+                    {secNum === 1 && (language === 'id' ? 'Pemesanan Lakeview Lodge' : 'Lakeview Lodge Booking')}
+                    {secNum === 2 && (language === 'id' ? 'Denah Riverside Arts Complex' : 'Riverside Arts Complex Map')}
+                    {secNum === 3 && (language === 'id' ? 'Diskusi Penyimpanan Hidrogen' : 'Hydrogen Storage Colloquium')}
+                    {secNum === 4 && (language === 'id' ? 'Kuliah Bioakustik Cetacea' : 'Cetacean Bioacoustics Lecture')}
                   </span>
                 </div>
               );
@@ -2120,24 +2188,32 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           {/* Regional Accent Vulnerability Radar / Metric Cards */}
           <div className="p-5 rounded-2xl border border-washi-300 dark:border-sumi-750 bg-white/80 dark:bg-sumi-850/80 space-y-3 shadow-sm">
             <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
-              Multi-Regional Accent Vulnerability Diagnostics:
+              {language === 'id' ? 'Diagnostik Kerentanan Aksen Regional:' : 'Multi-Regional Accent Vulnerability Diagnostics:'}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
               <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
                 <span className="text-[10px] text-stone-400 block">British RP</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">88% Accuracy</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                  88% {language === 'id' ? 'Akurasi' : 'Accuracy'}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">Australian</span>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">75% Accuracy</span>
+                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Australia' : 'Australian'}</span>
+                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                  75% {language === 'id' ? 'Akurasi' : 'Accuracy'}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">Scottish</span>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">70% Accuracy</span>
+                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Skotlandia' : 'Scottish'}</span>
+                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                  70% {language === 'id' ? 'Akurasi' : 'Accuracy'}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">North American</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">90% Accuracy</span>
+                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Amerika Utara' : 'North American'}</span>
+                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                  90% {language === 'id' ? 'Akurasi' : 'Accuracy'}
+                </span>
               </div>
             </div>
           </div>
@@ -2146,20 +2222,20 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
-                Comprehensive Distractor Disarmament & Item Review:
+                {language === 'id' ? 'Tinjauan Butir Soal & Analisis Jebakan Pengecoh:' : 'Comprehensive Distractor Disarmament & Item Review:'}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setReviewFilter('all')}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${reviewFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-300'}`}
                 >
-                  All Questions
+                  {language === 'id' ? 'Semua Soal' : 'All Questions'}
                 </button>
                 <button
                   onClick={() => setReviewFilter('mistakes')}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${reviewFilter === 'mistakes' ? 'bg-indigo-600 text-white' : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-300'}`}
                 >
-                  Mistakes Only
+                  {language === 'id' ? 'Hanya yang Salah' : 'Mistakes Only'}
                 </button>
               </div>
             </div>
@@ -2201,20 +2277,24 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
                           isCorrect ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-600'
                         }`}>
-                          {isCorrect ? 'CORRECT' : 'INCORRECT'}
+                          {isCorrect ? (language === 'id' ? 'BENAR' : 'CORRECT') : (language === 'id' ? 'SALAH' : 'INCORRECT')}
                         </span>
                       </div>
 
                       {/* Answers Row */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs py-1 font-mono">
                         <div className="p-2 rounded bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                          <span className="text-stone-400 block text-[10px]">Your Answer:</span>
+                          <span className="text-stone-400 block text-[10px]">
+                            {language === 'id' ? 'Jawaban Anda:' : 'Your Answer:'}
+                          </span>
                           <span className={isCorrect ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
-                            {userAns || '(Blank)'}
+                            {userAns || (language === 'id' ? '(Kosong)' : '(Blank)')}
                           </span>
                         </div>
                         <div className="p-2 rounded bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                          <span className="text-stone-400 block text-[10px]">Verified Key:</span>
+                          <span className="text-stone-400 block text-[10px]">
+                            {language === 'id' ? 'Kunci Terverifikasi:' : 'Verified Key:'}
+                          </span>
                           <span className="text-stone-900 dark:text-stone-100 font-bold">
                             {q.correctAnswer}
                           </span>
@@ -2224,7 +2304,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       {/* Distractor Trap Pedagogical Explanation */}
                       <div className="mt-2 p-2.5 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/30 text-xs text-stone-700 dark:text-stone-300 space-y-1">
                         <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 block uppercase font-mono">
-                          Distractor Trap & Rationale:
+                          {language === 'id' ? 'Jebakan Pengecoh & Alasan Pedagogis:' : 'Distractor Trap & Rationale:'}
                         </span>
                         <p className="text-[11px] leading-relaxed">
                           {language === 'id' ? q.pedagogicalReasonId : q.pedagogicalReasonEn}
