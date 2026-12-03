@@ -452,8 +452,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <p className="text-xs text-stone-600 dark:text-stone-400">
               {hasActivity
                 ? isId
-                  ? `${completedLessonsCount} dari ${totalLevelLessons} unit selesai.`
-                  : `${completedLessonsCount} of ${totalLevelLessons} units completed.`
+                  ? `${completedLessonsCount} dari ${totalLevelLessons} pelajaran selesai.`
+                  : `${completedLessonsCount} of ${totalLevelLessons} lessons completed.`
                 : isId
                 ? '0% progres tercatat. Selesaikan langkah pertamamu di samping.'
                 : '0% progress recorded yet. Complete your first step to begin.'}
@@ -631,7 +631,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       >
                         <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
                           <span className="font-semibold">
-                            {isId ? 'Unit' : 'Lesson'} {lesson.orderIndex}
+                            {isId ? 'Pelajaran' : 'Lesson'} {lesson.orderIndex}
                           </span>
                           <span className="font-mono">
                             {lesson.estimated_minutes || lesson.estimatedMinutes || 10}{' '}

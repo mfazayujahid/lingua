@@ -98,10 +98,12 @@ export const AppContent: React.FC = () => {
     setActiveView(view);
   };
 
-  // Initial load
+  // Initial load & refresh whenever returning to Dashboard view
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    if (activeView === 'dashboard') {
+      loadDashboard();
+    }
+  }, [activeView]);
 
   const loadDashboard = async () => {
     try {

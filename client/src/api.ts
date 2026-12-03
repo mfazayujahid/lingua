@@ -28,6 +28,134 @@ import { getCachedOrPreloadedVector, loadKanjiVgVector } from './lib/kanjiVgLoad
 
 export const BASE_URL = '/api';
 
+const TRACK_EXAM_LESSON_ID: Record<string, string> = {
+  jlpt_n5: 'les_n5_exam_star',
+  jlpt_n4: 'les_n4_exam_star',
+  jlpt_n3: 'les_n3_exam_star',
+  jlpt_n2: 'les_n2_exam_star',
+  jlpt_n1: 'les_n1_exam_star',
+  ielts_academic: 'les_ia_mock_full_1',
+  ielts_general: 'les_ig_read_1'
+};
+
+interface StaticTrackLesson {
+  id: string;
+  title: string;
+  lesson_type: string;
+  estimated_minutes: number;
+  orderIndex: number;
+  unit_title: string;
+  pillar_title: string;
+}
+
+function getTrackCurriculumLessons(track: string): StaticTrackLesson[] {
+  const curriculums = (staticDatabase as any).curriculums || {};
+  const curriculum = curriculums[track];
+  if (!curriculum || !Array.isArray(curriculum.pillars)) return [];
+  const lessons: StaticTrackLesson[] = [];
+  for (const pillar of curriculum.pillars) {
+    for (const unit of pillar.units || []) {
+      for (const lesson of unit.lessons || []) {
+        if (!lesson?.id) continue;
+        lessons.push({
+          id: lesson.id,
+          title: lesson.title || lesson.id,
+          lesson_type: lesson.lesson_type || lesson.lessonType || 'grammar_lesson',
+          estimated_minutes: lesson.estimated_minutes || lesson.estimatedMinutes || 15,
+          orderIndex: lesson.orderIndex ?? lesson.order_index ?? lessons.length + 1,
+          unit_title: unit.title || '',
+          pillar_title: pillar.title || ''
+        });
+      }
+    }
+  }
+  return lessons;
+}
+
+function readLocalStringArray(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function computeEffectiveCompletedLessonIds(track: string): {
+  effectiveCompletedIds: string[];
+  trackLessons: StaticTrackLesson[];
+  masteredChars: string[];
+  trackExamAttempts: UserExamAttemptRecord[];
+} {
+  const trackLessons = getTrackCurriculumLessons(track);
+  const trackLessonIdSet = new Set(trackLessons.map((l) => l.id));
+  const completedLessons = readLocalStringArray('lingua_completed_lessons');
+  const masteredChars = readLocalStringArray('lingua_mastered_characters');
+  const trackExamAttempts = getLocalStoredAttempts().filter((a) => a.levelCode === track);
+
+  const effective = new Set<string>();
+  for (const lessonId of completedLessons) {
+    if (trackLessonIdSet.size === 0 || trackLessonIdSet.has(lessonId)) {
+      effective.add(lessonId);
+    }
+  }
+
+  // Retroactively credit real mastered Kana/Kanji milestones for JLPT N5
+  if (track === 'jlpt_n5') {
+    const masteredHiraganaCount = new Set(
+      masteredChars.filter((c) => c.length === 1 && /[\u3041-\u3096]/.test(c))
+    ).size;
+    const masteredKatakanaCount = new Set(
+      masteredChars.filter((c) => c.length === 1 && /[\u30A1-\u30F6]/.test(c))
+    ).size;
+    const masteredKanjiCount = new Set(
+      masteredChars.filter((c) => c.length === 1 && /[\u4E00-\u9FAF]/.test(c))
+    ).size;
+
+    if (masteredHiraganaCount >= 40 || masteredKatakanaCount >= 40) {
+      effective.add('kana_a_h');
+    }
+    if ((masteredHiraganaCount >= 40 && masteredKatakanaCount >= 40) || masteredKanjiCount >= 3) {
+      effective.add('les_n5_vocab_1');
+    }
+    if (masteredKanjiCount >= 3) {
+      effective.add('kanji_n5_01_nichi');
+    }
+  }
+
+  // Retroactively credit track exam milestone when >= 1 real exam attempt exists for active track
+  if (trackExamAttempts.length >= 1) {
+    const examLessonId = TRACK_EXAM_LESSON_ID[track];
+    if (examLessonId && (trackLessonIdSet.size === 0 || trackLessonIdSet.has(examLessonId))) {
+      effective.add(examLessonId);
+    }
+  }
+
+  return {
+    effectiveCompletedIds: Array.from(effective),
+    trackLessons,
+    masteredChars,
+    trackExamAttempts
+  };
+}
+
+function syncLocalCompletedMilestones(track?: string) {
+  try {
+    const targetTrack = track || localStorage.getItem('lingua_active_track') || 'jlpt_n5';
+    const { effectiveCompletedIds } = computeEffectiveCompletedLessonIds(targetTrack);
+    if (effectiveCompletedIds.length === 0) return;
+
+    const existing = readLocalStringArray('lingua_completed_lessons');
+    const merged = Array.from(new Set([...existing, ...effectiveCompletedIds]));
+    if (merged.length > existing.length) {
+      localStorage.setItem('lingua_completed_lessons', JSON.stringify(merged));
+    }
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
 export async function fetchHealth(): Promise<{ status: string }> {
   const res = await fetch(`${BASE_URL}/health`);
   return res.json();
@@ -41,26 +169,62 @@ export async function fetchDashboard(userId = 'user_001'): Promise<any> {
   } catch (err) {
     // Offline or static execution
   }
-  const localTrack = localStorage.getItem('lingua_active_track') || 'jlpt_n5';
+  const localTrack = (localStorage.getItem('lingua_active_track') || 'jlpt_n5') as LevelCode;
   const localDashboard = JSON.parse(JSON.stringify((staticDatabase as any).dashboard));
   localDashboard.user.activeTrack = localTrack;
 
-  let completedLessons: string[] = [];
-  let masteredChars: string[] = [];
-  try {
-    completedLessons = JSON.parse(localStorage.getItem('lingua_completed_lessons') || '[]');
-    masteredChars = JSON.parse(localStorage.getItem('lingua_mastered_characters') || '[]');
-  } catch (e) {}
+  const {
+    effectiveCompletedIds,
+    trackLessons,
+    masteredChars,
+    trackExamAttempts
+  } = computeEffectiveCompletedLessonIds(localTrack);
 
-  const totalLessons = localDashboard.totalLevelLessons || 9;
-  if (completedLessons.length > 0 || masteredChars.length > 0) {
+  const isJLPT = localTrack.startsWith('jlpt_');
+  const trackJlptTag = isJLPT ? localTrack.replace('jlpt_', '').toLowerCase() : '';
+  const trackFulltextAttempts = isJLPT
+    ? getLocalJapaneseFulltextAttempts().filter(
+        (a) => !a.jlptLevel || a.jlptLevel.toLowerCase() === trackJlptTag
+      )
+    : [];
+
+  const totalLessons =
+    trackLessons.length > 0 ? trackLessons.length : (localDashboard.totalLevelLessons || 9);
+  const completedLessonsCount = effectiveCompletedIds.length;
+  const hasActivity =
+    completedLessonsCount > 0 ||
+    trackExamAttempts.length > 0 ||
+    (isJLPT && (masteredChars.length > 0 || trackFulltextAttempts.length > 0));
+
+  localDashboard.totalLevelLessons = totalLessons;
+  if (hasActivity) {
     localDashboard.hasActivity = true;
-    localDashboard.completedLessonsCount = completedLessons.length;
-    localDashboard.progressPct = Math.min(100, Math.round((completedLessons.length / totalLessons) * 100));
+    localDashboard.completedLessonsCount = completedLessonsCount;
+    localDashboard.progressPct = Math.min(
+      100,
+      Math.round((completedLessonsCount / totalLessons) * 100)
+    );
+    localDashboard.user.streakDays = Math.max(1, localDashboard.user.streakDays || 0);
   } else {
     localDashboard.hasActivity = false;
     localDashboard.completedLessonsCount = 0;
     localDashboard.progressPct = 0;
+    localDashboard.user.streakDays = 0;
+  }
+
+  localDashboard.recentSessions = trackExamAttempts.slice(0, 5).map((attempt) => ({
+    id: attempt.id,
+    session_type: 'mock_exam',
+    level_code: attempt.levelCode,
+    score: attempt.scaledScore,
+    started_at: attempt.completedAt
+  }));
+
+  if (trackLessons.length > 0) {
+    const completedSet = new Set(effectiveCompletedIds);
+    const remaining = trackLessons.filter((l) => !completedSet.has(l.id));
+    localDashboard.recommendedLessons =
+      remaining.length > 0 ? remaining.slice(0, 3) : trackLessons.slice(0, 1);
   }
 
   return localDashboard;
@@ -84,12 +248,20 @@ export async function switchUserTrack(newTrack: LevelCode, userId = 'user_001'):
 export async function fetchCurriculum(trackLevel: LevelCode): Promise<any> {
   try {
     const res = await fetch(`${BASE_URL}/curriculum?level=${trackLevel}`);
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static curriculum', err);
   }
   const curriculums = (staticDatabase as any).curriculums || {};
-  return curriculums[trackLevel] || curriculums['jlpt_n5'] || { pillars: [], roadmap: [] };
+  const baseCurriculum = curriculums[trackLevel] || curriculums['jlpt_n5'] || { pillars: [], roadmap: [] };
+  const { effectiveCompletedIds } = computeEffectiveCompletedLessonIds(trackLevel);
+  return {
+    ...baseCurriculum,
+    completedLessonIds: Array.from(
+      new Set([...(baseCurriculum.completedLessonIds || []), ...effectiveCompletedIds])
+    )
+  };
 }
 
 export async function fetchLesson(lessonId: string): Promise<any> {
@@ -587,29 +759,52 @@ export async function recordKanjiPractice(data: {
   xpGained: number;
   message: string;
 }> {
+  // Always keep local mastered characters and earned curriculum milestones synced
+  try {
+    const mastered = readLocalStringArray('lingua_mastered_characters');
+    let changed = false;
+    if ((data.score ?? 100) >= 80) {
+      if (data.character && !mastered.includes(data.character)) {
+        mastered.push(data.character);
+        changed = true;
+      }
+      if (data.kanjiId && !mastered.includes(data.kanjiId)) {
+        mastered.push(data.kanjiId);
+        changed = true;
+      }
+      if (changed) {
+        localStorage.setItem('lingua_mastered_characters', JSON.stringify(mastered));
+      }
+      syncLocalCompletedMilestones();
+    }
+  } catch {}
+
   try {
     const res = await fetch(`${BASE_URL}/kanji/record-practice`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, recording kanji practice locally', err);
   }
-  try {
-    const mastered = JSON.parse(localStorage.getItem('lingua_mastered_characters') || '[]');
-    if ((data.score || 0) >= 80 && !mastered.includes(data.character)) {
-      mastered.push(data.character);
-      localStorage.setItem('lingua_mastered_characters', JSON.stringify(mastered));
-    }
-  } catch {}
+
+  const activeTrack = localStorage.getItem('lingua_active_track') || 'jlpt_n5';
+  const { effectiveCompletedIds, trackLessons } = computeEffectiveCompletedLessonIds(activeTrack);
+  const totalLessons = trackLessons.length > 0 ? trackLessons.length : 9;
+  const computedProgressPct = Math.min(
+    100,
+    Math.round((effectiveCompletedIds.length / totalLessons) * 100)
+  );
+
   return {
     success: true,
     sessionId: `local_kwa_${Date.now()}`,
     character: data.character,
-    completedSessions: 1,
-    progressPct: 100,
+    completedSessions: Math.max(1, effectiveCompletedIds.length),
+    progressPct: computedProgressPct,
     streakDays: 1,
     xpGained: 25,
     message: `Praktik 「${data.character}」 berhasil disimpan secara lokal!`
@@ -619,11 +814,12 @@ export async function recordKanjiPractice(data: {
 export async function fetchMasteredCharacters(userId = 'user_001'): Promise<string[]> {
   try {
     const res = await fetch(`${BASE_URL}/kanji/mastered-characters?userId=${userId}`);
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const ct = res.headers.get('content-type');
+    if (!res.ok || !ct || !ct.includes('application/json')) throw new Error(`HTTP error ${res.status}`);
     const data = await res.json();
     const characters: string[] = data.characters || data.masteredCharacters || [];
     try {
-      const local = JSON.parse(localStorage.getItem('lingua_mastered_characters') || '[]');
+      const local = readLocalStringArray('lingua_mastered_characters');
       const combined = Array.from(new Set([...characters, ...local]));
       localStorage.setItem('lingua_mastered_characters', JSON.stringify(combined));
       return combined;
@@ -632,17 +828,202 @@ export async function fetchMasteredCharacters(userId = 'user_001'): Promise<stri
     }
   } catch (err) {
     console.warn('Fallback to local mastered characters', err);
-    try {
-      return JSON.parse(localStorage.getItem('lingua_mastered_characters') || '[]');
-    } catch {
-      return [];
-    }
+    return readLocalStringArray('lingua_mastered_characters');
   }
 }
 
 export async function fetchAnalytics(userId = 'user_001'): Promise<DiagnosticAnalytics> {
-  const res = await fetch(`${BASE_URL}/analytics?userId=${userId}`);
-  return res.json();
+  try {
+    const res = await fetch(`${BASE_URL}/analytics?userId=${userId}`);
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      return await res.json();
+    }
+  } catch (err) {
+    // Offline or static execution — build authentic telemetry from localStorage
+  }
+
+  const activeTrack = (localStorage.getItem('lingua_active_track') || 'jlpt_n5') as LevelCode;
+  const isJLPT = activeTrack.startsWith('jlpt_');
+  const isCombinedN5N4 = activeTrack === 'jlpt_n5' || activeTrack === 'jlpt_n4';
+  const targetScore = isJLPT ? (activeTrack === 'jlpt_n5' ? 80 : 90) : 7.0;
+
+  const trackExamAttempts = getLocalStoredAttempts()
+    .filter((a) => a.levelCode === activeTrack)
+    .sort((a, b) => new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime());
+
+  // True empty state when no real exam attempts exist yet (zero synthetic scores)
+  if (trackExamAttempts.length === 0) {
+    return {
+      activeTrack,
+      projectedScore: 0,
+      targetScore,
+      confidenceInterval: [0, 0],
+      history: [],
+      jlptSectionalGauges: isJLPT
+        ? {
+            languageKnowledge: {
+              score: 0,
+              max: isCombinedN5N4 ? 120 : 60,
+              cutoff: isCombinedN5N4 ? 38 : 19,
+              isCasualty: false
+            },
+            reading: isCombinedN5N4
+              ? undefined
+              : { score: 0, max: 60, cutoff: 19, isCasualty: false },
+            listening: { score: 0, max: 60, cutoff: 19, isCasualty: false },
+            total: { score: 0, max: 180, passThreshold: targetScore, passed: false }
+          }
+        : undefined,
+      radarCompetencies: [],
+      srsMemoryHealth: {
+        retentionProbabilityPct: 0,
+        dueToday: 0,
+        upcoming7Days: [0, 0, 0, 0, 0, 0, 0]
+      },
+      criticalWeakSpots: []
+    };
+  }
+
+  // Compute authentic projected score from real recorded attempts (exponential recency weight)
+  const K = trackExamAttempts.length;
+  let sumWeight = 0;
+  const weights: number[] = [];
+  for (let k = 0; k < K; k++) {
+    const w = Math.exp(0.5 * k);
+    weights.push(w);
+    sumWeight += w;
+  }
+  let weightedSum = 0;
+  for (let k = 0; k < K; k++) {
+    weightedSum += (weights[k] / sumWeight) * trackExamAttempts[k].scaledScore;
+  }
+
+  let projectedScore = weightedSum;
+  if (!isJLPT) {
+    const floor = Math.floor(projectedScore);
+    const frac = projectedScore - floor;
+    if (frac < 0.25) projectedScore = floor;
+    else if (frac < 0.75) projectedScore = floor + 0.5;
+    else projectedScore = floor + 1.0;
+  } else {
+    projectedScore = Math.round(projectedScore);
+  }
+
+  const scores = trackExamAttempts.map((a) => a.scaledScore);
+  const minScore = Math.min(...scores);
+  const maxScore = Math.max(...scores);
+  const confidenceInterval: [number, number] = isJLPT
+    ? [Math.max(0, Math.round(Math.min(minScore, projectedScore - 5))), Math.min(180, Math.round(Math.max(maxScore, projectedScore + 5)))]
+    : [Math.max(0, Number(Math.min(minScore, projectedScore - 0.5).toFixed(1))), Math.min(9, Number(Math.max(maxScore, projectedScore + 0.5).toFixed(1)))];
+
+  const history = trackExamAttempts.map((a) => ({
+    date: a.completedAt,
+    score: a.scaledScore
+  }));
+
+  const latest = trackExamAttempts[K - 1];
+  const breakdown = latest.sectionalBreakdown || {};
+
+  let jlptSectionalGauges: DiagnosticAnalytics['jlptSectionalGauges'] = undefined;
+  if (isJLPT) {
+    const lk = breakdown.languageKnowledge;
+    const rd = breakdown.reading;
+    const ls = breakdown.listening;
+
+    if (isCombinedN5N4) {
+      const combinedCorrect = (lk?.correct || 0) + (rd?.correct || 0);
+      const combinedTotal = (lk?.total || 0) + (rd?.total || 0);
+      const lkScore =
+        combinedTotal > 0
+          ? Math.round((combinedCorrect / combinedTotal) * 120)
+          : Math.min(120, Math.round((latest.scaledScore / 180) * 120));
+      const lsScore =
+        ls && ls.total > 0
+          ? Math.round((ls.correct / ls.total) * 60)
+          : Math.max(0, Math.min(60, latest.scaledScore - lkScore));
+
+      jlptSectionalGauges = {
+        languageKnowledge: {
+          score: lkScore,
+          max: 120,
+          cutoff: 38,
+          isCasualty: lkScore < 38
+        },
+        listening: {
+          score: lsScore,
+          max: 60,
+          cutoff: 19,
+          isCasualty: lsScore < 19
+        },
+        total: {
+          score: latest.scaledScore,
+          max: 180,
+          passThreshold: targetScore,
+          passed: Boolean(latest.passed)
+        }
+      };
+    } else {
+      const lkScore = lk && lk.total > 0 ? Math.round((lk.correct / lk.total) * 60) : 0;
+      const rdScore = rd && rd.total > 0 ? Math.round((rd.correct / rd.total) * 60) : 0;
+      const lsScore = ls && ls.total > 0 ? Math.round((ls.correct / ls.total) * 60) : 0;
+
+      jlptSectionalGauges = {
+        languageKnowledge: { score: lkScore, max: 60, cutoff: 19, isCasualty: lkScore < 19 },
+        reading: { score: rdScore, max: 60, cutoff: 19, isCasualty: rdScore < 19 },
+        listening: { score: lsScore, max: 60, cutoff: 19, isCasualty: lsScore < 19 },
+        total: {
+          score: latest.scaledScore,
+          max: 180,
+          passThreshold: targetScore,
+          passed: Boolean(latest.passed)
+        }
+      };
+    }
+  }
+
+  const sectionLabelMap: Record<string, string> = {
+    languageKnowledge: 'Language Knowledge',
+    reading: 'Reading Comprehension',
+    listening: 'Listening Comprehension',
+    writing: 'Writing',
+    speaking: 'Speaking'
+  };
+
+  const radarCompetencies = Object.entries(breakdown)
+    .filter(([, val]) => val && val.total > 0)
+    .map(([key, val]) => ({
+      skill: sectionLabelMap[key] || key,
+      studentScore: val.percentage,
+      benchmark: 80
+    }));
+
+  const criticalWeakSpots = Object.entries(breakdown)
+    .filter(([, val]) => val && val.total > 0 && val.percentage < 60)
+    .map(([key, val]) => ({
+      tag: key,
+      label: sectionLabelMap[key] || key,
+      attempts: K,
+      accuracyPct: val.percentage,
+      masteryIndex: Math.round((val.percentage / 100) * 100) / 100,
+      isCritical: val.percentage < 50
+    }));
+
+  return {
+    activeTrack,
+    projectedScore,
+    targetScore,
+    confidenceInterval,
+    history,
+    jlptSectionalGauges,
+    radarCompetencies,
+    srsMemoryHealth: {
+      retentionProbabilityPct: 0,
+      dueToday: 0,
+      upcoming7Days: [0, 0, 0, 0, 0, 0, 0]
+    },
+    criticalWeakSpots
+  };
 }
 
 // Speaking Studio APIs
@@ -1335,12 +1716,27 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
 };
 
 function getLocalStoredAttempts(): UserExamAttemptRecord[] {
-  try {
-    const raw = localStorage.getItem('lingua_user_exam_attempts');
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
+  const keys = ['lingua_user_exam_attempts', 'lingua_exam_attempts'];
+  const merged = new Map<string, UserExamAttemptRecord>();
+  for (const key of keys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) continue;
+      for (const item of parsed) {
+        if (!item || typeof item !== 'object') continue;
+        const dedupeKey =
+          item.id || `${item.packageId || ''}_${item.levelCode || ''}_${item.completedAt || ''}_${item.scaledScore ?? ''}`;
+        if (!merged.has(dedupeKey)) {
+          merged.set(dedupeKey, item as UserExamAttemptRecord);
+        }
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
   }
+  return Array.from(merged.values());
 }
 
 function saveLocalStoredAttempt(attempt: UserExamAttemptRecord) {
@@ -1449,6 +1845,7 @@ export async function submitExamAttempt(payload: {
   };
 
   saveLocalStoredAttempt(record);
+  syncLocalCompletedMilestones(payload.levelCode);
 
   try {
     const res = await fetch(`${BASE_URL}/exams/submit`, {
@@ -1456,7 +1853,8 @@ export async function submitExamAttempt(payload: {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record)
     });
-    if (res.ok) {
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
       const serverResult = await res.json();
       return serverResult.attempt || serverResult || record;
     }
@@ -1470,7 +1868,8 @@ export async function submitExamAttempt(payload: {
 export async function fetchExamTrajectory(track: LevelCode): Promise<ExamBatteryTrajectoryResult> {
   try {
     const res = await fetch(`${BASE_URL}/exams/trajectory?track=${track}`);
-    if (res.ok) {
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
       const data = await res.json();
       if (data && (data.attempts || data.weightedReadinessIndex !== undefined)) {
         return data;

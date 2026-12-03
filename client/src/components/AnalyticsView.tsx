@@ -31,6 +31,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
     Promise.all([
       fetchAnalytics().catch(err => {
         console.error('Failed to load analytics', err);
@@ -41,19 +43,57 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         return null;
       })
     ]).then(([analyticsRes, trajectoryRes]) => {
-      if (analyticsRes) setData(analyticsRes);
-      if (trajectoryRes) setTrajectory(trajectoryRes);
+      if (cancelled) return;
+      setData(analyticsRes);
+      setTrajectory(trajectoryRes);
       setLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
   }, [activeTrack]);
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="py-20 text-center space-y-2">
         <div className="w-6 h-6 border-2 border-vermilion-500 border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-xs text-stone-500">
           {language === 'id' ? 'Memuat telemetri diagnostik...' : 'Loading diagnostic telemetry...'}
         </p>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="max-w-2xl mx-auto py-16 px-4">
+        <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-8 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 flex items-center justify-center mx-auto">
+            <BarChart3 className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
+              {language === 'id'
+                ? 'Belum Ada Data Analitik yang Tersedia'
+                : 'No Diagnostic Analytics Available Yet'}
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto leading-relaxed">
+              {language === 'id'
+                ? 'Selesaikan latihan atau paket simulasi ujian pertama Anda untuk mulai merekam telemetri kesiapan secara nyata.'
+                : 'Complete your first practice session or mock exam pack to start recording live readiness telemetry.'}
+            </p>
+          </div>
+          {onNavigateToExam && (
+            <button
+              type="button"
+              onClick={() => onNavigateToExam()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs shadow-sm transition-colors"
+            >
+              <span>{t('analytics.launch_pack')}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -401,7 +441,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <span className="text-xs text-stone-500 font-medium">{t('analytics.projected_score')}</span>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-stone-900 dark:text-stone-100">
-              {hasHistory ? `${data.projectedScore} / 180` : '0%'}
+              {hasHistory
+                ? isJLPT
+                  ? `${data.projectedScore} / 180`
+                  : `Band ${Number(data.projectedScore).toFixed(1)}`
+                : '0%'}
             </span>
             <span className="text-xs text-stone-500 font-medium">
               {hasHistory ? (language === 'id' ? 'Aktif' : 'Active') : (language === 'id' ? 'Belum Terkalibrasi' : 'Uncalibrated')}
