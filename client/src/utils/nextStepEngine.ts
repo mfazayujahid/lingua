@@ -56,6 +56,9 @@ export interface NextStepContext {
   recentMockExamCount: number;
   dailyPace?: 'casual' | 'standard' | 'intensive';
   targetBand?: string;
+  completedLessonIds?: string[];
+  patternCompletedPhaseIds?: string[];
+  patternKanjiMasteredCount?: number;
 }
 
 function localizeFallbackLessonTitle(title: string): string {
@@ -177,6 +180,87 @@ export function computeNextRecommendedStep(context: NextStepContext): NextStepRe
       targetParams: { mode: 'mini_checkpoint' },
       accentColor: 'emerald',
     };
+  }
+
+  // Priority 3A: Pattern-Based Kanji Course progression after kana_a_h completion on JLPT tracks
+  const hasCompletedKana = Boolean(context.completedLessonIds?.includes('kana_a_h'));
+  if (isJLPT && hasCompletedKana) {
+    const completedPhases = new Set(context.patternCompletedPhaseIds || []);
+    const patternPhases = [
+      {
+        id: 'phase_0',
+        phaseNum: 0,
+        titleId: 'Kursus Pola Kanji — Fase 0: 5 Kebiasaan Goresan',
+        titleEn: 'Pattern Kanji Course — Phase 0: 5 Stroke Habits',
+        rationaleId:
+          'Kuasai 5 kebiasaan goresan universal (H1–H5) dan pola komponen inti sebelum merakit kanji penuh.',
+        rationaleEn:
+          'Master the 5 universal stroke habits (H1–H5) and reusable component templates before full kanji.'
+      },
+      {
+        id: 'phase_1',
+        phaseNum: 1,
+        titleId: 'Kursus Pola Kanji — Fase 1: Blok LEGO Radikal',
+        titleEn: 'Pattern Kanji Course — Phase 1: LEGO Radical Blocks',
+        rationaleId:
+          'Rakit komponen dasar menjadi kanji visual (木→林→森, 休, 明) dengan mnemonik dwibahasa autentik.',
+        rationaleEn:
+          'Assemble high-yield radicals into visual kanji chains (木→林→森, 休, 明) with structural mnemonics.'
+      },
+      {
+        id: 'phase_2',
+        phaseNum: 2,
+        titleId: 'Kursus Pola Kanji — Fase 2: Keluarga Bunyi Keisei',
+        titleEn: 'Pattern Kanji Course — Phase 2: Keisei Sound Families',
+        rationaleId:
+          'Buka kunci bacaan On\'yomi lintas beberapa kanji sekaligus lewat kunci bunyi (青, 寺, 工, 可, 反).',
+        rationaleEn:
+          'Unlock On\'yomi across multiple kanji at once through shared sound keys (青, 寺, 工, 可, 反).'
+      },
+      {
+        id: 'phase_3',
+        phaseNum: 3,
+        titleId: 'Kursus Pola Kanji — Fase 3: Dekoder Bacaan Kontekstual',
+        titleEn: 'Pattern Kanji Course — Phase 3: Contextual Reading Decoder',
+        rationaleId:
+          'Latih 5 aturan penentuan Kun\'yomi vs On\'yomi langsung di dalam kata dan kalimat nyata.',
+        rationaleEn:
+          'Practice the 5 Kun\'yomi vs On\'yomi decoding rules directly inside authentic words and sentences.'
+      },
+      {
+        id: 'phase_4',
+        phaseNum: 4,
+        titleId: 'Kursus Pola Kanji — Fase 4: Pergeseran & Pengecualian',
+        titleEn: 'Pattern Kanji Course — Phase 4: Phonetic Shifts & Irregulars',
+        rationaleId:
+          'Kenali sepupu pergeseran bunyi (待・特・返) dan pengecualian utuh Jukujikun (今日・大人).',
+        rationaleEn:
+          'Master phonetic-shift cousins (待・特・返) and whole-word Jukujikun exceptions (今日・大人).'
+      }
+    ];
+
+    const nextPatternPhase = patternPhases.find((p) => !completedPhases.has(p.id));
+    if (nextPatternPhase) {
+      return {
+        state: 'CURRICULUM_NEXT_LESSON',
+        badgeLabelId: `Kursus Pola Kanji • Fase ${nextPatternPhase.phaseNum}`,
+        badgeLabelEn: `Pattern Kanji • Phase ${nextPatternPhase.phaseNum}`,
+        titleId: nextPatternPhase.titleId,
+        titleEn: nextPatternPhase.titleEn,
+        rationaleId: nextPatternPhase.rationaleId,
+        rationaleEn: nextPatternPhase.rationaleEn,
+        estimatedMinutes: 8,
+        ctaTextId: `Buka Kursus Pola (~8 Menit)`,
+        ctaTextEn: `Open Pattern Course (~8 Mins)`,
+        targetView: 'kanji',
+        targetParams: {
+          category: 'KANJI',
+          level: jlptLevelUpper || 'N5',
+          mode: `pattern_phase_${nextPatternPhase.phaseNum}`
+        },
+        accentColor: 'vermilion'
+      };
+    }
   }
 
   // Priority 3: Active Curriculum Next Lesson

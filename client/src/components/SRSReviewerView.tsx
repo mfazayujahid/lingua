@@ -6,7 +6,10 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  RotateCcw
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  Layers
 } from 'lucide-react';
 import { playStrokeSuccessSound } from '../lib/sound';
 import { useFurigana } from '../context/FuriganaContext';
@@ -31,6 +34,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [showFrontReadingHint, setShowFrontReadingHint] = useState<boolean>(false);
+  const [showPatternBreakdown, setShowPatternBreakdown] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [completed, setCompleted] = useState<boolean>(false);
   const [reviewedCount, setReviewedCount] = useState<number>(0);
@@ -47,6 +51,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       setCurrentIndex(0);
       setIsFlipped(false);
       setShowFrontReadingHint(false);
+      setShowPatternBreakdown(false);
       setCompleted(!data.items || data.items.length === 0);
     } catch (err) {
       console.error('Failed to load SRS queue', err);
@@ -68,6 +73,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
         setCurrentIndex(prev => prev + 1);
         setIsFlipped(false);
         setShowFrontReadingHint(false);
+        setShowPatternBreakdown(false);
       } else {
         setCompleted(true);
         if (onSessionComplete) onSessionComplete();
@@ -84,7 +90,12 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
         const cleanText = stripFurigana(text);
         const ut = new SpeechSynthesisUtterance(cleanText);
         const hasJapanese = /[\u3040-\u30ff\u4e00-\u9faf]/.test(cleanText);
-        const isJp = hasJapanese || items[currentIndex]?.itemType === 'kanji';
+        const currentType = items[currentIndex]?.itemType;
+        const isJp =
+          hasJapanese ||
+          currentType === 'kanji' ||
+          currentType === 'radical' ||
+          currentType === 'phonetic_family';
         ut.lang = isJp ? 'ja-JP' : 'en-US';
         if (isJp) {
           const voices = window.speechSynthesis.getVoices();
@@ -184,8 +195,15 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       {/* Session Header / Progress */}
       <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-stone-800 pb-3">
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-500 border border-vermilion-500/20 uppercase font-semibold text-[10px]">
-            {language === 'id'
+          <span
+            data-testid="srs-item-type-badge"
+            className="px-2 py-0.5 rounded bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-500 border border-vermilion-500/20 uppercase font-semibold text-[10px]"
+          >
+            {current.itemType === 'radical'
+              ? t('kanji_pattern.srs_type_radical')
+              : current.itemType === 'phonetic_family'
+              ? t('kanji_pattern.srs_type_phonetic_family')
+              : language === 'id'
               ? current.itemType === 'kanji'
                 ? 'Kanji'
                 : current.itemType === 'vocab'
@@ -230,9 +248,11 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       >
         {/* Card Front */}
         <div className="text-center space-y-4 my-auto">
-          {current.itemType === 'kanji' ? (
+          {current.itemType === 'kanji' ||
+          current.itemType === 'radical' ||
+          current.itemType === 'phonetic_family' ? (
             <div className="space-y-2">
-              <span className="font-jp text-7xl font-bold text-stone-900 dark:text-stone-100 tracking-wide block">
+              <span className="font-jp text-6xl sm:text-7xl font-bold text-stone-900 dark:text-stone-100 tracking-wide block leading-[1.6]">
                 {isFlipped || showFrontReadingHint
                   ? renderFurigana(current.prompt)
                   : stripFurigana(current.prompt)}
@@ -321,6 +341,77 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
                 </p>
                 {back.exampleTranslation && (
                   <p className="text-xs text-stone-500 dark:text-stone-400">{back.exampleTranslation}</p>
+                )}
+              </div>
+            )}
+
+            {back.patternHint && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  data-testid="srs-pattern-breakdown-toggle"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowPatternBreakdown((prev) => !prev);
+                  }}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[#C23B2B]/40 bg-[#C23B2B]/10 text-[#C23B2B] dark:text-rose-300 hover:bg-[#C23B2B]/15 transition-colors"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>
+                    {showPatternBreakdown
+                      ? t('kanji_pattern.srs_pattern_hide_btn')
+                      : t('kanji_pattern.srs_pattern_breakdown_btn')}
+                  </span>
+                  {showPatternBreakdown ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+
+                {showPatternBreakdown && (
+                  <div
+                    data-testid="srs-pattern-breakdown-body"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-2 p-3 rounded-xl border border-stone-300 dark:border-sumi-750 bg-[#FAF7F2] dark:bg-sumi-900 text-xs flex flex-wrap items-center gap-2"
+                  >
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#C23B2B]/40 bg-[#C23B2B]/10 text-[#C23B2B] dark:text-rose-300 font-bold">
+                      <span className="font-jp text-sm">{back.patternHint.semanticGlyph}</span>
+                      <span>
+                        [
+                        {language === 'id'
+                          ? back.patternHint.semanticMeaningId
+                          : back.patternHint.semanticMeaningEn}
+                        ]
+                      </span>
+                    </span>
+                    {back.patternHint.phoneticGlyph && (
+                      <>
+                        <span className="font-mono text-stone-500">+</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 border border-stone-400/50 bg-white dark:bg-sumi-950 text-stone-900 dark:text-stone-100 font-bold">
+                          <span className="font-jp text-sm">{back.patternHint.phoneticGlyph}</span>
+                          {back.patternHint.phoneticReading && (
+                            <span className="font-jp">[{back.patternHint.phoneticReading}]</span>
+                          )}
+                        </span>
+                      </>
+                    )}
+                    {back.patternHint.ruleCode && (
+                      <span className="px-2 py-0.5 border border-stone-300 dark:border-sumi-700 bg-washi-100 dark:bg-sumi-850 text-stone-700 dark:text-stone-300 font-semibold">
+                        {t(
+                          back.patternHint.ruleCode === 'R1_OKURIGANA_KUN'
+                            ? 'kanji_pattern.rule_okurigana'
+                            : back.patternHint.ruleCode === 'R2_STANDALONE_KUN'
+                            ? 'kanji_pattern.rule_standalone'
+                            : back.patternHint.ruleCode === 'R3_JUKUGO_ON'
+                            ? 'kanji_pattern.rule_jukugo'
+                            : back.patternHint.ruleCode === 'R4_AFFIX_COUNTER_ON'
+                            ? 'kanji_pattern.rule_affix'
+                            : 'kanji_pattern.rule_exception'
+                        )}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             )}

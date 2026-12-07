@@ -39,9 +39,16 @@ export const AppContent: React.FC = () => {
   const [srsDueCount, setSrsDueCount] = useState<number>(0);
   const [currentExamLessonId, setCurrentExamLessonId] = useState<string>("les_n5_gram_1");
   const [currentLectureLessonId, setCurrentLectureLessonId] = useState<string | undefined>();
-  const [kanjiNavOptions, setKanjiNavOptions] = useState<{ category?: 'HIRAGANA' | 'KATAKANA' | 'KANJI'; level?: string }>({
+  const [kanjiNavOptions, setKanjiNavOptions] = useState<{
+    category?: 'HIRAGANA' | 'KATAKANA' | 'KANJI';
+    level?: string;
+    subMode?: 'pattern' | 'catalog';
+    patternPhase?: number;
+  }>({
     category: 'HIRAGANA',
-    level: 'N5'
+    level: 'N5',
+    subMode: 'pattern',
+    patternPhase: 1
   });
   const [jlptActiveExam, setJlptActiveExam] = useState<{ pkg: JLPTFullExamPackage; mode: 'strict' | 'practice' } | null>(null);
   const [jlptShowLessonDrill, setJlptShowLessonDrill] = useState<boolean>(false);
@@ -80,9 +87,16 @@ export const AppContent: React.FC = () => {
     }
   ) => {
     if (view === 'kanji' && options) {
+      let parsedPhase: number | undefined;
+      if (options.mode && options.mode.startsWith('pattern_phase_')) {
+        const n = Number(options.mode.replace('pattern_phase_', ''));
+        if (Number.isInteger(n) && n >= 0 && n <= 4) parsedPhase = n;
+      }
       setKanjiNavOptions({
         category: options.category || 'HIRAGANA',
         level: options.level || 'N5',
+        subMode: options.mode === 'catalog' ? 'catalog' : 'pattern',
+        patternPhase: parsedPhase ?? 1
       });
     }
     if (view === 'lecture' && options?.lessonId) {
@@ -181,7 +195,25 @@ export const AppContent: React.FC = () => {
       setCurrentExamLessonId(lessonId);
       setCurrentLectureLessonId(lessonId);
     }
-    if (lessonType === 'kanji_writing') {
+    if (lessonType === 'kanji_pattern') {
+      const lvl = activeTrack.startsWith('jlpt_') ? activeTrack.replace('jlpt_', '').toUpperCase() : 'N5';
+      const defaultPhase = lvl === 'N5' ? 1 : lvl === 'N4' ? 2 : lvl === 'N3' ? 3 : 4;
+      setKanjiNavOptions({
+        category: 'KANJI',
+        level: lvl,
+        subMode: 'pattern',
+        patternPhase: defaultPhase
+      });
+      setActiveView('kanji');
+    } else if (lessonType === 'kanji_writing') {
+      const lvl = activeTrack.startsWith('jlpt_') ? activeTrack.replace('jlpt_', '').toUpperCase() : 'N5';
+      const isKanaLesson = lessonId === 'kana_a_h';
+      setKanjiNavOptions({
+        category: isKanaLesson ? 'HIRAGANA' : 'KANJI',
+        level: lvl,
+        subMode: 'pattern',
+        patternPhase: 1
+      });
       setActiveView('kanji');
     } else if (lessonType === 'listening_task' || lessonType === 'listening') {
       setActiveView('listening');
@@ -328,6 +360,8 @@ export const AppContent: React.FC = () => {
           <KanjiCanvasView
             initialCategory={kanjiNavOptions.category}
             initialLevel={activeTrack.startsWith('jlpt_') ? (activeTrack.replace('jlpt_', '').toUpperCase() as any) : kanjiNavOptions.level}
+            initialKanjiSubMode={kanjiNavOptions.subMode}
+            initialPatternPhase={kanjiNavOptions.patternPhase}
             activeTrack={activeTrack}
           />
         )}

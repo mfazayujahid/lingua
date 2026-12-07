@@ -6,6 +6,7 @@ import {
   computeNextRecommendedStep,
   UserLearningGoal,
 } from '../utils/nextStepEngine';
+import { readLocalPatternCourseProgress } from '../api';
 import {
   ArrowRight,
   BarChart3,
@@ -128,13 +129,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     : 0;
 
   const nextLessonRaw = recommendedLessons[0];
+  const localCompletedLessonIds: string[] = (() => {
+    const fromData = Array.isArray(data?.completedLessonIds) ? data.completedLessonIds : [];
+    try {
+      const raw = localStorage.getItem('lingua_completed_lessons');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.from(new Set([...fromData, ...(Array.isArray(parsed) ? parsed : [])]));
+    } catch {
+      return fromData;
+    }
+  })();
+  const localPatternProgress = data?.patternProgress || readLocalPatternCourseProgress();
+
+  const effectiveCompletedLessonsCount = Math.max(
+    completedLessonsCount,
+    localCompletedLessonIds.length
+  );
+  const effectiveHasActivity =
+    hasActivity ||
+    localCompletedLessonIds.length > 0 ||
+    localPatternProgress.patternKanjiMastered.length > 0 ||
+    localPatternProgress.completedPhaseIds.length > 0;
+
   const recommendation = computeNextRecommendedStep({
     onboardingCompleted,
     activeTrack,
     srsDueCount: srsDue,
-    completedLessonCount: completedLessonsCount,
+    completedLessonCount: effectiveCompletedLessonsCount,
     totalLessonCount: totalLevelLessons,
-    hasActivity,
+    hasActivity: effectiveHasActivity,
     nextUncompletedLesson: nextLessonRaw
       ? {
           id: nextLessonRaw.id,
@@ -147,6 +170,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     recentMockExamCount,
     dailyPace: userGoal?.dailyPace,
     targetBand: userGoal?.targetBand,
+    completedLessonIds: localCompletedLessonIds,
+    patternCompletedPhaseIds: localPatternProgress.completedPhaseIds,
+    patternKanjiMasteredCount: localPatternProgress.patternKanjiMastered.length,
   });
 
   const paceBadgeText = userGoal?.dailyPace

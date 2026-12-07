@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LevelCode } from '../../../shared/types';
-import { fetchCurriculum } from '../api';
+import { fetchCurriculum, readLocalPatternCourseProgress } from '../api';
 import { useFurigana } from '../context/FuriganaContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -75,17 +75,17 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
     },
     {
       stage: 3,
-      badgeEn: 'Stage 3 • Daily Kanji',
-      badgeId: 'Tahap 3 • Kanji Harian',
-      titleEn: 'Foundational Daily Kanji (日, 本, 人, etc.)',
-      titleId: 'Kanji Kehidupan Dasar (日, 本, 人, dll.)',
-            descEn: 'Learn common daily kanji with the 4-step formula: Radicals → Mnemonics → Native Compounds → FSRS Spaced Repetition.',
-      descId: 'Pelajari kanji harian frekuensi tinggi dengan formula 4 langkah: Radikal → Mnemonik → Kata Majemuk → Pengulangan Berjarak FSRS.',
-      targetEn: 'Foundational Kanji (日, 本, 人...) + 25 high-frequency compound words',
-      targetId: 'Kanji Dasar (日, 本, 人...) + 25 kata majemuk frekuensi tinggi',
-      actionEn: 'Practice Kanji Strokes ({基本|きほん}{漢字|かんじ})',
-      actionId: 'Latihan Goresan Kanji ({基本|きほん}{漢字|かんじ})',
-      lessonType: 'kanji_writing',
+      badgeEn: 'Stage 3 • Pattern Kanji Course',
+      badgeId: 'Tahap 3 • Kursus Pola Kanji',
+      titleEn: 'Pattern-Based Daily Kanji (日, 木, 休, 時)',
+      titleId: 'Kanji Harian Berbasis Pola (日, 木, 休, 時)',
+            descEn: 'Decode kanji through 5 stroke habits, LEGO radical blocks, Keisei-moji sound keys, contextual Kun/On rules, and FSRS memory lock-in.',
+      descId: 'Bedah kanji melalui 5 kebiasaan goresan, blok LEGO radikal, kunci bunyi Keisei-moji, aturan baca Kun/On kontekstual, dan kunci FSRS.',
+      targetEn: 'Foundational Pattern Kanji (日, 木, 休, 時) + 5 stroke habits & LEGO chains',
+      targetId: 'Kanji Pola Dasar (日, 木, 休, 時) + 5 kebiasaan goresan & rantai LEGO',
+      actionEn: 'Open Pattern Kanji Course ({基本|きほん}{漢字|かんじ})',
+      actionId: 'Buka Kursus Pola Kanji ({基本|きほん}{漢字|かんじ})',
+      lessonType: 'kanji_pattern',
       lessonId: 'kanji_n5_01_nichi'
     },
     {
@@ -175,9 +175,9 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       descId: 'Pelajari kanji penting untuk dunia kerja dan masyarakat lengkap dengan urutan goresan vektor dan kata majemuk umum.',
       targetEn: 'Writing and recognition of {会社|かいしゃ}, {計画|けいかく}, {言葉|ことば}, {飲食|いんしょく}',
       targetId: 'Penulisan dan pengenalan kata {会社|かいしゃ}, {計画|けいかく}, {言葉|ことば}, {飲食|いんしょく}',
-      actionEn: 'Practice N4 Kanji ({会社|かいしゃ}・{言葉|ことば})',
-      actionId: 'Latihan Kanji N4 ({会社|かいしゃ}・{言葉|ことば})',
-      lessonType: 'kanji_writing',
+      actionEn: 'Open N4 Pattern Kanji ({会社|かいしゃ}・{言葉|ことば})',
+      actionId: 'Buka Kursus Pola N4 ({会社|かいしゃ}・{言葉|ことば})',
+      lessonType: 'kanji_pattern',
       lessonId: 'les_n4_vocab_1'
     },
     {
@@ -267,9 +267,9 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       descId: 'Kuasai urutan goresan dan kolokasi alami untuk kanji abstrak tingkat menengah: {政策|せいさく}, {契約|けいやく}, {改善|かいぜん}, {傾向|けいこう}.',
       targetEn: 'Vector stroke precision and compound jukugo mastery for N3',
       targetId: 'Presisi goresan vektor dan penguasaan kata majemuk jukugo N3',
-      actionEn: 'Practice N3 Kanji',
-      actionId: 'Latihan Kanji N3',
-      lessonType: 'kanji_writing',
+      actionEn: 'Open N3 Pattern Kanji',
+      actionId: 'Buka Kursus Pola N3',
+      lessonType: 'kanji_pattern',
       lessonId: 'les_n3_vocab_1'
     },
     {
@@ -359,9 +359,9 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       descId: 'Kuasai goresan rumit dan idiom profesional untuk {把握|はあく}, {概況|がいきょう}, {遵守|じゅんしゅ}.',
       targetEn: 'Precision stroke execution for N2 business Joyo kanji',
       targetId: 'Eksekusi goresan presisi untuk kanji Joyo bisnis N2',
-      actionEn: 'Practice N2 Kanji',
-      actionId: 'Latihan Kanji N2',
-      lessonType: 'kanji_writing',
+      actionEn: 'Open N2 Pattern Kanji',
+      actionId: 'Buka Kursus Pola N2',
+      lessonType: 'kanji_pattern',
       lessonId: 'les_n2_vocab_1'
     },
     {
@@ -451,9 +451,9 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       descId: 'Kuasai kaligrafi goresan rumit untuk kanji analitis canggih: {示唆|しさ}, {緻密|ちみつ}, {脆弱|ぜいじゃく}, {俯瞰|ふかん}.',
       targetEn: 'Exemplary vector handwriting for N1 academic Joyo kanji',
       targetId: 'Penulisan vektor kaligrafi sempurna untuk kanji Joyo akademis N1',
-      actionEn: 'Practice N1 Kanji',
-      actionId: 'Latihan Kanji N1',
-      lessonType: 'kanji_writing',
+      actionEn: 'Open N1 Pattern Kanji',
+      actionId: 'Buka Kursus Pola N1',
+      lessonType: 'kanji_pattern',
       lessonId: 'les_n1_vocab_1'
     },
     {
@@ -800,6 +800,20 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       });
     });
   });
+
+  if (isJapaneseTrack) {
+    const patternProgress = readLocalPatternCourseProgress();
+    const stage3 = (DYNAMIC_ROADMAPS[activeTrack] || DYNAMIC_ROADMAPS.jlpt_n5)?.find(
+      (s) => s.stage === 3
+    );
+    if (
+      stage3 &&
+      (patternProgress.completedPhaseIds.includes('phase_1') ||
+        patternProgress.patternKanjiMastered.length > 0)
+    ) {
+      completedLessonIds.add(stage3.lessonId);
+    }
+  }
 
   const currentStages = DYNAMIC_ROADMAPS[activeTrack] || DYNAMIC_ROADMAPS.jlpt_n5;
   const currentStageObj = currentStages[activeRoadmapStage - 1] || currentStages[0];

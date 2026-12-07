@@ -17,7 +17,10 @@ import {
   EssaySubmissionPayload,
   JapaneseFulltextAttemptRecord,
   JapaneseFulltextAttemptPayload,
-  JapaneseFulltextScenarioCompletion
+  JapaneseFulltextScenarioCompletion,
+  PatternCourseProgress,
+  PatternCourseProgressSavePayload,
+  PatternSrsQueueCardInput
 } from '../../shared/types';
 import { AUTHENTIC_WRITING_PROMPTS, analyzeEssayLocally } from './data/writingPromptsData';
 import staticDatabase from './data/staticDatabase.json';
@@ -191,12 +194,24 @@ export async function fetchDashboard(userId = 'user_001'): Promise<any> {
   const totalLessons =
     trackLessons.length > 0 ? trackLessons.length : (localDashboard.totalLevelLessons || 9);
   const completedLessonsCount = effectiveCompletedIds.length;
+  const localPatternProgress = readLocalPatternCourseProgress(userId);
+  const hasPatternActivity =
+    localPatternProgress.completedPhaseIds.length > 0 ||
+    localPatternProgress.masteredComponentIds.length > 0 ||
+    localPatternProgress.completedTemplateIds.length > 0 ||
+    localPatternProgress.patternKanjiMastered.length > 0;
   const hasActivity =
     completedLessonsCount > 0 ||
     trackExamAttempts.length > 0 ||
-    (isJLPT && (masteredChars.length > 0 || trackFulltextAttempts.length > 0));
+    (isJLPT && (masteredChars.length > 0 || trackFulltextAttempts.length > 0 || hasPatternActivity));
 
   localDashboard.totalLevelLessons = totalLessons;
+  localDashboard.completedLessonIds = effectiveCompletedIds;
+  localDashboard.patternProgress = localPatternProgress;
+  const localDuePatternCards = getDueLocalPatternSrsItems(userId);
+  if (localDuePatternCards.length > 0) {
+    localDashboard.srsDueCount = Math.max(localDashboard.srsDueCount || 0, localDuePatternCards.length);
+  }
   if (hasActivity) {
     localDashboard.hasActivity = true;
     localDashboard.completedLessonsCount = completedLessonsCount;
@@ -288,10 +303,12 @@ export async function fetchLesson(lessonId: string): Promise<any> {
 export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: number; items: SRSItem[] }> {
   try {
     const res = await fetch(`${BASE_URL}/srs/queue?userId=${userId}`);
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static SRS queue', err);
   }
+  const localPatternDue = getDueLocalPatternSrsItems(userId);
   const defaultItems: SRSItem[] = [
     {
       id: 'srs_001',
@@ -379,7 +396,12 @@ export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: numbe
       dueDate: new Date().toISOString()
     }
   ];
-  return { count: defaultItems.length, items: defaultItems };
+  const seenKeys = new Set(localPatternDue.map((item) => `${item.itemType}::${item.prompt}`));
+  const mergedItems = [
+    ...localPatternDue,
+    ...defaultItems.filter((item) => !seenKeys.has(`${item.itemType}::${item.prompt}`))
+  ];
+  return { count: mergedItems.length, items: mergedItems };
 }
 
 export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): Promise<any> {
@@ -389,9 +411,31 @@ export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ srsItemId, grade })
     });
-    if (res.ok) return await res.json();
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, recording SRS review locally', err);
+  }
+  const nextReviewDays = grade === 1 ? 0.01 : grade === 2 ? 1 : grade === 3 ? 3 : 6;
+  try {
+    const stored = getLocalPatternSrsItems();
+    const idx = stored.findIndex((item) => item.id === srsItemId);
+    if (idx !== -1) {
+      const target = stored[idx];
+      const nextDue = new Date(Date.now() + nextReviewDays * 24 * 3600 * 1000).toISOString();
+      stored[idx] = {
+        ...target,
+        state: grade === 1 ? 'relearning' : 'review',
+        repetitions: (target.repetitions || 0) + 1,
+        lapses: grade === 1 ? (target.lapses || 0) + 1 : target.lapses || 0,
+        intervalDays: nextReviewDays,
+        lastReviewedAt: new Date().toISOString(),
+        dueDate: nextDue
+      };
+      localStorage.setItem(LOCAL_PATTERN_SRS_KEY, JSON.stringify(stored));
+    }
+  } catch {
+    // Ignore local storage errors
   }
   return { success: true, srsItemId, grade, nextReviewDays: grade >= 3 ? 3 : 1 };
 }
@@ -830,6 +874,306 @@ export async function fetchMasteredCharacters(userId = 'user_001'): Promise<stri
     console.warn('Fallback to local mastered characters', err);
     return readLocalStringArray('lingua_mastered_characters');
   }
+}
+
+// =========================================================================
+// PATTERN-BASED KANJI COURSE PROGRESS & STATIC LOCAL FSRS QUEUE
+// =========================================================================
+
+export const PATTERN_PROGRESS_STORAGE_KEY = 'lingua_pattern_kanji_progress';
+export const LOCAL_PATTERN_SRS_KEY = 'lingua_local_pattern_srs_queue';
+
+export interface QueuedPatternSrsResult {
+  id: string;
+  action: 'created' | 'updated';
+  itemType: PatternSrsQueueCardInput['itemType'];
+  prompt: string;
+  phoneticFamilyId?: string;
+  dueDate: string;
+  staggerOffsetHours: number;
+}
+
+export function createEmptyPatternCourseProgress(userId = 'user_001'): PatternCourseProgress {
+  return {
+    userId,
+    completedPhaseIds: [],
+    masteredComponentIds: [],
+    unlockedFamilyIds: [],
+    completedTemplateIds: [],
+    patternKanjiMastered: [],
+    contextualQuizAccuracyPct: 0
+  };
+}
+
+function sanitizeLocalStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return Array.from(
+    new Set(
+      raw
+        .filter((v): v is string => typeof v === 'string')
+        .map((v) => v.trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+export function readLocalPatternCourseProgress(userId = 'user_001'): PatternCourseProgress {
+  try {
+    const raw = localStorage.getItem(PATTERN_PROGRESS_STORAGE_KEY);
+    if (!raw) return createEmptyPatternCourseProgress(userId);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return createEmptyPatternCourseProgress(userId);
+    return {
+      userId: typeof parsed.userId === 'string' && parsed.userId.trim() ? parsed.userId.trim() : userId,
+      completedPhaseIds: sanitizeLocalStringList(parsed.completedPhaseIds),
+      masteredComponentIds: sanitizeLocalStringList(parsed.masteredComponentIds),
+      unlockedFamilyIds: sanitizeLocalStringList(parsed.unlockedFamilyIds),
+      completedTemplateIds: sanitizeLocalStringList(parsed.completedTemplateIds),
+      patternKanjiMastered: sanitizeLocalStringList(parsed.patternKanjiMastered),
+      contextualQuizAccuracyPct: Number.isFinite(Number(parsed.contextualQuizAccuracyPct))
+        ? Math.max(0, Math.min(100, Number(parsed.contextualQuizAccuracyPct)))
+        : 0,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : undefined
+    };
+  } catch {
+    return createEmptyPatternCourseProgress(userId);
+  }
+}
+
+export function getLocalPatternSrsItems(userId = 'user_001'): SRSItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_PATTERN_SRS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is SRSItem => Boolean(item && item.id && item.prompt && (!item.userId || item.userId === userId)));
+  } catch {
+    return [];
+  }
+}
+
+export function getDueLocalPatternSrsItems(userId = 'user_001', nowMs: number = Date.now()): SRSItem[] {
+  return getLocalPatternSrsItems(userId).filter((item) => {
+    const dueMs = Date.parse(item.dueDate || '');
+    return Number.isNaN(dueMs) || dueMs <= nowMs + 60_000;
+  });
+}
+
+function queueLocalPatternSrsCards(
+  userId: string,
+  cards: PatternSrsQueueCardInput[],
+  now: Date = new Date()
+): QueuedPatternSrsResult[] {
+  if (!Array.isArray(cards) || cards.length === 0) return [];
+  const existingItems = getLocalPatternSrsItems(userId);
+  const existingFamilyCounts = new Map<string, number>();
+
+  for (const item of existingItems) {
+    const famId = (item.backContent as any)?.phoneticFamilyId;
+    if (typeof famId === 'string' && famId.trim()) {
+      existingFamilyCounts.set(famId.trim(), (existingFamilyCounts.get(famId.trim()) || 0) + 1);
+    }
+  }
+
+  const batchFamilyCounts = new Map<string, number>(existingFamilyCounts);
+  const results: QueuedPatternSrsResult[] = [];
+  const updatedList: SRSItem[] = [...existingItems];
+
+  for (const card of cards) {
+    const prompt = (card.prompt || '').trim();
+    if (!prompt || !card.backContent?.englishMeaning) continue;
+
+    const familyId =
+      typeof card.phoneticFamilyId === 'string' && card.phoneticFamilyId.trim()
+        ? card.phoneticFamilyId.trim()
+        : undefined;
+
+    const existingIdx = updatedList.findIndex(
+      (item) => item.itemType === card.itemType && item.prompt === prompt
+    );
+
+    const storedBackContent: SRSItem['backContent'] & { phoneticFamilyId?: string } = {
+      ...card.backContent,
+      ...(familyId ? { phoneticFamilyId: familyId } : {})
+    };
+
+    if (existingIdx !== -1) {
+      updatedList[existingIdx] = {
+        ...updatedList[existingIdx],
+        referenceId: card.referenceId || updatedList[existingIdx].referenceId,
+        backContent: storedBackContent
+      };
+      results.push({
+        id: updatedList[existingIdx].id,
+        action: 'updated',
+        itemType: card.itemType,
+        prompt,
+        ...(familyId ? { phoneticFamilyId: familyId } : {}),
+        dueDate: updatedList[existingIdx].dueDate,
+        staggerOffsetHours: 0
+      });
+      continue;
+    }
+
+    let staggerOffsetHours = 0;
+    if (familyId) {
+      const seenCount = batchFamilyCounts.get(familyId) || 0;
+      if (seenCount === 1) {
+        staggerOffsetHours = 4;
+      } else if (seenCount === 2) {
+        staggerOffsetHours = 24;
+      } else if (seenCount >= 3) {
+        staggerOffsetHours = 24 * (seenCount - 1);
+      }
+      batchFamilyCounts.set(familyId, seenCount + 1);
+    }
+
+    const dueDate = new Date(now.getTime() + staggerOffsetHours * 3600 * 1000).toISOString();
+    const id = `srs_pat_local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const newItem: SRSItem = {
+      id,
+      userId,
+      itemType: card.itemType,
+      referenceId: card.referenceId,
+      prompt,
+      backContent: storedBackContent,
+      state: 'new',
+      step: 0,
+      intervalDays: 0,
+      easeFactor: 2.5,
+      stability: 1.0,
+      difficulty: 5.0,
+      repetitions: 0,
+      lapses: 0,
+      dueDate
+    };
+    updatedList.push(newItem);
+
+    results.push({
+      id,
+      action: 'created',
+      itemType: card.itemType,
+      prompt,
+      ...(familyId ? { phoneticFamilyId: familyId } : {}),
+      dueDate,
+      staggerOffsetHours
+    });
+  }
+
+  try {
+    localStorage.setItem(LOCAL_PATTERN_SRS_KEY, JSON.stringify(updatedList));
+  } catch {
+    // Ignore quota errors
+  }
+
+  return results;
+}
+
+export async function fetchPatternCourseProgress(userId = 'user_001'): Promise<PatternCourseProgress> {
+  try {
+    const res = await fetch(`${BASE_URL}/kanji/pattern/progress?userId=${encodeURIComponent(userId)}`);
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      const data = (await res.json()) as PatternCourseProgress;
+      try {
+        localStorage.setItem(PATTERN_PROGRESS_STORAGE_KEY, JSON.stringify(data));
+      } catch {
+        // Ignore storage write errors
+      }
+      return data;
+    }
+  } catch {
+    // Offline or static Cloudflare Pages SPA fallback
+  }
+  return readLocalPatternCourseProgress(userId);
+}
+
+export async function savePatternCourseProgress(
+  payload: PatternCourseProgressSavePayload
+): Promise<{
+  success: boolean;
+  progress: PatternCourseProgress;
+  queuedSrsCards: QueuedPatternSrsResult[];
+}> {
+  const userId = payload.userId?.trim() || 'user_001';
+  const current = readLocalPatternCourseProgress(userId);
+
+  const nextProgress: PatternCourseProgress = {
+    userId,
+    completedPhaseIds:
+      payload.completedPhaseIds !== undefined
+        ? sanitizeLocalStringList(payload.completedPhaseIds)
+        : current.completedPhaseIds,
+    masteredComponentIds:
+      payload.masteredComponentIds !== undefined
+        ? sanitizeLocalStringList(payload.masteredComponentIds)
+        : current.masteredComponentIds,
+    unlockedFamilyIds:
+      payload.unlockedFamilyIds !== undefined
+        ? sanitizeLocalStringList(payload.unlockedFamilyIds)
+        : current.unlockedFamilyIds,
+    completedTemplateIds:
+      payload.completedTemplateIds !== undefined
+        ? sanitizeLocalStringList(payload.completedTemplateIds)
+        : current.completedTemplateIds,
+    patternKanjiMastered:
+      payload.patternKanjiMastered !== undefined
+        ? sanitizeLocalStringList(payload.patternKanjiMastered)
+        : current.patternKanjiMastered,
+    contextualQuizAccuracyPct:
+      payload.contextualQuizAccuracyPct !== undefined && Number.isFinite(Number(payload.contextualQuizAccuracyPct))
+        ? Math.max(0, Math.min(100, Math.round(Number(payload.contextualQuizAccuracyPct) * 100) / 100))
+        : current.contextualQuizAccuracyPct,
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    localStorage.setItem(PATTERN_PROGRESS_STORAGE_KEY, JSON.stringify(nextProgress));
+    if (nextProgress.patternKanjiMastered.length > 0) {
+      const mastered = readLocalStringArray('lingua_mastered_characters');
+      let changed = false;
+      for (const ch of nextProgress.patternKanjiMastered) {
+        if (ch.length === 1 && !mastered.includes(ch)) {
+          mastered.push(ch);
+          changed = true;
+        }
+      }
+      if (changed) {
+        localStorage.setItem('lingua_mastered_characters', JSON.stringify(mastered));
+      }
+      syncLocalCompletedMilestones();
+    }
+  } catch {
+    // Ignore storage write errors
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}/kanji/pattern/progress`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...payload, userId })
+    });
+    const ct = res.headers.get('content-type');
+    if (res.ok && ct && ct.includes('application/json')) {
+      const data = await res.json();
+      if (data?.progress) {
+        try {
+          localStorage.setItem(PATTERN_PROGRESS_STORAGE_KEY, JSON.stringify(data.progress));
+        } catch {}
+      }
+      return data;
+    }
+  } catch {
+    // Static Cloudflare Pages SPA fallback
+  }
+
+  const queuedSrsCards = queueLocalPatternSrsCards(userId, payload.queueSrsCards || []);
+  return {
+    success: true,
+    progress: nextProgress,
+    queuedSrsCards
+  };
 }
 
 export async function fetchAnalytics(userId = 'user_001'): Promise<DiagnosticAnalytics> {

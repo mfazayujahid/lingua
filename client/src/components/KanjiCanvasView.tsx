@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { KanjiPatternCourse } from './KanjiPatternCourse';
 
 const KANA_ROW_MAP: Record<string, string[]> = {
   'a': ['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ'],
@@ -63,6 +64,8 @@ const KANA_ROW_MAP: Record<string, string[]> = {
 export interface KanjiCanvasViewProps {
   initialCategory?: 'HIRAGANA' | 'KATAKANA' | 'KANJI';
   initialLevel?: string;
+  initialKanjiSubMode?: 'pattern' | 'catalog';
+  initialPatternPhase?: number;
   activeTrack?: string;
   onMasteryUpdate?: (character: string) => void;
 }
@@ -70,6 +73,8 @@ export interface KanjiCanvasViewProps {
 export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   initialCategory,
   initialLevel = 'N5',
+  initialKanjiSubMode = 'pattern',
+  initialPatternPhase = 1,
   activeTrack,
   onMasteryUpdate
 }) => {
@@ -78,8 +83,11 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   const { furiganaEnabled, renderFurigana } = useFurigana();
   const [kanjiList, setKanjiList] = useState<any[]>([]);
   const [category, setCategory] = useState<'HIRAGANA' | 'KATAKANA' | 'KANJI'>(initialCategory || 'HIRAGANA');
+  const [kanjiSubMode, setKanjiSubMode] = useState<'pattern' | 'catalog'>(initialKanjiSubMode || 'pattern');
   const [subFilter, setSubFilter] = useState<string>('ALL');
-  const [currentKanjiId, setCurrentKanjiId] = useState<string>('kana_a_h');
+  const [currentKanjiId, setCurrentKanjiId] = useState<string>(
+    initialCategory === 'KANJI' ? '日' : 'kana_a_h'
+  );
   const [kanjiData, setKanjiData] = useState<KanjiStrokeData | null>(null);
   const [joyoDetail, setJoyoDetail] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -125,6 +133,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   const isAnimatingRef = useRef<boolean>(false);
   const animFrameRef = useRef<number | null>(null);
   const animTimeoutRef = useRef<any>(null);
+  const detailReqSeqRef = useRef<number>(0);
 
   const stopDemonstration = () => {
     isAnimatingRef.current = false;
@@ -153,10 +162,13 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
     loadJoyoCatalog(targetLvl, '', initialCategory === 'KANJI');
   }, []);
 
-  // Sync when initialCategory or initialLevel / activeTrack props change dynamically
+  // Sync when initialCategory or initialLevel / activeTrack / initialKanjiSubMode props change dynamically
   useEffect(() => {
     if (initialCategory) {
       setCategory(initialCategory);
+    }
+    if (initialKanjiSubMode) {
+      setKanjiSubMode(initialKanjiSubMode);
     }
     const effectiveLvl = initialLevel || (activeTrack?.startsWith('jlpt_') ? activeTrack.replace('jlpt_', '').toUpperCase() : 'N5');
     setKanjiLevelFilter(effectiveLvl);
@@ -169,7 +181,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
         setCurrentKanjiId(firstKana.id);
       }
     }
-  }, [initialCategory, initialLevel, activeTrack]);
+  }, [initialCategory, initialLevel, initialKanjiSubMode, activeTrack]);
 
   useEffect(() => {
     if (currentKanjiId) {
@@ -273,6 +285,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   };
 
   const loadKanjiDetail = async (id: string) => {
+    const reqSeq = ++detailReqSeqRef.current;
     stopDemonstration();
     setLoading(true);
     setFeedback(null);
@@ -284,19 +297,27 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
     try {
       await ensureVectorsLoaded();
       const data = await fetchKanjiDetail(id);
+      if (reqSeq !== detailReqSeqRef.current) return;
       setKanjiData(data);
-      if (data.jlptLevel === 'HIRAGANA') setCategory('HIRAGANA');
-      else if (data.jlptLevel === 'KATAKANA') setCategory('KATAKANA');
-      else {
+      if (data.jlptLevel === 'HIRAGANA') {
+        if (id.startsWith('kana_') || /[\u3040-\u309f]/.test(id)) {
+          setCategory('HIRAGANA');
+        }
+      } else if (data.jlptLevel === 'KATAKANA') {
+        setCategory('KATAKANA');
+      } else {
         setCategory('KANJI');
         // Also fetch rich 4-step formula data
         const joyo = await fetchJoyoDetail(data.character);
+        if (reqSeq !== detailReqSeqRef.current) return;
         setJoyoDetail(joyo);
       }
     } catch (err) {
       console.error('Failed to load kanji detail', err);
     } finally {
-      setLoading(false);
+      if (reqSeq === detailReqSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -757,8 +778,13 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 
   const currentStrokeDef = kanjiData?.strokeMetadata?.find(s => s.strokeIndex === currentStrokeIdx);
 
+  // Strict Track Isolation: completely unmount Kanji & Pattern Course UI on IELTS tracks
+  if (activeTrack?.startsWith('ielts_')) {
+    return null;
+  }
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12 animate-fadeIn">
+    <div className="space-y-6 max-w-6xl mx-auto pb-24 animate-fadeIn min-w-0">
       {/* Toast */}
       {srsScheduledToast && (
         <div className="fixed top-20 right-6 z-50 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-bounce">
@@ -786,10 +812,10 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
         </div>
 
         {/* Primary Type Pills */}
-        <div className="flex items-center gap-1.5 bg-washi-100 dark:bg-sumi-850 p-1.5 rounded-xl border border-washi-300 dark:border-sumi-750 self-start md:self-auto">
+        <div className="flex items-center gap-1.5 bg-washi-100 dark:bg-sumi-850 p-1.5 rounded-xl border border-washi-300 dark:border-sumi-750 self-start md:self-auto overflow-x-auto flex-nowrap max-w-full">
           <button
             onClick={() => handleCategoryChange('HIRAGANA')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`shrink-0 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
               category === 'HIRAGANA'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
@@ -799,7 +825,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
           </button>
           <button
             onClick={() => handleCategoryChange('KATAKANA')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`shrink-0 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
               category === 'KATAKANA'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
@@ -808,8 +834,9 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             {renderFurigana('{片仮名|かたかな} (Katakana • 46)')}
           </button>
           <button
+            data-testid="kanji-category-tab"
             onClick={() => handleCategoryChange('KANJI')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap ${
               category === 'KANJI'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
@@ -824,6 +851,59 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Kanji Sub-Mode 2-Pill Switch (Default: Kursus Pola | 1-click: Katalog 2.136 Joyo) */}
+      {category === 'KANJI' && (
+        <div
+          className="flex items-center gap-2 bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 p-1.5 rounded-xl overflow-x-auto flex-nowrap max-w-full"
+          role="tablist"
+          aria-label="Kanji Learning Sub-Mode"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kanjiSubMode === 'pattern'}
+            data-testid="kanji-submode-pattern"
+            onClick={() => setKanjiSubMode('pattern')}
+            className={`shrink-0 min-h-[48px] px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
+              kanjiSubMode === 'pattern'
+                ? 'bg-[#C23B2B] text-white shadow-sm'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-washi-200 dark:hover:bg-sumi-800'
+            }`}
+          >
+            <Layers className="w-4 h-4" />
+            <span>{t('kanji_pattern.mode_pattern')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kanjiSubMode === 'catalog'}
+            data-testid="kanji-submode-catalog"
+            onClick={() => setKanjiSubMode('catalog')}
+            className={`shrink-0 min-h-[48px] px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
+              kanjiSubMode === 'catalog'
+                ? 'bg-stone-900 dark:bg-washi-100 text-washi-50 dark:text-stone-900 shadow-sm'
+                : 'text-stone-700 dark:text-stone-300 hover:bg-washi-200 dark:hover:bg-sumi-800'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>{t('kanji_pattern.mode_catalog')}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Default KANJI Landing: Pattern-Based Kanji Course (Jigen Katsuji-dai) */}
+      {category === 'KANJI' && kanjiSubMode === 'pattern' ? (
+        <KanjiPatternCourse
+          activeTrack={activeTrack || `jlpt_${(initialLevel || 'N5').toLowerCase()}`}
+          initialPhase={initialPatternPhase}
+          onMasteryUpdate={(ch) => {
+            loadMasteredCharacters();
+            if (onMasteryUpdate) onMasteryUpdate(ch);
+          }}
+        />
+      ) : (
+        <>
 
       {/* Kana vs Kanji Sub-Selectors */}
       {category !== 'KANJI' ? (
@@ -1599,6 +1679,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
 
     </div>
