@@ -1107,7 +1107,7 @@ export const KanjiPatternCourse: React.FC<KanjiPatternCourseProps> = ({
       prompt: tmpl.glyph,
       backContent: {
         reading: tmpl.japaneseName,
-        englishMeaning: tmpl.unlockedCoverageLabelEn,
+        englishMeaning: isId ? tmpl.unlockedCoverageLabelId : tmpl.unlockedCoverageLabelEn,
         nuanceNotes: isId ? tmpl.vectorHabitId : tmpl.vectorHabitEn,
         patternHint: {
           semanticGlyph: tmpl.glyph,
@@ -1144,7 +1144,7 @@ export const KanjiPatternCourse: React.FC<KanjiPatternCourseProps> = ({
         prompt: activeSemanticComp.glyph,
         backContent: {
           reading: activeSemanticComp.japaneseName,
-          englishMeaning: activeSemanticComp.meaningEn,
+          englishMeaning: isId ? activeSemanticComp.meaningId : activeSemanticComp.meaningEn,
           nuanceNotes: isId ? activeSemanticComp.mnemonicId : activeSemanticComp.mnemonicEn,
           jlptLevel: activeMeta.jlptLevel || activeLevel,
           patternHint: {
@@ -1165,7 +1165,9 @@ export const KanjiPatternCourse: React.FC<KanjiPatternCourseProps> = ({
         phoneticFamilyId: activeFamily.id,
         backContent: {
           reading: activeFamily.canonicalOnYomi,
-          englishMeaning: `${activeFamily.coreMeaningEn} — Sound Key (${activeFamily.canonicalOnYomi})`,
+          englishMeaning: isId
+            ? `${activeFamily.coreMeaningId} — Kunci Bunyi (${activeFamily.canonicalOnYomi})`
+            : `${activeFamily.coreMeaningEn} — Sound Key (${activeFamily.canonicalOnYomi})`,
           nuanceNotes: isId ? activeFamily.coreMeaningId : activeFamily.coreMeaningEn,
           jlptLevel: activeMeta.jlptLevel || activeLevel,
           patternHint: {
@@ -1191,7 +1193,7 @@ export const KanjiPatternCourse: React.FC<KanjiPatternCourseProps> = ({
         backContent: {
           reading: primaryDecoder.reading,
           furigana: primaryDecoder.reading,
-          englishMeaning: primaryDecoder.explanationEn,
+          englishMeaning: isId ? primaryDecoder.explanationId : primaryDecoder.explanationEn,
           nuanceNotes: isId ? activeMeta.mnemonicId : activeMeta.mnemonicEn,
           jlptLevel: activeMeta.jlptLevel || activeLevel,
           patternHint: {
