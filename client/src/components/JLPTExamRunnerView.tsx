@@ -752,7 +752,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                       <Volume2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                       <span>
                         {language === 'id' ? 'Pemutar Audio Chokai' : 'Chokai Audio Stimulus'}
-                        {currentQuestion.audioSpeakers ? ` • ${currentQuestion.audioSpeakers}` : ''}
+                        {currentQuestion.audioSpeakers ? <> • {renderText(currentQuestion.audioSpeakers)}</> : ''}
                       </span>
                     </div>
                     {audioCountdown > 0 && (
