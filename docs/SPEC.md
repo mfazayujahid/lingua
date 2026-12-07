@@ -291,3 +291,26 @@ Pure deterministic state machine returning a single authoritative `NextStepRecom
 - `client/src/components/StudioView.tsx`: Integrate `JapaneseFulltextStudioView` as the primary Japanese Writing experience while keeping long-form *Sakubun* essays accessible under a secondary `"Esai Panjang (Sakubun)"` tab; keep IELTS tracks strictly isolated.
 - `client/src/context/LanguageContext.tsx`: Add all `jp_ft.*` Indonesian (`id`) and English (`en`) keys from Section 7.7.
 - `client/src/api.ts`: Add `fetchJapaneseFulltextAttempts()` and `submitJapaneseFulltextAttempt()` with `localStorage` (`lingua_jp_fulltext_attempts`) offline-first mirror.
+
+---
+
+## 14. Comprehensive Pattern-Based Kanji Course (*Jigen Katsuji-dai*)
+
+### 14.1 Owner-Approved Decisions
+- **Default Kanji Landing Tab**: **`Kursus Pola` (`pattern`)** is the default sub-mode when opening the **Kanji** section of `KanjiCanvasView` on JLPT tracks (keeping `HIRAGANA` / `KATAKANA` first for Day-1 users; `Katalog 2.136 Jōyō` (`catalog`) remains 1-click accessible beside it).
+- **Deployment Policy**: Local-only (`D:\personal\pj\orca\japanlish`). **DO NOT push to `origin/main`** until Stage 4 QA returns PASS and owner approves release.
+
+### 14.2 Minimal Folder & File Map
+- `shared/types.ts`: Add `RikushoCategory`, `BushuPosition`, `PhoneticReliability`, `StrokeHabitCode`, `ReadingRuleCode`, `KanjiComponentPrimitive`, `PhoneticFamilyMember`, `PhoneticFamilyGroup`, `PatternKanjiMeta`, `PatternCourseProgress`, `PatternCatalogData`, and extend `SRSItem.itemType` with `'radical' | 'phonetic_family'`.
+- `client/src/data/kanjiPatternCatalog.json` (new static overlay): Ships the 12+ anchor components (Bands A–D, 5 stroke habits `H1–H5`, 10 reusable motor templates `氵, 亻, 扌, 言, 糸, 辶, 木, 日, 口, 心/忄`), 5 complete *Keisei-moji* phonetic families (`青`, `寺`, `工`, `可`, `反` — 22 kanji with `EXACT` / `SHIFTED` / `KANYO_MULTI` reliability flags), 5 LEGO *Kaii/Shōkei* synthesis chains (`木→林→森`, `休`, `明`, `好`, `男`), and 8+ contextual reading decoder drills (`R1–R5`, including `今日`/`大人`/`荷物`).
+- `server/src/db/database.ts`: Add `pattern_kanji_progress` table + `idx_pattern_kanji_user`.
+- `server/src/routes/kanji.ts`: Add `/api/kanji/pattern/progress` (`GET` & `POST`) persisting `PatternCourseProgress` and queuing FSRS cards (`radical`, `phonetic_family`, `kanji`, `vocab`) with sibling interference fuzz (`+4h` / `+1d`).
+- `client/src/api.ts`: Add `fetchPatternCourseProgress()` and `savePatternCourseProgress()` with `localStorage` (`lingua_pattern_kanji_progress`) static Cloudflare Pages fallback.
+- `client/src/components/KanjiPatternCourse.tsx` (new) + `client/src/components/KanjiCanvasView.tsx`:
+  - Top-bar Kanji sub-mode switch (`Kursus Pola` default | `Katalog 2.136 Jōyō`), Phases `0–4` rail, `Jigen Katsuji-dai` Specimen Assembly Bench (Vermilion *Ifu* `#C23B2B` + Sumi *Onpu*), 5-Stage Loop Stepper (`1. Bedah Pola → 2. Rakit/Tebak → 3. Tulis → 4. Konteks → 5. Kunci FSRS`) reusing `KanjiCanvasView` stroke canvas (`joyoVectors.json` + `strokeValidator.ts`), and Sound-Family Resonance Ledger.
+- `client/src/components/CurriculumView.tsx`, `client/src/components/SRSReviewerView.tsx`, `client/src/utils/nextStepEngine.ts`, `client/src/context/LanguageContext.tsx`:
+  - Full `kanji_pattern.*` ID/EN keys from Section 8.8, Curriculum Stage 3 launch link into `Kursus Pola`, `nextStepEngine` recommendation after `kana_a_h`, SRS `Petunjuk Pola` collapsible breakdown on card back, and strict JLPT/IELTS track isolation.
+
+### 14.3 Verification & Startup Commands
+- Backend build: `cd server; npm run build`
+- Frontend build: `cd client; npm run build` (`tsc && vite build`)
