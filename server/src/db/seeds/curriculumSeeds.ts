@@ -285,8 +285,8 @@ export const CURRICULUM_UNITS: SeedUnit[] = [
   {
     "id": "u_n5_vocab_1",
     "skillPillarId": "sp_n5_vocab",
-    "title": "Unit 1: Foundation Kana & Radical Strokes (仮名と部首)",
-    "description": "Hitsujun stroke order, kana calligraphy vectors, and foundational radicals for 日, 本, 人.",
+    "title": "Unit 1: Foundation Kana & Radical Strokes ({仮名|かめい}と{部首|ぶしゅ})",
+    "description": "Hitsujun stroke order, kana calligraphy vectors, and foundational radicals for {日|にち}, {本|ほん}, {人|じん}.",
     "orderIndex": 1
   },
   {
@@ -299,203 +299,203 @@ export const CURRICULUM_UNITS: SeedUnit[] = [
   {
     "id": "u_n5_gram_2",
     "skillPillarId": "sp_n5_gram",
-    "title": "Unit 2: Case Particles & Verb Predicates (格助詞と動詞述語)",
+    "title": "Unit 2: Case Particles & Verb Predicates ({格|かく}{助詞|じょし}と{動詞|どうし}{述語|じゅつご})",
     "description": "Transitive actions with を, destinations with へ/に, action locations with で, and temporal limits から/まで.",
     "orderIndex": 2
   },
   {
     "id": "u_n5_gram_3",
     "skillPillarId": "sp_n5_gram",
-    "title": "Unit 3: Adjectives & Requests (形容詞と〜てください)",
+    "title": "Unit 3: Adjectives & Requests ({形容詞|けいようし}と〜てください)",
     "description": "Past & negative conjugations of い/な adjectives and polite requests with 〜てください.",
     "orderIndex": 3
   },
   {
     "id": "u_n5_read_1",
     "skillPillarId": "sp_n5_gram",
-    "title": "Unit 4: Authentic Life Notices & Bulletins (生活通知・掲示)",
+    "title": "Unit 4: Authentic Life Notices & Bulletins ({生活|せいかつ}{通知|つうち}・{掲示|けいじ})",
     "description": "Short notices for campus tea parties, library hours, and community Japanese language classes.",
     "orderIndex": 4
   },
   {
     "id": "u_n5_listen_1",
     "skillPillarId": "sp_n5_listen",
-    "title": "Unit 1: Task-Based Daily Dialogues (課題理解・生活会話)",
+    "title": "Unit 1: Task-Based Daily Dialogues ({課題|かだい}{理解|りかい}・{生活|せいかつ}{会話|かいわ})",
     "description": "Extracting essential times, locations, and actions in conversational Japanese.",
     "orderIndex": 1
   },
   {
     "id": "u_n5_exam_1",
     "skillPillarId": "sp_n5_gram",
-    "title": "Unit 5: Official Star Reordering & Syntax Verification (語順スター総合実戦演習)",
+    "title": "Unit 5: Official Star Reordering & Syntax Verification ({語順|ごじゅん}スター{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
     "description": "JLPT N5 syntax validation puzzles isolating critical grammar connectors at the star position.",
     "orderIndex": 5
   },
   {
     "id": "u_n4_gram_1",
     "skillPillarId": "sp_n4_gram",
-    "title": "Unit 1: Potential Verbs (可能動詞: 書ける・話せる)",
+    "title": "Unit 1: Potential Verbs ({可能|かのう}{動詞|どうし}: {書|か}ける・{話|はな}せる)",
     "description": "Morphological transformation from dictionary verbs into potential form and particle shift (を → が).",
     "orderIndex": 1
   },
   {
     "id": "u_n4_gram_2",
     "skillPillarId": "sp_n4_gram",
-    "title": "Unit 2: Benefactives of Giving & Receiving (授受動詞: てあげる・てもらう・てくれる)",
+    "title": "Unit 2: Benefactives of Giving & Receiving ({授受|じゅじゅ}{動詞|どうし}: てあげる・てもらう・てくれる)",
     "description": "Direction of social favors and relational deference in everyday interactions.",
     "orderIndex": 2
   },
   {
     "id": "u_n4_vocab_1",
     "skillPillarId": "sp_n4_vocab",
-    "title": "Unit 1: Essential Society Kanji (会社・言葉・食事)",
-    "description": "Stroke order and daily compound collocations for 会社, 計画, 言葉, 飲食.",
+    "title": "Unit 1: Essential Society Kanji ({会社|かいしゃ}・{言葉|ことば}・{食事|しょくじ})",
+    "description": "Stroke order and daily compound collocations for {会社|かいしゃ}, {計画|けいかく}, {言葉|ことば}, {飲食|いんしょく}.",
     "orderIndex": 1
   },
   {
     "id": "u_n4_read_1",
     "skillPillarId": "sp_n4_gram",
-    "title": "Unit 3: Daily Life Information Retrieval (生活情報読解)",
+    "title": "Unit 3: Daily Life Information Retrieval ({生活|せいかつ}{情報|じょうほう}{読解|どっかい})",
     "description": "Extracting rules from residential garbage sorting schedules and dental clinic holiday notices.",
     "orderIndex": 3
   },
   {
     "id": "u_n4_listen_1",
     "skillPillarId": "sp_n4_listen",
-    "title": "Unit 1: Workplace Action Instructions (職場の指示と準備)",
+    "title": "Unit 1: Workplace Action Instructions ({職場|しょくば}の{指示|しじ}と{準備|じゅんび})",
     "description": "Sequential task comprehension, meeting room preparation, and priority sequencing.",
     "orderIndex": 1
   },
   {
     "id": "u_n4_exam_1",
     "skillPillarId": "sp_n4_gram",
-    "title": "Unit 4: Official N4 Syntax & Star Practice Exam (N4総合実戦演習)",
+    "title": "Unit 4: Official N4 Syntax & Star Practice Exam (N4{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
     "description": "Comprehensive compound sentence ordering and condition clause verification.",
     "orderIndex": 4
   },
   {
     "id": "u_n3_gram_1",
     "skillPillarId": "sp_n3_gram",
-    "title": "Unit 1: Contrast Patterns (対比表現: に対して vs 反面 vs に比べて)",
-    "description": "Nuanced distinctions between objective comparison (に対して) and dual-sided traits (反面).",
+    "title": "Unit 1: Contrast Patterns ({対比|たいひ}{表現|ひょうげん}: に{対|たい}して vs {反面|はんめん} vs に{比|くら}べて)",
+    "description": "Nuanced distinctions between objective comparison (に{対|たい}して) and dual-sided traits ({反面|はんめん}).",
     "orderIndex": 1
   },
   {
     "id": "u_n3_gram_2",
     "skillPillarId": "sp_n3_gram",
-    "title": "Unit 2: Conjectural Modality & Causal Relations (わけがない・に違いない・せいで)",
+    "title": "Unit 2: Conjectural Modality & Causal Relations (わけがない・に{違|ちが}いない・せいで)",
     "description": "Logical certainty, impossibility, and subjective causation.",
     "orderIndex": 2
   },
   {
     "id": "u_n3_vocab_1",
     "skillPillarId": "sp_n3_vocab",
-    "title": "Unit 1: Intermediate Kanji Compounds (政策・契約・改善)",
-    "description": "Stroke structure and abstract societal vocabulary for 政策, 契約, 改善, 傾向.",
+    "title": "Unit 1: Intermediate Kanji Compounds ({政策|せいさく}・{契約|けいやく}・{改善|かいぜん})",
+    "description": "Stroke structure and abstract societal vocabulary for {政策|せいさく}, {契約|けいやく}, {改善|かいぜん}, {傾向|けいこう}.",
     "orderIndex": 1
   },
   {
     "id": "u_n3_read_1",
     "skillPillarId": "sp_n3_gram",
-    "title": "Unit 3: Work Reform Editorial & Autonomy (論説・ワークライフバランス)",
+    "title": "Unit 3: Work Reform Editorial & Autonomy ({論説|ろんせつ}・ワークライフバランス)",
     "description": "Expository text examining flextime systems, telework boundaries, and employee self-regulation.",
     "orderIndex": 3
   },
   {
     "id": "u_n3_listen_1",
     "skillPillarId": "sp_n3_listen",
-    "title": "Unit 1: Multi-Speaker Campaign Dialogue (会議と合意形成)",
+    "title": "Unit 1: Multi-Speaker Campaign Dialogue ({会議|かいぎ}と{合意|ごうい}{形成|けいせい})",
     "description": "Tracking conflicting viewpoints, compromise solutions, and final promotional deadlines.",
     "orderIndex": 1
   },
   {
     "id": "u_n3_exam_1",
     "skillPillarId": "sp_n3_gram",
-    "title": "Unit 4: Official N3 Intermediate Syntax Exam (N3語順・文法検証演習)",
+    "title": "Unit 4: Official N3 Intermediate Syntax Exam (N3{語順|ごじゅん}・{文法|ぶんぽう}{検証|けんしょう}{演習|えんしゅう})",
     "description": "Authentic N3 star drills evaluating discourse transitions and evaluative particles.",
     "orderIndex": 4
   },
   {
     "id": "u_n2_gram_1",
     "skillPillarId": "sp_n2_gram",
-    "title": "Unit 1: High Modality (にほかならない・余儀なくされる)",
-    "description": "Definitive assertion (にほかならない) and forced passive actions (余儀なくされる).",
+    "title": "Unit 1: High Modality (にほかならない・{余儀|よぎ}なくされる)",
+    "description": "Definitive assertion (にほかならない) and forced passive actions ({余儀|よぎ}なくされる).",
     "orderIndex": 1
   },
   {
     "id": "u_n2_gram_2",
     "skillPillarId": "sp_n2_gram",
-    "title": "Unit 2: Discourse Prepositions (を契機に・に基づいて・をめぐって)",
+    "title": "Unit 2: Discourse Prepositions (を{契機|けいき}に・に{基|もと}づいて・をめぐって)",
     "description": "Connecting organizational catalysts, statutory bases, and widespread public debates.",
     "orderIndex": 2
   },
   {
     "id": "u_n2_vocab_1",
     "skillPillarId": "sp_n2_vocab",
-    "title": "Unit 1: Business & Analytical Kanji (把握・契約・概況)",
-    "description": "Complex analytical stroke paths and professional idioms for 把握, 概況, 遵守.",
+    "title": "Unit 1: Business & Analytical Kanji ({把握|はあく}・{契約|けいやく}・{概況|がいきょう})",
+    "description": "Complex analytical stroke paths and professional idioms for {把握|はあく}, {概況|がいきょう}, {遵守|じゅんしゅ}.",
     "orderIndex": 1
   },
   {
     "id": "u_n2_read_1",
     "skillPillarId": "sp_n2_gram",
-    "title": "Unit 3: Tacit Knowledge & Remote Management (暗黙知と組織論説)",
+    "title": "Unit 3: Tacit Knowledge & Remote Management ({暗黙|あんもく}{知|ち}と{組織|そしき}{論説|ろんせつ})",
     "description": "High-level business editorial analyzing Polanyi's tacit knowledge transfer during remote work.",
     "orderIndex": 3
   },
   {
     "id": "u_n2_listen_1",
     "skillPillarId": "sp_n2_listen",
-    "title": "Unit 1: Enterprise System Modernization Strategy (基幹システム刷新会議)",
+    "title": "Unit 1: Enterprise System Modernization Strategy ({基幹|きかん}システム{刷新|さっしん}{会議|かいぎ})",
     "description": "Executive dialogue tracking legacy infrastructure deprecation risks and cloud migration milestones.",
     "orderIndex": 1
   },
   {
     "id": "u_n2_exam_1",
     "skillPillarId": "sp_n2_gram",
-    "title": "Unit 4: Official N2 Business & Academic Syntax Exam (N2総合実戦演習)",
+    "title": "Unit 4: Official N2 Business & Academic Syntax Exam (N2{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
     "description": "Advanced sentence construction assessing complex subordinate clause embeddings.",
     "orderIndex": 4
   },
   {
     "id": "u_n1_gram_1",
     "skillPillarId": "sp_n1_gram",
-    "title": "Unit 1: Extreme Registers (極まりない・皮切りに・んばかりに)",
+    "title": "Unit 1: Extreme Registers ({極|きわ}まりない・{皮切|かわき}りに・んばかりに)",
     "description": "Classical and high-literary nuances expressing insurmountable extremes and dramatic inaugurations.",
     "orderIndex": 1
   },
   {
     "id": "u_n1_gram_2",
     "skillPillarId": "sp_n1_gram",
-    "title": "Unit 2: Normative Restraint & Philosophical Modality (を禁じ得ない・であれ・と相まって)",
-    "description": "Uncontrollable emotional overflow (を禁じ得ない) and universal conditionality (であれ).",
+    "title": "Unit 2: Normative Restraint & Philosophical Modality (を{禁|きん}じ{得|え}ない・であれ・と{相|あい}まって)",
+    "description": "Uncontrollable emotional overflow (を{禁|きん}じ{得|え}ない) and universal conditionality (であれ).",
     "orderIndex": 2
   },
   {
     "id": "u_n1_vocab_1",
     "skillPillarId": "sp_n1_vocab",
-    "title": "Unit 1: Advanced Nuance Kanji (示唆・緻密・脆弱)",
-    "description": "Stroke dynamics for sophisticated scholarly kanji: 示唆, 緻密, 脆弱, 俯瞰.",
+    "title": "Unit 1: Advanced Nuance Kanji ({示唆|しさ}・{緻密|ちみつ}・{脆弱|ぜいじゃく})",
+    "description": "Stroke dynamics for sophisticated scholarly kanji: {示唆|しさ}, {緻密|ちみつ}, {脆弱|ぜいじゃく}, {俯瞰|ふかん}.",
     "orderIndex": 1
   },
   {
     "id": "u_n1_read_1",
     "skillPillarId": "sp_n1_gram",
-    "title": "Unit 3: Philosophy of Language & Epistemology (言語決定論と記号論)",
+    "title": "Unit 3: Philosophy of Language & Epistemology ({言語|げんご}{決定|けってい}{論|ろん}と{記号|きごう}{論|ろん})",
     "description": "Rigorous scholarly critique evaluating the Sapir-Whorf hypothesis against contemporary cognitive science.",
     "orderIndex": 3
   },
   {
     "id": "u_n1_listen_1",
     "skillPillarId": "sp_n1_listen",
-    "title": "Unit 1: AI Ethics & Epistemic Agency Symposium (自律的意思決定と認識的主体性)",
+    "title": "Unit 1: AI Ethics & Epistemic Agency Symposium ({自律|じりつ}{的|てき}{意思|いし}{決定|けってい}と{認識|にんしき}{的|てき}{主体性|しゅたいせい})",
     "description": "Unscripted keynote debate analyzing moral responsibility in autonomous agent networks.",
     "orderIndex": 1
   },
   {
     "id": "u_n1_exam_1",
     "skillPillarId": "sp_n1_gram",
-    "title": "Unit 4: Official N1 Mastery Syntax Exam (N1最高峰語順総合演習)",
+    "title": "Unit 4: Official N1 Mastery Syntax Exam (N1{最高峰|さいこうほう}{語順|ごじゅん}{総合|そうごう}{演習|えんしゅう})",
     "description": "Supreme-level sentence structuring demanding mastery of historical and formal Japanese syntax.",
     "orderIndex": 4
   }
@@ -617,7 +617,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n5_vocab_1",
     "unitId": "u_n5_vocab_1",
-    "title": "Kana & Kanji Foundation: 日・本・人 (Vector Stroke Practice)",
+    "title": "Kana & Kanji Foundation: {日|にち}・{本|ほん}・{人|じん} (Vector Stroke Practice)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 20,
     "orderIndex": 1
@@ -625,7 +625,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "kanji_n5_01_nichi",
     "unitId": "u_n5_vocab_1",
-    "title": "Foundational Daily Kanji (日, 本, 人, etc.)",
+    "title": "Foundational Daily Kanji ({日|にち}, {本|ほん}, {人|じん}, etc.)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 15,
     "orderIndex": 2
@@ -681,7 +681,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n4_gram_1",
     "unitId": "u_n4_gram_1",
-    "title": "Grammar Drill 1: Potential Verbs (書ける・話せる・泳げる)",
+    "title": "Grammar Drill 1: Potential Verbs ({書|か}ける・{話|はな}せる・{泳|およ}げる)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 20,
     "orderIndex": 1
@@ -697,7 +697,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n4_vocab_1",
     "unitId": "u_n4_vocab_1",
-    "title": "Kanji Writing: 会・社・言 (Stroke Practice)",
+    "title": "Kanji Writing: {会|かい}・{社|しゃ}・{言|げん} (Stroke Practice)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 20,
     "orderIndex": 1
@@ -729,7 +729,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n3_gram_1",
     "unitId": "u_n3_gram_1",
-    "title": "Grammar Drill 1: Contrast Markers (に対して vs 反面 vs に比べて)",
+    "title": "Grammar Drill 1: Contrast Markers (に{対|たい}して vs {反面|はんめん} vs に{比|くら}べて)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 25,
     "orderIndex": 1
@@ -737,7 +737,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n3_gram_2",
     "unitId": "u_n3_gram_2",
-    "title": "Grammar Drill 2: Conjectural Modality (わけがない・に違いない・せいで)",
+    "title": "Grammar Drill 2: Conjectural Modality (わけがない・に{違|ちが}いない・せいで)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 25,
     "orderIndex": 2
@@ -745,7 +745,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n3_vocab_1",
     "unitId": "u_n3_vocab_1",
-    "title": "Kanji Writing: 対・面・政 (Stroke Practice)",
+    "title": "Kanji Writing: {対|たい}・{面|めん}・{政|せい} (Stroke Practice)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 25,
     "orderIndex": 1
@@ -777,7 +777,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n2_gram_1",
     "unitId": "u_n2_gram_1",
-    "title": "Grammar Drill 1: High Modality (にほかならない・余儀なくされる)",
+    "title": "Grammar Drill 1: High Modality (にほかならない・{余儀|よぎ}なくされる)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 30,
     "orderIndex": 1
@@ -785,7 +785,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n2_gram_2",
     "unitId": "u_n2_gram_2",
-    "title": "Grammar Drill 2: Discourse Prepositions (を契機に・に基づいて・をめぐって)",
+    "title": "Grammar Drill 2: Discourse Prepositions (を{契機|けいき}に・に{基|もと}づいて・をめぐって)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 30,
     "orderIndex": 2
@@ -793,7 +793,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n2_vocab_1",
     "unitId": "u_n2_vocab_1",
-    "title": "Kanji Writing: 把・握・契 (Stroke Practice)",
+    "title": "Kanji Writing: {把|は}・{握|あく}・{契|けい} (Stroke Practice)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 25,
     "orderIndex": 1
@@ -825,7 +825,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n1_gram_1",
     "unitId": "u_n1_gram_1",
-    "title": "Grammar Drill 1: Extreme Registers (極まりない・皮切りに・んばかりに)",
+    "title": "Grammar Drill 1: Extreme Registers ({極|きわ}まりない・{皮切|かわき}りに・んばかりに)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 35,
     "orderIndex": 1
@@ -833,7 +833,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n1_gram_2",
     "unitId": "u_n1_gram_2",
-    "title": "Grammar Drill 2: Normative Restraint (を禁じ得ない・であれ・と相まって)",
+    "title": "Grammar Drill 2: Normative Restraint (を{禁|きん}じ{得|え}ない・であれ・と{相|あい}まって)",
     "lessonType": "grammar_lesson",
     "estimatedMinutes": 35,
     "orderIndex": 2
@@ -841,7 +841,7 @@ export const CURRICULUM_LESSONS: SeedLesson[] = [
   {
     "id": "les_n1_vocab_1",
     "unitId": "u_n1_vocab_1",
-    "title": "Kanji Writing: 示・唆・緻 (Stroke Practice)",
+    "title": "Kanji Writing: {示|し}・{唆|さ}・{緻|ち} (Stroke Practice)",
     "lessonType": "kanji_writing",
     "estimatedMinutes": 30,
     "orderIndex": 1
@@ -936,11 +936,11 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n3_g2_1",
     "lessonId": "les_n3_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「彼のように真面目な学生が無断でテストを休む（　）。絶対に何か事故があったはずだ。」\n(\"There is no way that an earnest student like him would skip a test without permission. There must have been an accident.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{彼|かれ}のように{真面目|まじめ}な{学生|がくせい}が{無断|むだん}でテストを{休|やす}む（　）。{絶対|ぜったい}に{何|なに}か{事故|じこ}があったはずだ。」\n(\"There is no way that an earnest student like him would skip a test without permission. There must have been an accident.\")",
     "options": [
       "わけがない",
-      "はずがないとは言えない",
-      "に決まっている",
+      "はずがないとは{言|い}えない",
+      "に{決|き}まっている",
       "どころではない"
     ],
     "correctAnswer": "わけがない",
@@ -950,93 +950,93 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n3_g2_2",
     "lessonId": "les_n3_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to indicate strong conviction:\n\n「窓の外が急に暗くなってきた。午後は大雨になる（　）。」\n(\"The sky outside has suddenly grown dark. It is bound to rain heavily this afternoon.\")",
+    "prompt": "Choose the most appropriate expression to indicate strong conviction:\n\n「{窓|まど}の{外|そと}が{急|きゅう}に{暗|くら}くなってきた。{午後|ごご}は{大雨|おおあめ}になる（　）。」\n(\"The sky outside has suddenly grown dark. It is bound to rain heavily this afternoon.\")",
     "options": [
-      "に違いない",
+      "に{違|ちが}いない",
       "にすぎない",
       "わけではない",
       "どころではない"
     ],
-    "correctAnswer": "に違いない",
-    "explanation": "〜に違いない (ni chigainai) expresses strong, unmistakable subjective conviction (\"it must definitely be...\")."
+    "correctAnswer": "に{違|ちが}いない",
+    "explanation": "〜に{違|ちが}いない (ni chigainai) expresses strong, unmistakable subjective conviction (\"it must definitely be...\")."
   },
   {
     "id": "item_n3_l1_1",
     "lessonId": "les_n3_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: マーケティング会議 - Campaign Schedule Negotiations]\n部長：来月の新商品プロモーションだけど、デザインチームからのポスター納品が2日遅れるそうだ。\n担当者：そうしますと、印刷会社へのデータ入稿が金曜日にずれ込みますね。Webサイトの公開日も延期しますか。\n部長：いや、Webサイトの告知は予定通り来週月曜日の午前10時にスタートする。ポスターの店頭配布だけを3日遅らせよう。\n担当者：承知しました。直ちにWeb制作チームと各店舗に連絡します。",
-    "prompt": "What will be delayed according to the manager? (部長は何を遅らせると言っていますか。)",
+    "passageText": "[AUDIO SCRIPT: マーケティング{会議|かいぎ} - Campaign Schedule Negotiations]\n{部長|ぶちょう}：{来月|らいげつ}の{新|しん}{商品|しょうひん}プロモーションだけど、デザインチームからのポスター{納品|のうひん}が{2日|ふつか}{遅|おく}れるそうだ。\n{担当|たんとう}{者|しゃ}：そうしますと、{印刷|いんさつ}{会社|かいしゃ}へのデータ{入|にゅう}{稿|こう}が{金曜日|きんようび}にずれ{込|こ}みますね。Webサイトの{公開|こうかい}{日|び}も{延期|えんき}しますか。\n{部長|ぶちょう}：いや、Webサイトの{告知|こくち}は{予定|よてい}{通|どお}り{来週|らいしゅう}{月曜日|げつようび}の{午前|ごぜん}10{時|じ}にスタートする。ポスターの{店頭|てんとう}{配布|はいふ}だけを{3日|みっか}{遅|おく}らせよう。\n{担当|たんとう}{者|しゃ}：{承知|しょうち}しました。{直|ただ}ちにWeb{制作|せいさく}チームと{各|かく}{店舗|てんぽ}に{連絡|れんらく}します。",
+    "prompt": "What will be delayed according to the manager? ({部長|ぶちょう}は{何|なに}を{遅|おく}らせると{言|い}っていますか。)",
     "options": [
-      "The in-store distribution of promotional posters (ポスターの店頭配布)",
-      "The launch of the promotional website (Webサイトの公開)",
-      "The new product release date (新商品の発売日)",
-      "The internal design meeting (デザインチームの会議)"
+      "The in-store distribution of promotional posters (ポスターの{店頭|てんとう}{配布|はいふ})",
+      "The launch of the promotional website (Webサイトの{公開|こうかい})",
+      "The new product release date ({新|しん}{商品|しょうひん}の{発売|はつばい}{日|び})",
+      "The internal design meeting (デザインチームの{会議|かいぎ})"
     ],
-    "correctAnswer": "The in-store distribution of promotional posters (ポスターの店頭配布)",
-    "explanation": "The department manager explicitly states: 「Webサイトの告知は予定通り...スタートする。ポスターの店頭配布だけを3日遅らせよう。」"
+    "correctAnswer": "The in-store distribution of promotional posters (ポスターの{店頭|てんとう}{配布|はいふ})",
+    "explanation": "The department manager explicitly states: 「Webサイトの{告知|こくち}は{予定|よてい}{通|どお}り...スタートする。ポスターの{店頭|てんとう}{配布|はいふ}だけを{3日|みっか}{遅|おく}らせよう。」"
   },
   {
     "id": "item_n2_g2_1",
     "lessonId": "les_n2_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「昨年発生した大規模停電（　）、電力網の耐震補強と分散型蓄電池の導入が進められている。」\n(\"Taking last year's major blackout as a catalyst/turning point, earthquake reinforcement of the power grid and adoption of distributed batteries are progressing.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{昨年|さくねん}{発生|はっせい}した{大|だい}{規模|きぼ}{停電|ていでん}（　）、{電力|でんりょく}{網|もう}の{耐震|たいしん}{補強|ほきょう}と{分散|ぶんさん}{型|がた}{蓄電池|ちくでんち}の{導入|どうにゅう}が{進|すす}められている。」\n(\"Taking last year's major blackout as a catalyst/turning point, earthquake reinforcement of the power grid and adoption of distributed batteries are progressing.\")",
     "options": [
-      "を契機に",
+      "を{契機|けいき}に",
       "をよそに",
-      "を皮切りに",
-      "を経て"
+      "を{皮切|かわき}りに",
+      "を{経|へ}て"
     ],
-    "correctAnswer": "を契機に",
-    "explanation": "〜を契機に（して） (o keiki ni) indicates that a major past incident serves as an opportunity or catalyst for significant policy changes or new actions."
+    "correctAnswer": "を{契機|けいき}に",
+    "explanation": "〜を{契機|けいき}に（して） (o keiki ni) indicates that a major past incident serves as an opportunity or catalyst for significant policy changes or new actions."
   },
   {
     "id": "item_n2_g2_2",
     "lessonId": "les_n2_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to indicate adherence to principles or criteria:\n\n「最新の気象予測データ（　）、避難指示の発令基準が見直された。」\n(\"Based on the latest meteorological forecast data, evacuation order issuance criteria were revised.\")",
+    "prompt": "Choose the most appropriate expression to indicate adherence to principles or criteria:\n\n「{最新|さいしん}の{気象|きしょう}{予測|よそく}データ（　）、{避難|ひなん}{指示|しじ}の{発令|はつれい}{基準|きじゅん}が{見直|みなお}された。」\n(\"Based on the latest meteorological forecast data, evacuation order issuance criteria were revised.\")",
     "options": [
-      "に基づいて",
-      "に反して",
-      "を通じて",
+      "に{基|もと}づいて",
+      "に{反|はん}して",
+      "を{通|つう}じて",
       "をめぐって"
     ],
-    "correctAnswer": "に基づいて",
-    "explanation": "〜に基づいて (ni motozuite) means \"based upon / in accordance with\", using data, laws, or principles as a foundation."
+    "correctAnswer": "に{基|もと}づいて",
+    "explanation": "〜に{基|もと}づいて (ni motozuite) means \"based upon / in accordance with\", using data, laws, or principles as a foundation."
   },
   {
     "id": "item_n2_l1_1",
     "lessonId": "les_n2_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: 基幹システム刷新役員会 - Cloud Migration Strategy]\n役員A：オンプレミスで運用してきた現行のERPシステムですが、保守期限が来年末に迫っています。全面的なクラウド移行を進めるにあたり、最大のボトルネックは何でしょうか。\n技術担当役員：現行データベースの独自カスタマイズが多岐にわたる点です。移行時のデータ不整合リスクを最小化するため、一括カットオーバーではなく、顧客管理とサプライチェーン管理の2フェーズに分割して段階移行することを推奨します。\n役員A：なるほど。業務停止リスクを避けるためにも、その段階的移行案で進めましょう。",
+    "passageText": "[AUDIO SCRIPT: {基幹|きかん}システム{刷新|さっしん}{役員|やくいん}{会|かい} - Cloud Migration Strategy]\n{役員|やくいん}A：オンプレミスで{運用|うんよう}してきた{現行|げんこう}のERPシステムですが、{保守|ほしゅ}{期限|きげん}が{来年|らいねん}{末|まつ}に{迫|せま}っています。{全面|ぜんめん}{的|てき}なクラウド{移行|いこう}を{進|すす}めるにあたり、{最大|さいだい}のボトルネックは{何|なに}でしょうか。\n{技術|ぎじゅつ}{担当|たんとう}{役員|やくいん}：{現行|げんこう}データベースの{独自|どくじ}カスタマイズが{多岐|たき}にわたる{点|てん}です。{移行|いこう}{時|じ}のデータ{不|ふ}{整合|せいごう}リスクを{最小|さいしょう}{化|か}するため、{一括|いっかつ}カットオーバーではなく、{顧客|こきゃく}{管理|かんり}とサプライチェーン{管理|かんり}の2フェーズに{分割|ぶんかつ}して{段階|だんかい}{移行|いこう}することを{推奨|すいしょう}します。\n{役員|やくいん}A：なるほど。{業務|ぎょうむ}{停止|ていし}リスクを{避|さ}けるためにも、その{段階|だんかい}{的|てき}{移行|いこう}{案|あん}で{進|すす}めましょう。",
     "prompt": "What strategy did the technical director recommend to minimize transition risks?",
     "options": [
-      "A two-phase phased migration dividing CRM and SCM (顧客管理とサプライチェーンの2フェーズ段階移行)",
-      "A total single-day complete cutover during the year-end holidays (年末の一括全面カットオーバー)",
-      "Extending the on-premises legacy hardware maintenance contract (オンプレミス保守期限の再延長)",
-      "Completely abandoning relational database customization (リレーショナルDBカスタマイズの完全破棄)"
+      "A two-phase phased migration dividing CRM and SCM ({顧客|こきゃく}{管理|かんり}とサプライチェーンの2フェーズ{段階|だんかい}{移行|いこう})",
+      "A total single-day complete cutover during the year-end holidays ({年末|ねんまつ}の{一括|いっかつ}{全面|ぜんめん}カットオーバー)",
+      "Extending the on-premises legacy hardware maintenance contract (オンプレミス{保守|ほしゅ}{期限|きげん}の{再|さい}{延長|えんちょう})",
+      "Completely abandoning relational database customization (リレーショナルDBカスタマイズの{完全|かんぜん}{破棄|はき})"
     ],
-    "correctAnswer": "A two-phase phased migration dividing CRM and SCM (顧客管理とサプライチェーンの2フェーズ段階移行)",
-    "explanation": "The technical executive states: 「一括カットオーバーではなく、顧客管理とサプライチェーン管理の2フェーズに分割して段階移行することを推奨します」."
+    "correctAnswer": "A two-phase phased migration dividing CRM and SCM ({顧客|こきゃく}{管理|かんり}とサプライチェーンの2フェーズ{段階|だんかい}{移行|いこう})",
+    "explanation": "The technical executive states: 「{一括|いっかつ}カットオーバーではなく、{顧客|こきゃく}{管理|かんり}とサプライチェーン{管理|かんり}の2フェーズに{分割|ぶんかつ}して{段階|だんかい}{移行|いこう}することを{推奨|すいしょう}します」."
   },
   {
     "id": "item_n1_g2_1",
     "lessonId": "les_n1_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「長年愛された歴史的建造物が取り壊されるニュースを聞き、深い悲哀と喪失感（　）。」\n(\"Hearing the news that the historically cherished architecture was to be demolished, I could not help but feel profound sorrow and loss.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{長年|ながねん}{愛|あい}された{歴史|れきし}{的|てき}{建造|けんぞう}{物|ぶつ}が{取|と}り{壊|こわ}されるニュースを{聞|き}き、{深|ふか}い{悲哀|ひあい}と{喪失|そうしつ}{感|かん}（　）。」\n(\"Hearing the news that the historically cherished architecture was to be demolished, I could not help but feel profound sorrow and loss.\")",
     "options": [
-      "を禁じ得ない",
+      "を{禁|きん}じ{得|え}ない",
       "にたえない",
-      "極まりない",
+      "{極|きわ}まりない",
       "にほかならない"
     ],
-    "correctAnswer": "を禁じ得ない",
-    "explanation": "〜を禁じ得ない (o kinji enai) expresses uncontrollable emotional reaction (\"cannot suppress/forbid the feeling of...\"), typically pairing with nouns like 怒り, 悲哀, 同情."
+    "correctAnswer": "を{禁|きん}じ{得|え}ない",
+    "explanation": "〜を{禁|きん}じ{得|え}ない (o kinji enai) expresses uncontrollable emotional reaction (\"cannot suppress/forbid the feeling of...\"), typically pairing with nouns like {怒|いか}り, {悲哀|ひあい}, {同情|どうじょう}."
   },
   {
     "id": "item_n1_g2_2",
     "lessonId": "les_n1_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate formal condition marker:\n\n「いかに過酷な条件（　）、引き受けた任務は全うしなければならない。」\n(\"However severe the conditions may be, the accepted mission must be accomplished completely.\")",
+    "prompt": "Choose the most appropriate formal condition marker:\n\n「いかに{過酷|かこく}な{条件|じょうけん}（　）、{引|ひ}き{受|う}けた{任務|にんむ}は{全|まっと}うしなければならない。」\n(\"However severe the conditions may be, the accepted mission must be accomplished completely.\")",
     "options": [
       "であれ",
       "にあれ",
@@ -1050,16 +1050,16 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n1_l1_1",
     "lessonId": "les_n1_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: AI倫理シンポジウム基調討論 - Algorithmic Agency Debate]\n司会者：自律型AIエージェントが金融取引や自動運転において不可逆的な損害を生じさせた場合、その認識論的責任はどこに帰属するのでしょうか。\n登壇者：問題の本質は「説明可能性のブラックボックス化」にあります。どれほど高度なディープラーニングモデルであっても、判断プロセスの因果的系譜を人間が遡及検証できない限り、法的主体としての免責は認められず、配備した開発者および運用組織が厳格な無過失責任を負うべきです。",
+    "passageText": "[AUDIO SCRIPT: AI{倫理|りんり}シンポジウム{基調|きちょう}{討論|とうろん} - Algorithmic Agency Debate]\n{司会|しかい}{者|しゃ}：{自律|じりつ}{型|がた}AIエージェントが{金融|きんゆう}{取引|とりひき}や{自動|じどう}{運転|うんてん}において{不可逆|ふきゃがく}{的|てき}な{損害|そんがい}を{生|しょう}じさせた{場合|ばあい}、その{認識|にんしき}{論|ろん}{的|てき}{責任|せきにん}はどこに{帰属|きぞく}するのでしょうか。\n{登壇|とうだん}{者|しゃ}：{問題|もんだい}の{本質|ほんしつ}は「{説明|せつめい}{可能|かのう}{性|せい}のブラックボックス{化|か}」にあります。どれほど{高度|こうど}なディープラーニングモデルであっても、{判断|はんだん}プロセスの{因果|いんが}{的|てき}{系譜|けいふ}を{人間|にんげん}が{遡及|そきゅう}{検証|けんしょう}できない{限|かぎ}り、{法的|ほうてき}{主体|しゅたい}としての{免責|めんせき}は{認|みと}められず、{配備|はいび}した{開発|かいはつ}{者|しゃ}および{運用|うんよう}{組織|そしき}が{厳格|げんかく}な{無過失責任|むかしつせきにん}を{負|お}うべきです。",
     "prompt": "What conclusion did the speaker express regarding liability when an autonomous AI causes irreversible damage?",
     "options": [
-      "The developer and operating organization must bear strict liability unless causal accountability is verifiable (因果関係の遡及検証が不能な限り組織が無過失責任を負うべき)",
-      "The algorithm itself should be recognized as an independent legal person (AIアルゴリズム自身を独立した法的主体として認定すべき)",
-      "All algorithmic financial trading must be banned by international treaty (すべてのアルゴリズム金融取引を国際条約で禁止すべき)",
-      "Users who deployed the software assume all contractual risk (ソフトウェアを購入したエンドユーザーが全責任を負うべき)"
+      "The developer and operating organization must bear strict liability unless causal accountability is verifiable ({因果|いんが}{関係|かんけい}の{遡及|そきゅう}{検証|けんしょう}が{不能|ふのう}な{限|かぎ}り{組織|そしき}が{無過失責任|むかしつせきにん}を{負|お}うべき)",
+      "The algorithm itself should be recognized as an independent legal person (AIアルゴリズム{自身|じしん}を{独立|どくりつ}した{法的|ほうてき}{主体|しゅたい}として{認定|にんてい}すべき)",
+      "All algorithmic financial trading must be banned by international treaty (すべてのアルゴリズム{金融|きんゆう}{取引|とりひき}を{国際|こくさい}{条約|じょうやく}で{禁止|きんし}すべき)",
+      "Users who deployed the software assume all contractual risk (ソフトウェアを{購入|こうにゅう}したエンドユーザーが{全|ぜん}{責任|せきにん}を{負|お}うべき)"
     ],
-    "correctAnswer": "The developer and operating organization must bear strict liability unless causal accountability is verifiable (因果関係の遡及検証が不能な限り組織が無過失責任を負うべき)",
-    "explanation": "The speaker concludes: 「判断プロセスの因果的系譜を人間が遡及検証できない限り...配備した開発者および運用組織が厳格な無過失責任を負うべきです」."
+    "correctAnswer": "The developer and operating organization must bear strict liability unless causal accountability is verifiable ({因果|いんが}{関係|かんけい}の{遡及|そきゅう}{検証|けんしょう}が{不能|ふのう}な{限|かぎ}り{組織|そしき}が{無過失責任|むかしつせきにん}を{負|お}うべき)",
+    "explanation": "The speaker concludes: 「{判断|はんだん}プロセスの{因果|いんが}{的|てき}{系譜|けいふ}を{人間|にんげん}が{遡及|そきゅう}{検証|けんしょう}できない{限|かぎ}り...{配備|はいび}した{開発|かいはつ}{者|しゃ}および{運用|うんよう}{組織|そしき}が{厳格|げんかく}な{無過失責任|むかしつせきにん}を{負|お}うべきです」."
   },
   {
     "id": "item_ia_read_1",
@@ -1331,7 +1331,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n5_g1_1",
     "lessonId": "les_n5_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate word to fill in the blank (　):\n\n「これは（　）の本ですか。」「田中さんの本です。」\n(\"Whose book is this?\" \"It is Mr. Tanaka's book.\")",
+    "prompt": "Choose the most appropriate word to fill in the blank (　):\n\n「これは（　）の{本|ほん}ですか。」「{田中|たなか}さんの{本|ほん}です。」\n(\"Whose book is this?\" \"It is Mr. Tanaka's book.\")",
     "options": [
       "だれ",
       "どれ",
@@ -1339,13 +1339,13 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
       "いつ"
     ],
     "correctAnswer": "だれ",
-    "explanation": "When asking who owns an item, use the interrogative pronoun だれ (dare - who) followed by the genitive particle の (whose). Therefore, 「だれの本」 means \"whose book\"."
+    "explanation": "When asking who owns an item, use the interrogative pronoun だれ (dare - who) followed by the genitive particle の (whose). Therefore, 「だれの{本|ほん}」 means \"whose book\"."
   },
   {
     "id": "item_n5_g1_2",
     "lessonId": "les_n5_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate demonstrative to fill in the blank (　):\n\n（話者から離れていて、聞き手に近い場所を指して）\n「（　）は辞書です。」\n(Pointing to an object near the listener: \"[  ] is a dictionary.\")",
+    "prompt": "Choose the most appropriate demonstrative to fill in the blank (　):\n\n（{話者|わしゃ}から{離|はな}れていて、{聞|き}き{手|て}に{近|ちか}い{場所|ばしょ}を{指|さ}して）\n「（　）は{辞書|じしょ}です。」\n(Pointing to an object near the listener: \"[  ] is a dictionary.\")",
     "options": [
       "それ",
       "これ",
@@ -1359,7 +1359,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n5_g1_3",
     "lessonId": "les_n5_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct negative polite form to complete the sentence:\n\n「鈴木さんは会社員（　）。学生です。」\n(\"Mr. Suzuki is not a company employee. He is a student.\")",
+    "prompt": "Choose the correct negative polite form to complete the sentence:\n\n「{鈴木|すずき}さんは{会社|かいしゃ}{員|いん}（　）。{学生|がくせい}です。」\n(\"Mr. Suzuki is not a company employee. He is a student.\")",
     "options": [
       "ではありません",
       "でした",
@@ -1373,7 +1373,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n5_g2_1",
     "lessonId": "les_n5_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「わたし（　）アメリカからの留学生です。」\n(\"I [  ] an international student from America.\")",
+    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「わたし（　）アメリカからの{留学生|りゅうがくせい}です。」\n(\"I [  ] an international student from America.\")",
     "options": [
       "は",
       "が",
@@ -1387,7 +1387,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n5_g2_2",
     "lessonId": "les_n5_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「毎朝７時（　）起きます。」\n(\"I wake up [  ] 7:00 every morning.\")",
+    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「{毎朝|まいあさ}７{時|じ}（　）{起|お}きます。」\n(\"I wake up [  ] 7:00 every morning.\")",
     "options": [
       "に",
       "で",
@@ -1395,13 +1395,13 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
       "へ"
     ],
     "correctAnswer": "に",
-    "explanation": "After a specific point in time containing a number (7時 - 7:00), use the specific time-marking particle に (ni)."
+    "explanation": "After a specific point in time containing a number (7{時|じ} - 7:00), use the specific time-marking particle に (ni)."
   },
   {
     "id": "item_n5_g2_3",
     "lessonId": "les_n5_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「図書館（　）日本語を勉強します。」\n(\"I study Japanese [  ] the library.\")",
+    "prompt": "Choose the most appropriate particle to fill in the blank (　):\n\n「{図書館|としょかん}（　）{日本語|にほんご}を{勉強|べんきょう}します。」\n(\"I study Japanese [  ] the library.\")",
     "options": [
       "で",
       "に",
@@ -1409,13 +1409,13 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
       "を"
     ],
     "correctAnswer": "で",
-    "explanation": "The particle で marks the location where an active event or action (勉強します) takes place."
+    "explanation": "The particle で marks the location where an active event or action ({勉強|べんきょう}します) takes place."
   },
   {
     "id": "item_n5_g3_1",
     "lessonId": "les_n5_gram_3",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct past form of the i-adjective:\n\n「昨日のテストはとても（　）。」\n(\"Yesterday's test was very difficult.\")",
+    "prompt": "Choose the correct past form of the i-adjective:\n\n「{昨日|きのう}のテストはとても（　）。」\n(\"Yesterday's test was very difficult.\")",
     "options": [
       "むずかしかったです",
       "むずかしいでした",
@@ -1429,137 +1429,137 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n5_g3_2",
     "lessonId": "les_n5_gram_3",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct form to make a polite request:\n\n「ここに名前を（　）ください。」\n(\"Please write your name here.\")",
+    "prompt": "Choose the correct form to make a polite request:\n\n「ここに{名前|なまえ}を（　）ください。」\n(\"Please write your name here.\")",
     "options": [
-      "書いて",
-      "書かないで",
-      "書きて",
-      "書くで"
+      "{書|か}いて",
+      "{書|か}かないで",
+      "{書|か}きて",
+      "{書|か}くで"
     ],
-    "correctAnswer": "書いて",
-    "explanation": "For polite requests with 〜てください, use the te-form of the verb. For 書く (kaku), the te-form is 書いて (kaite)."
+    "correctAnswer": "{書|か}いて",
+    "explanation": "For polite requests with 〜てください, use the te-form of the verb. For {書|か}く (kaku), the te-form is {書|か}いて (kaite)."
   },
   {
     "id": "item_n5_r1_1",
     "lessonId": "les_n5_read_1",
     "itemType": "multiple_choice",
-    "passageText": "留学生センターからのお茶会のお知らせ (Notice: Campus Tea Party)\n\n日時：11月28日（土曜日）午後2時〜午後4時 (Date: Sat, Nov 28, 2:00 PM - 4:00 PM)\n場所：学生会館 2階 日本間 (Location: Student Hall, 2F Japanese Room)\n参加費：無料（お菓子とお茶があります） (Fee: Free - Tea and snacks provided)\n持ち物：特にありません。 (What to bring: Nothing required)\n申し込み：11月25日（水）までに、留学生センターの窓口で名前を書いてください。\n(Registration: Please write your name at the International Student Center desk by Wed, Nov 25)\n※ 定員は20名です。定員になり次第、締め切ります。 (Capacity: 20 participants)",
+    "passageText": "{留学生|りゅうがくせい}センターからのお{茶|ちゃ}{会|かい}のお{知|し}らせ (Notice: Campus Tea Party)\n\n{日時|にちじ}：11{月|がつ}28{日|にち}（{土曜日|どようび}）{午後|ごご}2{時|じ}〜{午後|ごご}4{時|じ} (Date: Sat, Nov 28, 2:00 PM - 4:00 PM)\n{場所|ばしょ}：{学生|がくせい}{会館|かいかん} 2{階|かい} {日本|にほん}{間|かん} (Location: Student Hall, 2F Japanese Room)\n{参加|さんか}{費|ひ}：{無料|むりょう}（お{菓子|かし}とお{茶|ちゃ}があります） (Fee: Free - Tea and snacks provided)\n{持|も}ち{物|もの}：{特|とく}にありません。 (What to bring: Nothing required)\n{申|もう}し{込|こ}み：11{月|がつ}25{日|にち}（{水|すい}）までに、{留学生|りゅうがくせい}センターの{窓口|まどぐち}で{名前|なまえ}を{書|か}いてください。\n(Registration: Please write your name at the International Student Center desk by Wed, Nov 25)\n※ {定員|ていいん}は20{名|めい}です。{定員|ていいん}になり{次第|しだい}、{締|し}め{切|き}ります。 (Capacity: 20 participants)",
     "prompt": "What must an international student do if they want to participate in the tea party?",
     "options": [
-      "Register at the International Student Center desk by Nov 25 (11月25日までに窓口で申し込む)",
-      "Pay a fee for the tea and snacks (参加費を支払う)",
-      "Bring their own snacks on the day (お菓子を持参する)",
-      "Arrive directly at 4:00 PM on Saturday (午後4時に行く)"
+      "Register at the International Student Center desk by Nov 25 (11{月|がつ}25{日|にち}までに{窓口|まどぐち}で{申|もう}し{込|こ}む)",
+      "Pay a fee for the tea and snacks ({参加|さんか}{費|ひ}を{支払|しはら}う)",
+      "Bring their own snacks on the day (お{菓子|かし}を{持参|じさん}する)",
+      "Arrive directly at 4:00 PM on Saturday ({午後|ごご}4{時|じ}に{行|い}く)"
     ],
-    "correctAnswer": "Register at the International Student Center desk by Nov 25 (11月25日までに窓口で申し込む)",
-    "explanation": "The notice explicitly states: 「11月25日（水）までに、留学生センターの窓口で名前を書いてください」 (Write your name at the International Student Center desk by Nov 25)."
+    "correctAnswer": "Register at the International Student Center desk by Nov 25 (11{月|がつ}25{日|にち}までに{窓口|まどぐち}で{申|もう}し{込|こ}む)",
+    "explanation": "The notice explicitly states: 「11{月|がつ}25{日|にち}（{水|すい}）までに、{留学生|りゅうがくせい}センターの{窓口|まどぐち}で{名前|なまえ}を{書|か}いてください」 (Write your name at the International Student Center desk by Nov 25)."
   },
   {
     "id": "item_n5_r1_2",
     "lessonId": "les_n5_read_1",
     "itemType": "multiple_choice",
-    "passageText": "留学生センターからのお茶会のお知らせ (Notice: Campus Tea Party)\n\n日時：11月28日（土曜日）午後2時〜午後4時 (Date: Sat, Nov 28, 2:00 PM - 4:00 PM)\n場所：学生会館 2階 日本間 (Location: Student Hall, 2F Japanese Room)\n参加費：無料（お菓子とお茶があります） (Fee: Free - Tea and snacks provided)\n持ち物：特にありません。 (What to bring: Nothing required)\n申し込み：11月25日（水）までに、留学生センターの窓口で名前を書いてください。\n(Registration: Please write your name at the International Student Center desk by Wed, Nov 25)\n※ 定員は20名です。定員になり次第、締め切ります。 (Capacity: 20 participants)",
+    "passageText": "{留学生|りゅうがくせい}センターからのお{茶|ちゃ}{会|かい}のお{知|し}らせ (Notice: Campus Tea Party)\n\n{日時|にちじ}：11{月|がつ}28{日|にち}（{土曜日|どようび}）{午後|ごご}2{時|じ}〜{午後|ごご}4{時|じ} (Date: Sat, Nov 28, 2:00 PM - 4:00 PM)\n{場所|ばしょ}：{学生|がくせい}{会館|かいかん} 2{階|かい} {日本|にほん}{間|かん} (Location: Student Hall, 2F Japanese Room)\n{参加|さんか}{費|ひ}：{無料|むりょう}（お{菓子|かし}とお{茶|ちゃ}があります） (Fee: Free - Tea and snacks provided)\n{持|も}ち{物|もの}：{特|とく}にありません。 (What to bring: Nothing required)\n{申|もう}し{込|こ}み：11{月|がつ}25{日|にち}（{水|すい}）までに、{留学生|りゅうがくせい}センターの{窓口|まどぐち}で{名前|なまえ}を{書|か}いてください。\n(Registration: Please write your name at the International Student Center desk by Wed, Nov 25)\n※ {定員|ていいん}は20{名|めい}です。{定員|ていいん}になり{次第|しだい}、{締|し}め{切|き}ります。 (Capacity: 20 participants)",
     "prompt": "Which statement is true according to the notice?",
     "options": [
-      "The tea party is free of charge and limited to 20 people (参加費は無料で定員は20名)",
-      "Participants must bring their own traditional tea bowl (茶碗を持参しなければならない)",
-      "The event is held in the library on the third floor (図書館の3階で開催される)",
-      "Registration is accepted until the day of the event (当日まで申し込みを受け付ける)"
+      "The tea party is free of charge and limited to 20 people ({参加|さんか}{費|ひ}は{無料|むりょう}で{定員|ていいん}は20{名|めい})",
+      "Participants must bring their own traditional tea bowl ({茶碗|ちゃわん}を{持参|じさん}しなければならない)",
+      "The event is held in the library on the third floor ({図書館|としょかん}の3{階|がい}で{開催|かいさい}される)",
+      "Registration is accepted until the day of the event ({当日|とうじつ}まで{申|もう}し{込|こ}みを{受|う}け{付|つ}ける)"
     ],
-    "correctAnswer": "The tea party is free of charge and limited to 20 people (参加費は無料で定員は20名)",
-    "explanation": "The notice states 「参加費：無料」 and 「定員は20名です」."
+    "correctAnswer": "The tea party is free of charge and limited to 20 people ({参加|さんか}{費|ひ}は{無料|むりょう}で{定員|ていいん}は20{名|めい})",
+    "explanation": "The notice states 「{参加|さんか}{費|ひ}：{無料|むりょう}」 and 「{定員|ていいん}は20{名|めい}です」."
   },
   {
     "id": "item_n5_l1_1",
     "lessonId": "les_n5_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: 映画の待ち合わせ - Movie Meetup Dialogue]\n男の人：もしもし、田中さん？今どこにいますか。\n女の人：ごめんなさい！電車が少し遅れて、今駅に着きました。南口の改札にいます。\n男の人：わかりました。映画は午後3時からですね。今は2時40分ですから、まだ間に合いますよ。\n女の人：よかったです。どこで会いましょうか。\n男の人：映画館の前の本屋さんにいます。チケットはもう買いましたから、ゆっくり来てください。\n女の人：ありがとうございます。すぐ行きます！",
-    "prompt": "Where will the woman and man meet? (女の人はどこで男の人と会いますか。)",
+    "passageText": "[AUDIO SCRIPT: {映画|えいが}の{待|ま}ち{合|あ}わせ - Movie Meetup Dialogue]\n{男|おとこ}の{人|ひと}：もしもし、{田中|たなか}さん？{今|いま}どこにいますか。\n{女|おんな}の{人|ひと}：ごめんなさい！{電車|でんしゃ}が{少|すこ}し{遅|おく}れて、{今|いま}{駅|えき}に{着|つ}きました。{南口|みなみぐち}の{改札|かいさつ}にいます。\n{男|おとこ}の{人|ひと}：わかりました。{映画|えいが}は{午後|ごご}3{時|じ}からですね。{今|いま}は2{時|じ}40{分|ぷん}ですから、まだ{間|ま}に{合|あ}いますよ。\n{女|おんな}の{人|ひと}：よかったです。どこで{会|あ}いましょうか。\n{男|おとこ}の{人|ひと}：{映画|えいが}{館|かん}の{前|まえ}の{本屋|ほんや}さんにいます。チケットはもう{買|か}いましたから、ゆっくり{来|き}てください。\n{女|おんな}の{人|ひと}：ありがとうございます。すぐ{行|い}きます！",
+    "prompt": "Where will the woman and man meet? ({女|おんな}の{人|ひと}はどこで{男|おとこ}の{人|ひと}と{会|あ}いますか。)",
     "options": [
-      "In front of the bookstore near the cinema (映画館の前の本屋)",
-      "At the South Exit ticket gate (駅の南口の改札)",
-      "Inside the train (電車の中)",
-      "Inside the cinema theater (映画館の中の座席)"
+      "In front of the bookstore near the cinema ({映画|えいが}{館|かん}の{前|まえ}の{本屋|ほんや})",
+      "At the South Exit ticket gate ({駅|えき}の{南口|みなみぐち}の{改札|かいさつ})",
+      "Inside the train ({電車|でんしゃ}の{中|なか})",
+      "Inside the cinema theater ({映画|えいが}{館|かん}の{中|なか}の{座席|ざせき})"
     ],
-    "correctAnswer": "In front of the bookstore near the cinema (映画館の前の本屋)",
-    "explanation": "The man explicitly tells the woman: 「映画館の前の本屋さんにいます...ゆっくり来てください」 (I am at the bookstore in front of the cinema)."
+    "correctAnswer": "In front of the bookstore near the cinema ({映画|えいが}{館|かん}の{前|まえ}の{本屋|ほんや})",
+    "explanation": "The man explicitly tells the woman: 「{映画|えいが}{館|かん}の{前|まえ}の{本屋|ほんや}さんにいます...ゆっくり{来|き}てください」 (I am at the bookstore in front of the cinema)."
   },
   {
     "id": "item_n5_l1_2",
     "lessonId": "les_n5_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: 映画の待ち合わせ - Movie Meetup Dialogue]\n男の人：もしもし、田中さん？今どこにいますか。\n女の人：ごめんなさい！電車が少し遅れて、今駅に着きました。南口の改札にいます。\n男の人：わかりました。映画は午後3時からですね。今は2時40分ですから、まだ間に合いますよ。\n女の人：よかったです。どこで会いましょうか。\n男の人：映画館の前の本屋さんにいます。チケットはもう買いましたから、ゆっくり来てください。\n女の人：ありがとうございます。すぐ行きます！",
-    "prompt": "What time does the movie start? (映画は何時に始まりますか。)",
+    "passageText": "[AUDIO SCRIPT: {映画|えいが}の{待|ま}ち{合|あ}わせ - Movie Meetup Dialogue]\n{男|おとこ}の{人|ひと}：もしもし、{田中|たなか}さん？{今|いま}どこにいますか。\n{女|おんな}の{人|ひと}：ごめんなさい！{電車|でんしゃ}が{少|すこ}し{遅|おく}れて、{今|いま}{駅|えき}に{着|つ}きました。{南口|みなみぐち}の{改札|かいさつ}にいます。\n{男|おとこ}の{人|ひと}：わかりました。{映画|えいが}は{午後|ごご}3{時|じ}からですね。{今|いま}は2{時|じ}40{分|ぷん}ですから、まだ{間|ま}に{合|あ}いますよ。\n{女|おんな}の{人|ひと}：よかったです。どこで{会|あ}いましょうか。\n{男|おとこ}の{人|ひと}：{映画|えいが}{館|かん}の{前|まえ}の{本屋|ほんや}さんにいます。チケットはもう{買|か}いましたから、ゆっくり{来|き}てください。\n{女|おんな}の{人|ひと}：ありがとうございます。すぐ{行|い}きます！",
+    "prompt": "What time does the movie start? ({映画|えいが}は{何|なん}{時|じ}に{始|はじ}まりますか。)",
     "options": [
-      "3:00 PM (午後3時)",
-      "2:40 PM (午後2時40分)",
-      "2:00 PM (午後2時)",
-      "3:40 PM (午後3時40分)"
+      "3:00 PM ({午後|ごご}3{時|じ})",
+      "2:40 PM ({午後|ごご}2{時|じ}40{分|ぷん})",
+      "2:00 PM ({午後|ごご}2{時|じ})",
+      "3:40 PM ({午後|ごご}3{時|じ}40{分|ぷん})"
     ],
-    "correctAnswer": "3:00 PM (午後3時)",
-    "explanation": "The man states: 「映画は午後3時からですね。今は2時40分ですから、まだ間に合いますよ。」"
+    "correctAnswer": "3:00 PM ({午後|ごご}3{時|じ})",
+    "explanation": "The man states: 「{映画|えいが}は{午後|ごご}3{時|じ}からですね。{今|いま}は2{時|じ}40{分|ぷん}ですから、まだ{間|ま}に{合|あ}いますよ。」"
   },
   {
     "id": "item_n5_star_1",
     "lessonId": "les_n5_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nわたしは　＿＿　＿＿　★　＿＿　食べました。\n(I ate a delicious meal with my friend at a restaurant.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nわたしは　＿＿　＿＿　★　＿＿　{食|た}べました。\n(I ate a delicious meal with my friend at a restaurant.)",
     "options": [
       "1: レストランで",
-      "2: 友達と",
+      "2: {友達|ともだち}と",
       "3: おいしい",
-      "4: ご飯を"
+      "4: ご{飯|はん}を"
     ],
     "correctAnswer": "3: おいしい",
-    "explanation": "The natural grammatical word order is: 「わたしは 友達と(2) レストランで(1) おいしい(3)★ ご飯を(4) 食べました。」 Therefore, option 3 (おいしい) is in the ★ position."
+    "explanation": "The natural grammatical word order is: 「わたしは {友達|ともだち}と(2) レストランで(1) おいしい(3)★ ご{飯|はん}を(4) {食|た}べました。」 Therefore, option 3 (おいしい) is in the ★ position."
   },
   {
     "id": "item_n5_star_2",
     "lessonId": "les_n5_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n駅まで　＿＿　＿＿　★　＿＿　行きます。\n(I go to the station on foot in about 15 minutes.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n{駅|えき}まで　＿＿　＿＿　★　＿＿　{行|い}きます。\n(I go to the station on foot in about 15 minutes.)",
     "options": [
-      "1: 歩いて",
-      "2: 15分",
+      "1: {歩|ある}いて",
+      "2: 15{分|ふん}",
       "3: ぐらいで",
       "4: ここから"
     ],
-    "correctAnswer": "2: 15分",
-    "explanation": "The natural grammatical order is: 「駅まで ここから(4) 歩いて(1) 15分(2)★ ぐらいで(3) 行きます。」 Therefore, option 2 (15分) is in the ★ position."
+    "correctAnswer": "2: 15{分|ふん}",
+    "explanation": "The natural grammatical order is: 「{駅|えき}まで ここから(4) {歩|ある}いて(1) 15{分|ふん}(2)★ ぐらいで(3) {行|い}きます。」 Therefore, option 2 (15{分|ふん}) is in the ★ position."
   },
   {
     "id": "item_n4_g1_1",
     "lessonId": "les_n4_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct potential verb form:\n\n「日本語の漢字が少し（　）。」\n(\"I can read a little Japanese kanji.\")",
+    "prompt": "Choose the correct potential verb form:\n\n「{日本語|にほんご}の{漢字|かんじ}が{少|すこ}し（　）。」\n(\"I can read a little Japanese kanji.\")",
     "options": [
-      "読めます",
-      "読まれます",
-      "読ませます",
-      "読みたいです"
+      "{読|よ}めます",
+      "{読|よ}まれます",
+      "{読|よ}ませます",
+      "{読|よ}みたいです"
     ],
-    "correctAnswer": "読めます",
-    "explanation": "The potential form of the Group 1 verb 読む (yomu) is 読める (yomeru) -> 読めます (yomemasu). Also notice the direct object particle shifts from を to が with potential verbs."
+    "correctAnswer": "{読|よ}めます",
+    "explanation": "The potential form of the Group 1 verb {読|よ}む (yomu) is {読|よ}める (yomeru) -> {読|よ}めます (yomemasu). Also notice the direct object particle shifts from を to が with potential verbs."
   },
   {
     "id": "item_n4_g1_2",
     "lessonId": "les_n4_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct potential form of the irregular verb 来る (kuru):\n\n「明日のパーティーに（　）か。」\n(\"Can you come to tomorrow's party?\")",
+    "prompt": "Choose the correct potential form of the irregular verb {来|く}る (kuru):\n\n「{明日|あした}のパーティーに（　）か。」\n(\"Can you come to tomorrow's party?\")",
     "options": [
-      "来られます",
-      "来れます",
-      "来させます",
-      "来ます"
+      "{来|きた}られます",
+      "{来|こ}れます",
+      "{来|きた}させます",
+      "{来|き}ます"
     ],
-    "correctAnswer": "来られます",
-    "explanation": "The standard potential form of the irregular verb 来る (kuru) is 来られる (korareru) -> 来られます."
+    "correctAnswer": "{来|きた}られます",
+    "explanation": "The standard potential form of the irregular verb {来|く}る (kuru) is {来|こ}られる (korareru) -> {来|こ}られます."
   },
   {
     "id": "item_n4_g1_3",
     "lessonId": "les_n4_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most natural particle with the potential verb:\n\n「わたしは刺身（　）食べられません。」\n(\"I cannot eat sashimi.\")",
+    "prompt": "Choose the most natural particle with the potential verb:\n\n「わたしは{刺身|さしみ}（　）{食|た}べられません。」\n(\"I cannot eat sashimi.\")",
     "options": [
       "が",
       "で",
@@ -1573,7 +1573,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n4_g2_1",
     "lessonId": "les_n4_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct benefactive expression:\n\n「誕生日に友達がプレゼントを（　）。」\n(\"A friend gave me a present on my birthday.\")",
+    "prompt": "Choose the correct benefactive expression:\n\n「{誕生|たんじょう}{日|び}に{友達|ともだち}がプレゼントを（　）。」\n(\"A friend gave me a present on my birthday.\")",
     "options": [
       "くれました",
       "あげました",
@@ -1587,7 +1587,7 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n4_g2_2",
     "lessonId": "les_n4_gram_2",
     "itemType": "multiple_choice",
-    "prompt": "Choose the correct benefactive auxiliary verb:\n\n「先生に作文を直して（　）。」\n(\"I had my essay corrected by my teacher.\")",
+    "prompt": "Choose the correct benefactive auxiliary verb:\n\n「{先生|せんせい}に{作文|さくぶん}を{直|なお}して（　）。」\n(\"I had my essay corrected by my teacher.\")",
     "options": [
       "いただきました",
       "さしあげました",
@@ -1595,133 +1595,133 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
       "あげました"
     ],
     "correctAnswer": "いただきました",
-    "explanation": "When receiving a favor from a person of higher status (先生), use the humble benefactive form いただく (itadakimashita)."
+    "explanation": "When receiving a favor from a person of higher status ({先生|せんせい}), use the humble benefactive form いただく (itadakimashita)."
   },
   {
     "id": "item_n4_r1_1",
     "lessonId": "les_n4_read_1",
     "itemType": "multiple_choice",
-    "passageText": "アパートのゴミ出しのルール (Apartment Garbage Disposal Guidelines)\n\n1. 燃えるゴミ（生ゴミ・紙くずなど） (Combustible: Food waste, paper)\n   ・毎週 火曜日・金曜日の朝8時までに出してください。\n2. 資源ゴミ（カン・ビン・ペットボトル） (Recyclable: Cans, glass bottles, PET bottles)\n   ・毎週 水曜日の朝8時までに出してください。\n   ・中を水で洗ってから、透明な袋に入れてください。\n3. 粗大ゴミ（家具・自転車など） (Bulky waste: Furniture, bicycles)\n   ・捨てる前に必ず「粗大ゴミ受付センター」に電話して予約してください。有料です。\n※ 前の日の夜にゴミを出すと、カラスや猫が荒らしますので、必ず当日の朝に出してください。",
+    "passageText": "アパートのゴミ{出|だ}しのルール (Apartment Garbage Disposal Guidelines)\n\n1. {燃|も}えるゴミ（{生|なま}ゴミ・{紙|かみ}くずなど） (Combustible: Food waste, paper)\n   ・{毎週|まいしゅう} {火曜日|かようび}・{金曜日|きんようび}の{朝|あさ}8{時|じ}までに{出|だ}してください。\n2. {資源|しげん}ゴミ（カン・ビン・ペットボトル） (Recyclable: Cans, glass bottles, PET bottles)\n   ・{毎週|まいしゅう} {水曜日|すいようび}の{朝|あさ}8{時|じ}までに{出|だ}してください。\n   ・{中|なか}を{水|みず}で{洗|あら}ってから、{透明|とうめい}な{袋|ふくろ}に{入|い}れてください。\n3. {粗大|そだい}ゴミ（{家具|かぐ}・{自転車|じてんしゃ}など） (Bulky waste: Furniture, bicycles)\n   ・{捨|す}てる{前|まえ}に{必|かなら}ず「{粗大|そだい}ゴミ{受付|うけつけ}センター」に{電話|でんわ}して{予約|よやく}してください。{有料|ゆうりょう}です。\n※ {前|まえ}の{日|ひ}の{夜|よる}にゴミを{出|だ}すと、カラスや{猫|ねこ}が{荒|あ}らしますので、{必|かなら}ず{当日|とうじつ}の{朝|あさ}に{出|だ}してください。",
     "prompt": "When and how should recyclable PET bottles and glass bottles be disposed of?",
     "options": [
-      "Washed with water and placed in transparent bags by 8:00 AM on Wednesday (水曜朝8時までに水で洗って透明な袋で出す)",
-      "Placed outside on Tuesday evening in blue bags (火曜日の夜に青い袋で出す)",
-      "Taken to the bulky waste center on Saturday (土曜日に受付センターへ持参する)",
-      "Mixed with combustible food waste on Friday (金曜日に燃えるゴミと一緒に出す)"
+      "Washed with water and placed in transparent bags by 8:00 AM on Wednesday ({水曜|すいよう}{朝|あさ}8{時|じ}までに{水|みず}で{洗|あら}って{透明|とうめい}な{袋|ふくろ}で{出|だ}す)",
+      "Placed outside on Tuesday evening in blue bags ({火曜日|かようび}の{夜|よる}に{青|あお}い{袋|ふくろ}で{出|だ}す)",
+      "Taken to the bulky waste center on Saturday ({土曜日|どようび}に{受付|うけつけ}センターへ{持参|じさん}する)",
+      "Mixed with combustible food waste on Friday ({金曜日|きんようび}に{燃|も}えるゴミと{一緒|いっしょ}に{出|だ}す)"
     ],
-    "correctAnswer": "Washed with water and placed in transparent bags by 8:00 AM on Wednesday (水曜朝8時までに水で洗って透明な袋で出す)",
-    "explanation": "Section 2 explicitly specifies: 「毎週 水曜日の朝8時までに出してください。中を水で洗ってから、透明な袋に入れてください」."
+    "correctAnswer": "Washed with water and placed in transparent bags by 8:00 AM on Wednesday ({水曜|すいよう}{朝|あさ}8{時|じ}までに{水|みず}で{洗|あら}って{透明|とうめい}な{袋|ふくろ}で{出|だ}す)",
+    "explanation": "Section 2 explicitly specifies: 「{毎週|まいしゅう} {水曜日|すいようび}の{朝|あさ}8{時|じ}までに{出|だ}してください。{中|なか}を{水|みず}で{洗|あら}ってから、{透明|とうめい}な{袋|ふくろ}に{入|い}れてください」."
   },
   {
     "id": "item_n4_r1_2",
     "lessonId": "les_n4_read_1",
     "itemType": "multiple_choice",
-    "passageText": "アパートのゴミ出しのルール (Apartment Garbage Disposal Guidelines)\n\n1. 燃えるゴミ（生ゴミ・紙くずなど） (Combustible: Food waste, paper)\n   ・毎週 火曜日・金曜日の朝8時までに出してください。\n2. 資源ゴミ（カン・ビン・ペットボトル） (Recyclable: Cans, glass bottles, PET bottles)\n   ・毎週 水曜日の朝8時までに出してください。\n   ・中を水で洗ってから、透明な袋に入れてください。\n3. 粗大ゴミ（家具・自転車など） (Bulky waste: Furniture, bicycles)\n   ・捨てる前に必ず「粗大ゴミ受付センター」に電話して予約してください。有料です。\n※ 前の日の夜にゴミを出すと、カラスや猫が荒らしますので、必ず当日の朝に出してください。",
-    "prompt": "Why is putting out garbage the night before prohibited? (なぜ前日の夜に出してはいけませんか。)",
+    "passageText": "アパートのゴミ{出|だ}しのルール (Apartment Garbage Disposal Guidelines)\n\n1. {燃|も}えるゴミ（{生|なま}ゴミ・{紙|かみ}くずなど） (Combustible: Food waste, paper)\n   ・{毎週|まいしゅう} {火曜日|かようび}・{金曜日|きんようび}の{朝|あさ}8{時|じ}までに{出|だ}してください。\n2. {資源|しげん}ゴミ（カン・ビン・ペットボトル） (Recyclable: Cans, glass bottles, PET bottles)\n   ・{毎週|まいしゅう} {水曜日|すいようび}の{朝|あさ}8{時|じ}までに{出|だ}してください。\n   ・{中|なか}を{水|みず}で{洗|あら}ってから、{透明|とうめい}な{袋|ふくろ}に{入|い}れてください。\n3. {粗大|そだい}ゴミ（{家具|かぐ}・{自転車|じてんしゃ}など） (Bulky waste: Furniture, bicycles)\n   ・{捨|す}てる{前|まえ}に{必|かなら}ず「{粗大|そだい}ゴミ{受付|うけつけ}センター」に{電話|でんわ}して{予約|よやく}してください。{有料|ゆうりょう}です。\n※ {前|まえ}の{日|ひ}の{夜|よる}にゴミを{出|だ}すと、カラスや{猫|ねこ}が{荒|あ}らしますので、{必|かなら}ず{当日|とうじつ}の{朝|あさ}に{出|だ}してください。",
+    "prompt": "Why is putting out garbage the night before prohibited? (なぜ{前日|ぜんじつ}の{夜|よる}に{出|だ}してはいけませんか。)",
     "options": [
-      "Crows and cats will scatter the garbage (カラスや猫が荒らすため)",
-      "The garbage collection truck arrives at midnight (回収車が深夜に来るため)",
-      "Tenants must pay an overnight penalty fee (夜間罰金がかかるため)",
-      "Combustible waste catches fire in darkness (夜間に燃えやすいため)"
+      "Crows and cats will scatter the garbage (カラスや{猫|ねこ}が{荒|あ}らすため)",
+      "The garbage collection truck arrives at midnight ({回収|かいしゅう}{車|しゃ}が{深夜|しんや}に{来|く}るため)",
+      "Tenants must pay an overnight penalty fee ({夜間|やかん}{罰金|ばっきん}がかかるため)",
+      "Combustible waste catches fire in darkness ({夜間|やかん}に{燃|も}えやすいため)"
     ],
-    "correctAnswer": "Crows and cats will scatter the garbage (カラスや猫が荒らすため)",
-    "explanation": "The note states: 「前の日の夜にゴミを出すと、カラスや猫が荒らしますので、必ず当日の朝に出してください」."
+    "correctAnswer": "Crows and cats will scatter the garbage (カラスや{猫|ねこ}が{荒|あ}らすため)",
+    "explanation": "The note states: 「{前|まえ}の{日|ひ}の{夜|よる}にゴミを{出|だ}すと、カラスや{猫|ねこ}が{荒|あ}らしますので、{必|かなら}ず{当日|とうじつ}の{朝|あさ}に{出|だ}してください」."
   },
   {
     "id": "item_n4_l1_1",
     "lessonId": "les_n4_listen_1",
     "itemType": "multiple_choice",
-    "passageText": "[AUDIO SCRIPT: 会議の準備 - Meeting Preparation Tasks]\n課長：佐藤さん、明日の午前10時からの企画会議の準備は進んでいますか。\n佐藤：はい。参加者8名分の資料はコピーが終わりました。\n課長：ありがとう。会議室はどこでしたっけ？\n佐藤：第2会議室です。ただ、プロジェクターの調子が悪いみたいなので、後で確認してきます。\n課長：じゃあ、プロジェクターを確認する前に、先に総務課に行ってホワイトボード用の新しいペンをもらってきてくれる？前回の会議でインクが出なかったから。\n佐藤：承知しました。先に総務課に行ってきます。",
-    "prompt": "What will Sato do first? (佐藤さんはまず何をしますか。)",
+    "passageText": "[AUDIO SCRIPT: {会議|かいぎ}の{準備|じゅんび} - Meeting Preparation Tasks]\n{課長|かちょう}：{佐藤|さとう}さん、{明日|あした}の{午前|ごぜん}10{時|じ}からの{企画|きかく}{会議|かいぎ}の{準備|じゅんび}は{進|すす}んでいますか。\n{佐藤|さとう}：はい。{参加|さんか}{者|しゃ}8{名|めい}{分|ぶん}の{資料|しりょう}はコピーが{終|お}わりました。\n{課長|かちょう}：ありがとう。{会議|かいぎ}{室|しつ}はどこでしたっけ？\n{佐藤|さとう}：{第|だい}2{会議|かいぎ}{室|しつ}です。ただ、プロジェクターの{調子|ちょうし}が{悪|わる}いみたいなので、{後|あと}で{確認|かくにん}してきます。\n{課長|かちょう}：じゃあ、プロジェクターを{確認|かくにん}する{前|まえ}に、{先|さき}に{総務|そうむ}{課|か}に{行|い}ってホワイトボード{用|よう}の{新|あたら}しいペンをもらってきてくれる？{前回|ぜんかい}の{会議|かいぎ}でインクが{出|で}なかったから。\n{佐藤|さとう}：{承知|しょうち}しました。{先|さき}に{総務|そうむ}{課|か}に{行|い}ってきます。",
+    "prompt": "What will Sato do first? ({佐藤|さとう}さんはまず{何|なに}をしますか。)",
     "options": [
-      "Go to General Affairs to get whiteboard pens (総務課へペンをもらいに行く)",
-      "Check the projector in Meeting Room 2 (第2会議室のプロジェクターを確認する)",
-      "Copy documents for 8 participants (8名分の資料をコピーする)",
-      "Attend the planning meeting (企画会議に出席する)"
+      "Go to General Affairs to get whiteboard pens ({総務|そうむ}{課|か}へペンをもらいに{行|い}く)",
+      "Check the projector in Meeting Room 2 ({第|だい}2{会議|かいぎ}{室|しつ}のプロジェクターを{確認|かくにん}する)",
+      "Copy documents for 8 participants (8{名|めい}{分|ぶん}の{資料|しりょう}をコピーする)",
+      "Attend the planning meeting ({企画|きかく}{会議|かいぎ}に{出席|しゅっせき}する)"
     ],
-    "correctAnswer": "Go to General Affairs to get whiteboard pens (総務課へペンをもらいに行く)",
-    "explanation": "The manager commands: 「プロジェクターを確認する前に、先に総務課に行ってホワイトボード用の新しいペンをもらってきてくれる？」 and Sato replies: 「先に総務課に行ってきます」."
+    "correctAnswer": "Go to General Affairs to get whiteboard pens ({総務|そうむ}{課|か}へペンをもらいに{行|い}く)",
+    "explanation": "The manager commands: 「プロジェクターを{確認|かくにん}する{前|まえ}に、{先|さき}に{総務|そうむ}{課|か}に{行|い}ってホワイトボード{用|よう}の{新|あたら}しいペンをもらってきてくれる？」 and Sato replies: 「{先|さき}に{総務|そうむ}{課|か}に{行|い}ってきます」."
   },
   {
     "id": "item_n4_star_1",
     "lessonId": "les_n4_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nいくら　＿＿　＿＿　★　＿＿　覚えられません。\n(No matter how much I study, I cannot memorize kanji easily.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nいくら　＿＿　＿＿　★　＿＿　{覚|おぼ}えられません。\n(No matter how much I study, I cannot memorize kanji easily.)",
     "options": [
-      "1: 勉強しても",
-      "2: 漢字が",
+      "1: {勉強|べんきょう}しても",
+      "2: {漢字|かんじ}が",
       "3: なかなか",
-      "4: 一生懸命"
+      "4: {一生懸命|いっしょうけんめい}"
     ],
-    "correctAnswer": "2: 漢字が",
-    "explanation": "The natural grammatical word order is: 「いくら 一生懸命(4) 勉強しても(1) 漢字が(2)★ なかなか(3) 覚えられません。」 Therefore, option 2 (漢字が) is in the ★ position."
+    "correctAnswer": "2: {漢字|かんじ}が",
+    "explanation": "The natural grammatical word order is: 「いくら {一生懸命|いっしょうけんめい}(4) {勉強|べんきょう}しても(1) {漢字|かんじ}が(2)★ なかなか(3) {覚|おぼ}えられません。」 Therefore, option 2 ({漢字|かんじ}が) is in the ★ position."
   },
   {
     "id": "item_n3_g1_1",
     "lessonId": "les_n3_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「兄が社交的で活動的なの（　）、弟は物静かで読書を好む。」\n(\"In contrast to the older brother who is sociable and active, the younger brother is quiet and prefers reading.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{兄|あに}が{社交|しゃこう}{的|てき}で{活動|かつどう}{的|てき}なの（　）、{弟|おとうと}は{物静|ものしず}かで{読書|どくしょ}を{好|この}む。」\n(\"In contrast to the older brother who is sociable and active, the younger brother is quiet and prefers reading.\")",
     "options": [
-      "に対して",
-      "反面",
+      "に{対|たい}して",
+      "{反面|はんめん}",
       "にとって",
       "として"
     ],
-    "correctAnswer": "に対して",
-    "explanation": "〜に対して (ni taishite) directly compares two contrasting entities, subjects, or attitudes."
+    "correctAnswer": "に{対|たい}して",
+    "explanation": "〜に{対|たい}して (ni taishite) directly compares two contrasting entities, subjects, or attitudes."
   },
   {
     "id": "item_n3_g1_2",
     "lessonId": "les_n3_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate grammar pattern to express two contrasting sides of the SAME object:\n\n「このマンションは駅から近くて便利な（　）、家賃が非常に高い。」\n(\"While this apartment is convenient and close to the station, on the other hand, the rent is extremely high.\")",
+    "prompt": "Choose the most appropriate grammar pattern to express two contrasting sides of the SAME object:\n\n「このマンションは{駅|えき}から{近|ちか}くて{便利|べんり}な（　）、{家賃|やちん}が{非常|ひじょう}に{高|たか}い。」\n(\"While this apartment is convenient and close to the station, on the other hand, the rent is extremely high.\")",
     "options": [
-      "反面",
-      "に対して",
+      "{反面|はんめん}",
+      "に{対|たい}して",
       "によって",
-      "を通じて"
+      "を{通|つう}じて"
     ],
-    "correctAnswer": "反面",
-    "explanation": "〜反面 (hanmen - on the other hand) expresses two contradictory aspects of the same single topic (this apartment)."
+    "correctAnswer": "{反面|はんめん}",
+    "explanation": "〜{反面|はんめん} (hanmen - on the other hand) expresses two contradictory aspects of the same single topic (this apartment)."
   },
   {
     "id": "item_n3_r1_1",
     "lessonId": "les_n3_read_1",
     "itemType": "multiple_choice",
-    "passageText": "フレックスタイム制の光と影 (The Dual Sides of Flextime Systems)\n\n近年、多くの企業で労働者が始業・終業時刻を自主的に決定できる「フレックスタイム制」の導入が進んでいる。通勤ラッシュを回避でき、育児や介護と仕事の両立が容易になるなど、生活の質の向上に対する効果は疑いようがない。\nしかし一方で、自己管理能力が不十分な社員の場合、業務の進捗が遅延したり、コアタイム外の連絡が滞ることでチーム全体の生産性が低下する懸念も指摘されている。制度が形骸化しないためには、個人の裁量を尊重しつつも、客観的な成果指標に基づく評価体系の整備が不可欠である。",
+    "passageText": "フレックスタイム{制|せい}の{光|ひかり}と{影|かげ} (The Dual Sides of Flextime Systems)\n\n{近年|きんねん}、{多|おお}くの{企業|きぎょう}で{労働|ろうどう}{者|しゃ}が{始業|しぎょう}・{終業|しゅうぎょう}{時刻|じこく}を{自主|じしゅ}{的|てき}に{決定|けってい}できる「フレックスタイム{制|せい}」の{導入|どうにゅう}が{進|すす}んでいる。{通勤|つうきん}ラッシュを{回避|かいひ}でき、{育児|いくじ}や{介護|かいご}と{仕事|しごと}の{両立|りょうりつ}が{容易|ようい}になるなど、{生活|せいかつ}の{質|しつ}の{向上|こうじょう}に{対|たい}する{効果|こうか}は{疑|うたが}いようがない。\nしかし{一方|いっぽう}で、{自己|じこ}{管理|かんり}{能力|のうりょく}が{不十分|ふじゅうぶん}な{社員|しゃいん}の{場合|ばあい}、{業務|ぎょうむ}の{進捗|しんちょく}が{遅延|ちえん}したり、コアタイム{外|がい}の{連絡|れんらく}が{滞|とどこお}ることでチーム{全体|ぜんたい}の{生産|せいさん}{性|せい}が{低下|ていか}する{懸念|けねん}も{指摘|してき}されている。{制度|せいど}が{形骸|けいがい}{化|か}しないためには、{個人|こじん}の{裁量|さいりょう}を{尊重|そんちょう}しつつも、{客観|きゃっかん}{的|てき}な{成果|せいか}{指標|しひょう}に{基|もと}づく{評価|ひょうか}{体系|たいけい}の{整備|せいび}が{不可欠|ふかけつ}である。",
     "prompt": "What condition does the author state is indispensable for the flextime system to succeed?",
     "options": [
-      "Establishing an evaluation system based on objective performance metrics (客観的な成果指標に基づく評価体系の整備)",
-      "Abolishing core hours and allowing 100% remote work (コアタイムの完全廃止)",
-      "Forcing all employees to arrive before peak commuting rush (全員に時差通勤を義務付けること)",
-      "Restricting flextime only to employees with child or elder care needs (育児・介護従事者のみに限定すること)"
+      "Establishing an evaluation system based on objective performance metrics ({客観|きゃっかん}{的|てき}な{成果|せいか}{指標|しひょう}に{基|もと}づく{評価|ひょうか}{体系|たいけい}の{整備|せいび})",
+      "Abolishing core hours and allowing 100% remote work (コアタイムの{完全|かんぜん}{廃止|はいし})",
+      "Forcing all employees to arrive before peak commuting rush ({全員|ぜんいん}に{時差|じさ}{通勤|つうきん}を{義務付|ぎむづ}けること)",
+      "Restricting flextime only to employees with child or elder care needs ({育児|いくじ}・{介護|かいご}{従事|じゅうじ}{者|しゃ}のみに{限定|げんてい}すること)"
     ],
-    "correctAnswer": "Establishing an evaluation system based on objective performance metrics (客観的な成果指標に基づく評価体系の整備)",
-    "explanation": "The conclusion explicitly states: 「個人の裁量を尊重しつつも、客観的な成果指標に基づく評価体系の整備が不可欠である」."
+    "correctAnswer": "Establishing an evaluation system based on objective performance metrics ({客観|きゃっかん}{的|てき}な{成果|せいか}{指標|しひょう}に{基|もと}づく{評価|ひょうか}{体系|たいけい}の{整備|せいび})",
+    "explanation": "The conclusion explicitly states: 「{個人|こじん}の{裁量|さいりょう}を{尊重|そんちょう}しつつも、{客観|きゃっかん}{的|てき}な{成果|せいか}{指標|しひょう}に{基|もと}づく{評価|ひょうか}{体系|たいけい}の{整備|せいび}が{不可欠|ふかけつ}である」."
   },
   {
     "id": "item_n3_star_1",
     "lessonId": "les_n3_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n健康のために　＿＿　＿＿　★　＿＿　ようにしている。\n(For my health, I try to walk instead of taking the bus whenever possible.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n{健康|けんこう}のために　＿＿　＿＿　★　＿＿　ようにしている。\n(For my health, I try to walk instead of taking the bus whenever possible.)",
     "options": [
       "1: バスに",
-      "2: 歩く",
-      "3: 乗らずに",
+      "2: {歩|ある}く",
+      "3: {乗|の}らずに",
       "4: できるだけ"
     ],
-    "correctAnswer": "2: 歩く",
-    "explanation": "The natural grammatical word order is: 「健康のために できるだけ(4) バスに(1) 乗らずに(3) 歩く(2)★ ようにしている。」 Therefore, option 2 (歩く) is in the ★ position."
+    "correctAnswer": "2: {歩|ある}く",
+    "explanation": "The natural grammatical word order is: 「{健康|けんこう}のために できるだけ(4) バスに(1) {乗|の}らずに(3) {歩|ある}く(2)★ ようにしている。」 Therefore, option 2 ({歩|ある}く) is in the ★ position."
   },
   {
     "id": "item_n2_g1_1",
     "lessonId": "les_n2_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「彼が今回の難関プロジェクトを成功に導くことができたのは、長年の地道な努力の賜物に（　）。」\n(\"That he was able to lead this challenging project to success is nothing other than the fruit of years of steady effort.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{彼|かれ}が{今回|こんかい}の{難関|なんかん}プロジェクトを{成功|せいこう}に{導|みちび}くことができたのは、{長年|ながねん}の{地道|じみち}な{努力|どりょく}の{賜物|たまもの}に（　）。」\n(\"That he was able to lead this challenging project to success is nothing other than the fruit of years of steady effort.\")",
     "options": [
       "ほかならない",
-      "限らない",
-      "相違ない",
+      "{限|かぎ}らない",
+      "{相違|そうい}ない",
       "すぎない"
     ],
     "correctAnswer": "ほかならない",
@@ -1731,100 +1731,100 @@ export const CURRICULUM_EXERCISE_ITEMS: SeedExerciseItem[] = [
     "id": "item_n2_g1_2",
     "lessonId": "les_n2_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to complete the sentence:\n\n「台風による記録的な大雨のため、主催者は野外フェスティバルの中止を（　）。」\n(\"Due to the record heavy rain from the typhoon, the organizers were forced to cancel the outdoor festival.\")",
+    "prompt": "Choose the most appropriate expression to complete the sentence:\n\n「{台風|たいふう}による{記録|きろく}{的|てき}な{大雨|おおあめ}のため、{主催|しゅさい}{者|しゃ}は{野外|やがい}フェスティバルの{中止|ちゅうし}を（　）。」\n(\"Due to the record heavy rain from the typhoon, the organizers were forced to cancel the outdoor festival.\")",
     "options": [
-      "余儀なくされた",
-      "余儀なくさせた",
-      "免れなかった",
-      "やむを得なかった"
+      "{余儀|よぎ}なくされた",
+      "{余儀|よぎ}なくさせた",
+      "{免|まぬか}れなかった",
+      "やむを{得|え}なかった"
     ],
-    "correctAnswer": "余儀なくされた",
-    "explanation": "〜を余儀なくされる (o yoginaku sareru) means being compelled or forced against one's will to do an undesirable action due to external circumstances."
+    "correctAnswer": "{余儀|よぎ}なくされた",
+    "explanation": "〜を{余儀|よぎ}なくされる (o yoginaku sareru) means being compelled or forced against one's will to do an undesirable action due to external circumstances."
   },
   {
     "id": "item_n2_r1_1",
     "lessonId": "les_n2_read_1",
     "itemType": "multiple_choice",
-    "passageText": "リモートワーク環境における「暗黙知」の継承課題\n\nマイケル・ポランニーが提唱した「暗黙知（tacit knowledge）」—すなわち言語や数値として明文化できない職人技や直感的な判断基準は、従来の対面型オフィス環境において、同僚同士の偶発的な雑談や先輩の身振りの観察を通じて自然と継承されてきた。\nしかし、完全リモートワークへの移行に伴い、業務コミュニケーションはアジェンダに基づいた定例オンライン会議に限定されがちである。言語化された「形式知（explicit knowledge）」の共有はデジタルツールで効率化されたものの、文脈依存的なニュアンスや不確実な局面における勘どころの伝達は著しく阻害されている。組織がイノベーション創出力を維持するためには、偶発的なインフォーマル・コミュニケーションを意図的に誘発する仕組みの再設計が急務である。",
+    "passageText": "リモートワーク{環境|かんきょう}における「{暗黙|あんもく}{知|ち}」の{継承|けいしょう}{課題|かだい}\n\nマイケル・ポランニーが{提唱|ていしょう}した「{暗黙|あんもく}{知|ち}（tacit knowledge）」—すなわち{言語|げんご}や{数値|すうち}として{明文化|めいぶんか}できない{職人|しょくにん}{技|わざ}や{直感|ちょっかん}{的|てき}な{判断|はんだん}{基準|きじゅん}は、{従来|じゅうらい}の{対面|たいめん}{型|がた}オフィス{環境|かんきょう}において、{同僚|どうりょう}{同士|どうし}の{偶発|ぐうはつ}{的|てき}な{雑談|ざつだん}や{先輩|せんぱい}の{身振|みぶ}りの{観察|かんさつ}を{通|つう}じて{自然|しぜん}と{継承|けいしょう}されてきた。\nしかし、{完全|かんぜん}リモートワークへの{移行|いこう}に{伴|ともな}い、{業務|ぎょうむ}コミュニケーションはアジェンダに{基|もと}づいた{定例|ていれい}オンライン{会議|かいぎ}に{限定|げんてい}されがちである。{言語|げんご}{化|か}された「{形式|けいしき}{知|ち}（explicit knowledge）」の{共有|きょうゆう}はデジタルツールで{効率|こうりつ}{化|か}されたものの、{文脈|ぶんみゃく}{依存|いぞん}{的|てき}なニュアンスや{不|ふ}{確実|かくじつ}な{局面|きょくめん}における{勘|かん}どころの{伝達|でんたつ}は{著|いちじる}しく{阻害|そがい}されている。{組織|そしき}がイノベーション{創出|そうしゅつ}{力|りょく}を{維持|いじ}するためには、{偶発|ぐうはつ}{的|てき}なインフォーマル・コミュニケーションを{意図|いと}{的|てき}に{誘発|ゆうはつ}する{仕組|しく}みの{再|さい}{設計|せっけい}が{急務|きゅうむ}である。",
     "prompt": "According to the passage, what specific aspect of organizational knowledge is impeded by complete telework?",
     "options": [
-      "The transmission of non-verbal, intuitive tacit knowledge dependent on casual observation (偶発的観察に依存する直感的な暗黙知の伝達)",
-      "The storage and indexing of explicit digital procedural documentation (明文化された形式知のデジタル保管)",
-      "The punctual attendance of scheduled online agenda conferences (定例オンライン会議への出席率)",
-      "The calculation of annual employee payroll and leave records (年次有給休暇や給与計算の正確性)"
+      "The transmission of non-verbal, intuitive tacit knowledge dependent on casual observation ({偶発|ぐうはつ}{的|てき}{観察|かんさつ}に{依存|いぞん}する{直感|ちょっかん}{的|てき}な{暗黙|あんもく}{知|ち}の{伝達|でんたつ})",
+      "The storage and indexing of explicit digital procedural documentation ({明文化|めいぶんか}された{形式|けいしき}{知|ち}のデジタル{保管|ほかん})",
+      "The punctual attendance of scheduled online agenda conferences ({定例|ていれい}オンライン{会議|かいぎ}への{出席|しゅっせき}{率|りつ})",
+      "The calculation of annual employee payroll and leave records ({年次|ねんじ}{有給|ゆうきゅう}{休暇|きゅうか}や{給与|きゅうよ}{計算|けいさん}の{正確|せいかく}{性|せい})"
     ],
-    "correctAnswer": "The transmission of non-verbal, intuitive tacit knowledge dependent on casual observation (偶発的観察に依存する直感的な暗黙知の伝達)",
-    "explanation": "The text explains that while explicit knowledge sharing became efficient, \"言語や数値として明文化できない...文脈依存的なニュアンスや不確実な局面における勘どころの伝達は著しく阻害されている\"."
+    "correctAnswer": "The transmission of non-verbal, intuitive tacit knowledge dependent on casual observation ({偶発|ぐうはつ}{的|てき}{観察|かんさつ}に{依存|いぞん}する{直感|ちょっかん}{的|てき}な{暗黙|あんもく}{知|ち}の{伝達|でんたつ})",
+    "explanation": "The text explains that while explicit knowledge sharing became efficient, \"{言語|げんご}や{数値|すうち}として{明文化|めいぶんか}できない...{文脈|ぶんみゃく}{依存|いぞん}{的|てき}なニュアンスや{不|ふ}{確実|かくじつ}な{局面|きょくめん}における{勘|かん}どころの{伝達|でんたつ}は{著|いちじる}しく{阻害|そがい}されている\"."
   },
   {
     "id": "item_n2_star_1",
     "lessonId": "les_n2_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n市民の安全を　＿＿　＿＿　★　＿＿　方針を打ち出した。\n(The municipal government unveiled a policy of conducting thorough inspections prioritizing citizen safety above all else.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\n{市民|しみん}の{安全|あんぜん}を　＿＿　＿＿　★　＿＿　{方針|ほうしん}を{打|う}ち{出|だ}した。\n(The municipal government unveiled a policy of conducting thorough inspections prioritizing citizen safety above all else.)",
     "options": [
-      "1: 最優先に",
-      "2: 考えた",
-      "3: 徹底的な点検を行う",
-      "4: 上で"
+      "1: {最|さい}{優先|ゆうせん}に",
+      "2: {考|かんが}えた",
+      "3: {徹底的|てっていてき}な{点検|てんけん}を{行|おこな}う",
+      "4: {上|うえ}で"
     ],
-    "correctAnswer": "4: 上で",
-    "explanation": "The natural grammatical word order is: 「市民の安全を 最優先に(1) 考えた(2) 上で(4)★ 徹底的な点検を行う(3) 方針を打ち出した。」 Therefore, option 4 (上で) is in the ★ position."
+    "correctAnswer": "4: {上|うえ}で",
+    "explanation": "The natural grammatical word order is: 「{市民|しみん}の{安全|あんぜん}を {最|さい}{優先|ゆうせん}に(1) {考|かんが}えた(2) {上|うえ}で(4)★ {徹底的|てっていてき}な{点検|てんけん}を{行|おこな}う(3) {方針|ほうしん}を{打|う}ち{出|だ}した。」 Therefore, option 4 ({上|じょう}で) is in the ★ position."
   },
   {
     "id": "item_n1_g1_1",
     "lessonId": "les_n1_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「公的な立場にある者がこのような不正行為に関与するとは、言語道断であり、遺憾（　）。」\n(\"For a person in a public position to be involved in such misconduct is outrageous and regrettable to the utmost extreme.\")",
+    "prompt": "Choose the most appropriate expression to fill in the blank:\n\n「{公的|こうてき}な{立場|たちば}にある{者|もの}がこのような{不正|ふせい}{行為|こうい}に{関与|かんよ}するとは、{言語道断|ごんごどうだん}であり、{遺憾|いかん}（　）。」\n(\"For a person in a public position to be involved in such misconduct is outrageous and regrettable to the utmost extreme.\")",
     "options": [
-      "極まりない",
-      "極まり",
-      "を禁じ得ない",
+      "{極|きわ}まりない",
+      "{極|きわ}まり",
+      "を{禁|きん}じ{得|え}ない",
       "まみれである"
     ],
-    "correctAnswer": "極まりない",
-    "explanation": "〜極まりない (kiwamarinai) attaches directly to na-adjectives or nouns (遺憾極まりない, 失礼極まりない) to express an insurmountable, ultimate extreme without any limitation."
+    "correctAnswer": "{極|きわ}まりない",
+    "explanation": "〜{極|きわ}まりない (kiwamarinai) attaches directly to na-adjectives or nouns ({遺憾|いかん}{極|きわ}まりない, {失礼|しつれい}{極|きわ}まりない) to express an insurmountable, ultimate extreme without any limitation."
   },
   {
     "id": "item_n1_g1_2",
     "lessonId": "les_n1_gram_1",
     "itemType": "multiple_choice",
-    "prompt": "Choose the most appropriate expression to complete the sentence:\n\n「世界的なピアニストの来日公演は、東京サントリーホールでの演奏を（　）、全国主要5都市で順次開催された。」\n(\"The world-renowned pianist's Japan tour, starting with the performance at Tokyo Suntory Hall, was held sequentially across five major cities.\")",
+    "prompt": "Choose the most appropriate expression to complete the sentence:\n\n「{世界|せかい}{的|てき}なピアニストの{来日|らいにち}{公演|こうえん}は、{東京|とうきょう}サントリーホールでの{演奏|えんそう}を（　）、{全国|ぜんこく}{主要|しゅよう}5{都市|とし}で{順次|じゅんじ}{開催|かいさい}された。」\n(\"The world-renowned pianist's Japan tour, starting with the performance at Tokyo Suntory Hall, was held sequentially across five major cities.\")",
     "options": [
-      "皮切りに",
-      "限りに",
+      "{皮切|かわき}りに",
+      "{限|かぎ}りに",
       "よそに",
-      "先立って"
+      "{先立|さきだ}って"
     ],
-    "correctAnswer": "皮切りに",
-    "explanation": "〜を皮切りに(して) (o kawakiri ni) expresses that one dynamic event serves as the prominent kickoff leading sequentially to a cascade of subsequent similar actions."
+    "correctAnswer": "{皮切|かわき}りに",
+    "explanation": "〜を{皮切|かわき}りに(して) (o kawakiri ni) expresses that one dynamic event serves as the prominent kickoff leading sequentially to a cascade of subsequent similar actions."
   },
   {
     "id": "item_n1_r1_1",
     "lessonId": "les_n1_read_1",
     "itemType": "multiple_choice",
-    "passageText": "言語決定論の再考とソシュール的記号論の現代的射程\n\nソシュールが喝破した言語記号の恣意性（arbitrariness）は、外界の事物が先在し、それに後天的にラベルが付与されるという素朴実在論的言語観を根底から覆した。我々は言語という分節体系（articulation）を通じて初めて、連続的な混沌たる世界を有意味な分節化された現実として知覚する。サピア＝ウォーフの仮説が極端な言語決定論として一時期批判を浴びたものの、近年の認知言語学的実証研究は、文法範疇が空間認識や事象生起の因果帰属に及ぼす微細な無意識的バイアスを再評価しつつある。我々の認識論的主体性は、言語という媒介項から完全に純化された客観的視座を獲得し得るのか。この問いは、単なる形而上学的好奇心にとどまらず、多文化共生社会における相互主観的合意の限界線を規定する極めて実践的なアポリアである。",
+    "passageText": "{言語|げんご}{決定|けってい}{論|ろん}の{再考|さいこう}とソシュール{的|てき}{記号|きごう}{論|ろん}の{現代|げんだい}{的|てき}{射程|しゃてい}\n\nソシュールが{喝破|かっぱ}した{言語|げんご}{記号|きごう}の{恣意|しい}{性|せい}（arbitrariness）は、{外界|がいかい}の{事物|じぶつ}が{先在|せんざい}し、それに{後天的|こうてんてき}にラベルが{付与|ふよ}されるという{素朴|そぼく}{実在|じつざい}{論|ろん}{的|てき}{言語|げんご}{観|かん}を{根底|こんてい}から{覆|くつがえ}した。{我々|われわれ}は{言語|げんご}という{分節|ぶんせつ}{体系|たいけい}（articulation）を{通|つう}じて{初|はじ}めて、{連続|れんぞく}{的|てき}な{混沌|こんとん}たる{世界|せかい}を{有意|ゆうい}{味|み}な{分節|ぶんせつ}{化|か}された{現実|げんじつ}として{知覚|ちかく}する。サピア＝ウォーフの{仮説|かせつ}が{極端|きょくたん}な{言語|げんご}{決定|けってい}{論|ろん}として{一時期|いちじき}{批判|ひはん}を{浴|あ}びたものの、{近年|きんねん}の{認知|にんち}{言語|げんご}{学|がく}{的|てき}{実証|じっしょう}{研究|けんきゅう}は、{文法|ぶんぽう}{範疇|はんちゅう}が{空間|くうかん}{認識|にんしき}や{事象|じしょう}{生起|せいき}の{因果|いんが}{帰属|きぞく}に{及|およ}ぼす{微細|びさい}な{無意識|むいしき}{的|てき}バイアスを{再|さい}{評価|ひょうか}しつつある。{我々|われわれ}の{認識|にんしき}{論|ろん}{的|てき}{主体性|しゅたいせい}は、{言語|げんご}という{媒介|ばいかい}{項|こう}から{完全|かんぜん}に{純化|じゅんか}された{客観|きゃっかん}{的|てき}{視座|しざ}を{獲得|かくとく}し{得|え}るのか。この{問|と}いは、{単|たん}なる{形而上学|けいじじょうがく}{的|てき}{好奇|こうき}{心|しん}にとどまらず、{多|た}{文化|ぶんか}{共生|きょうせい}{社会|しゃかい}における{相互|そうご}{主観|しゅかん}{的|てき}{合意|ごうい}の{限界|げんかい}{線|せん}を{規定|きてい}する{極|きわ}めて{実践|じっせん}{的|てき}なアポリアである。",
     "prompt": "According to the author, how does Saussure's concept of arbitrariness overturn the naive realist view of language?",
     "options": [
-      "By demonstrating that language is an articulation system through which perceived reality is meaningfully structured, rather than labels affixed to pre-existing objects (外界の事物が先在するのではなく言語の分節体系を通じて初めて現実が知覚されることを示した点)",
-      "By proving that grammatical categories completely imprison the human mind into irreversible solipsism (文法範疇が人間を不可逆的な独我論に幽閉することを証明した点)",
-      "By rejecting any practical necessity for intersubjective consensus in multicultural democracies (多文化共生社会における合意形成の必要性を完全に否定した点)",
-      "By demonstrating that continuous physical chaos can be measured without cognitive bias (物理的混沌が認知バイアスなしに測定可能であることを示した点)"
+      "By demonstrating that language is an articulation system through which perceived reality is meaningfully structured, rather than labels affixed to pre-existing objects ({外界|がいかい}の{事物|じぶつ}が{先|せん}{在|ざい}するのではなく{言語|げんご}の{分節|ぶんせつ}{体系|たいけい}を{通|つう}じて{初|はじ}めて{現実|げんじつ}が{知覚|ちかく}されることを{示|しめ}した{点|てん})",
+      "By proving that grammatical categories completely imprison the human mind into irreversible solipsism ({文法|ぶんぽう}{範疇|はんちゅう}が{人間|にんげん}を{不可逆|ふきゃがく}{的|てき}な{独|どく}{我|わが}{論|ろん}に{幽閉|ゆうへい}することを{証明|しょうめい}した{点|てん})",
+      "By rejecting any practical necessity for intersubjective consensus in multicultural democracies ({多|た}{文化|ぶんか}{共生|きょうせい}{社会|しゃかい}における{合意|ごうい}{形成|けいせい}の{必要|ひつよう}{性|せい}を{完全|かんぜん}に{否定|ひてい}した{点|てん})",
+      "By demonstrating that continuous physical chaos can be measured without cognitive bias ({物理|ぶつり}{的|てき}{混沌|こんとん}が{認知|にんち}バイアスなしに{測定|そくてい}{可能|かのう}であることを{示|しめ}した{点|てん})"
     ],
-    "correctAnswer": "By demonstrating that language is an articulation system through which perceived reality is meaningfully structured, rather than labels affixed to pre-existing objects (外界の事物が先在するのではなく言語の分節体系を通じて初めて現実が知覚されることを示した点)",
-    "explanation": "The passage explicitly clarifies: 「外界の事物が先在し、それに後天的にラベルが付与されるという素朴実在論的言語観を根底から覆した。我々は言語という分節体系（articulation）を通じて初めて、連続的な混沌たる世界を有意味な分節化された現実として知覚する」。"
+    "correctAnswer": "By demonstrating that language is an articulation system through which perceived reality is meaningfully structured, rather than labels affixed to pre-existing objects ({外界|がいかい}の{事物|じぶつ}が{先|せん}{在|ざい}するのではなく{言語|げんご}の{分節|ぶんせつ}{体系|たいけい}を{通|つう}じて{初|はじ}めて{現実|げんじつ}が{知覚|ちかく}されることを{示|しめ}した{点|てん})",
+    "explanation": "The passage explicitly clarifies: 「{外界|がいかい}の{事物|じぶつ}が{先在|せんざい}し、それに{後天的|こうてんてき}にラベルが{付与|ふよ}されるという{素朴|そぼく}{実在|じつざい}{論|ろん}{的|てき}{言語|げんご}{観|かん}を{根底|こんてい}から{覆|くつがえ}した。{我々|われわれ}は{言語|げんご}という{分節|ぶんせつ}{体系|たいけい}（articulation）を{通|つう}じて{初|はじ}めて、{連続|れんぞく}{的|てき}な{混沌|こんとん}たる{世界|せかい}を{有意|ゆうい}{味|み}な{分節|ぶんせつ}{化|か}された{現実|げんじつ}として{知覚|ちかく}する」。"
   },
   {
     "id": "item_n1_star_1",
     "lessonId": "les_n1_exam_star",
     "itemType": "star_drill",
-    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nいかなる　＿＿　＿＿　★　＿＿　許されるものではない。\n(Whatever the justification may be, violent acts suppressing human rights cannot be condoned under any circumstances.)",
+    "prompt": "Rearrange the numbered words to form a correct sentence, then choose the word that goes into the ★ position:\n\nいかなる　＿＿　＿＿　★　＿＿　{許|ゆる}されるものではない。\n(Whatever the justification may be, violent acts suppressing human rights cannot be condoned under any circumstances.)",
     "options": [
-      "1: 名目の下で",
-      "2: 人権を",
-      "3: 侵害する行為は",
+      "1: {名目|めいもく}の{下|もと}で",
+      "2: {人権|じんけん}を",
+      "3: {侵害|しんがい}する{行為|こうい}は",
       "4: あれ"
     ],
-    "correctAnswer": "3: 侵害する行為は",
-    "explanation": "The natural grammatical word order is: 「いかなる 名目の下で(1) あれ(4) 人権を(2) 侵害する行為は(3)★ 許されるものではない。」 (Pattern: いかなる〜であれ = no matter what... it may be). Therefore, option 3 (侵害する行為は) is in the ★ position."
+    "correctAnswer": "3: {侵害|しんがい}する{行為|こうい}は",
+    "explanation": "The natural grammatical word order is: 「いかなる {名目|めいもく}の{下|もと}で(1) あれ(4) {人権|じんけん}を(2) {侵害|しんがい}する{行為|こうい}は(3)★ {許|ゆる}されるものではない。」 (Pattern: いかなる〜であれ = no matter what... it may be). Therefore, option 3 ({侵害|しんがい}する{行為|こうい}は) is in the ★ position."
   }
 ];

@@ -7,6 +7,7 @@ import { SPEAKING_PACKAGES_SEED } from './seeds/speakingSeeds';
 import { LISTENING_PACKAGES_SEED } from './seeds/listeningSeeds';
 import { seedExamPackages, ALL_EXAM_PACKAGES_SEED } from './seeds/examPackageSeeds';
 import { seedWritingPrompts, WRITING_PROMPTS_SEEDS } from './seeds/writingSeeds';
+import { syncJoyoCatalog } from './syncRubyDatasets';
 import {
   CURRICULUM_PILLARS,
   CURRICULUM_UNITS,
@@ -208,6 +209,8 @@ console.log('Seeding Kana vector handwriting datasets (10 seed characters)...');
   console.log('Seeding IELTS writing exam prompts...');
   seedWritingPrompts(db);
   console.log(`Seeded ${WRITING_PROMPTS_SEEDS.length} IELTS writing prompts.`);
+
+  syncJoyoCatalog(db);
 
   console.log('Seeding completed successfully!');
   console.log(`Summary: ${CURRICULUM_PILLARS.length} pillars, ${CURRICULUM_UNITS.length} units, ${CURRICULUM_LESSONS.length} lessons, ${CURRICULUM_EXERCISE_ITEMS.length} exercises, ${KANA_SEEDS.length} kana, ${KANJI_SEEDS.length} kanji, ${SPEAKING_PACKAGES_SEED.length} speaking packages, ${LISTENING_PACKAGES_SEED.length} listening packages, ${ALL_EXAM_PACKAGES_SEED.length} multi-mock exam packages, ${WRITING_PROMPTS_SEEDS.length} writing prompts.`);

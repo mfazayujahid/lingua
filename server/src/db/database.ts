@@ -1,9 +1,24 @@
 // SQLite Database Connection & Schema Definition
 import Database from 'better-sqlite3';
+import fs from 'fs';
 import path from 'path';
 import { WritingPromptRow, WritingSubmissionRow, JapaneseFulltextAttemptRow } from './schema';
 
-const DB_PATH = path.join(__dirname, '../../lingua_mastery.db');
+export function resolveServerRoot(): string {
+  let dir = __dirname;
+  for (let i = 0; i < 6; i++) {
+    const pkgPath = path.join(dir, 'package.json');
+    if (fs.existsSync(pkgPath) && fs.existsSync(path.join(dir, 'src'))) {
+      return dir;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return path.resolve(__dirname, '../..');
+}
+
+const DB_PATH = path.join(resolveServerRoot(), 'lingua_mastery.db');
 
 export const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
@@ -304,6 +319,24 @@ export function initDatabase() {
 
     CREATE INDEX IF NOT EXISTS idx_jp_fulltext_user_scenario
       ON japanese_fulltext_attempts(user_id, scenario_id, mode);
+
+    CREATE TABLE IF NOT EXISTS joyo_kanji (
+      id TEXT PRIMARY KEY,
+      character TEXT NOT NULL UNIQUE,
+      jlpt_level TEXT NOT NULL,
+      grade INTEGER,
+      stroke_count INTEGER NOT NULL,
+      freq INTEGER,
+      primary_radical TEXT,
+      radicals_json TEXT,
+      on_yomi_json TEXT,
+      kun_yomi_json TEXT,
+      meanings_json TEXT,
+      mnemonic_meaning TEXT,
+      mnemonic_reading TEXT,
+      vocabulary_json TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   try {
@@ -316,7 +349,7 @@ export function initDatabase() {
       db.prepare(`
         INSERT OR IGNORE INTO lessons (id, unit_id, title, lesson_type, estimated_minutes, order_index)
         VALUES (?, 'u_n5_vocab_1', ?, 'kanji_writing', 15, ?)
-      `).run('kanji_n5_01_nichi', 'Foundational Daily Kanji (日, 本, 人, etc.)', 2);
+      `).run('kanji_n5_01_nichi', 'Foundational Daily Kanji ({日|にち}, {本|ほん}, {人|じん}, etc.)', 2);
     }
   } catch (e) {
     // Ignore if tables are not yet seeded

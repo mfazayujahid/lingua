@@ -12,6 +12,7 @@ import {
 } from '../types';
 import { roundIELTSBand } from './ielts';
 import { evaluateJLPTResult } from './jlpt';
+import { stripFurigana } from '../../../shared/furigana';
 
 /**
  * Normalizes text for comparison (strips punctuation, trims whitespace, lowercase).
@@ -21,7 +22,7 @@ export function normalizeAnswerToken(ans: string | number | string[] | undefined
   if (Array.isArray(ans)) {
     return ans.map(normalizeAnswerToken).join(' ');
   }
-  return String(ans)
+  return stripFurigana(String(ans))
     .trim()
     .toLowerCase()
     .replace(/^[ivxlcdm0-9a-d]+[\:\.\-\)\s]+/i, '')

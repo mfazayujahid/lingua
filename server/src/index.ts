@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import { initDatabase } from './db/database';
+import { initDatabase, db } from './db/database';
+import { syncRubyDatasets } from './db/syncRubyDatasets';
 import { dashboardRouter } from './routes/dashboard';
 import { curriculumRouter } from './routes/curriculum';
 import { srsRouter } from './routes/srs';
@@ -20,8 +21,9 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
-// Initialize DB schema
+// Initialize DB schema & non-destructively upgrade stale ruby/joyo datasets
 initDatabase();
+syncRubyDatasets(db);
 
 // Health probe
 app.get('/api/health', (req, res) => {

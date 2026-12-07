@@ -9,6 +9,7 @@ import {
   JLPTQuestionEvaluation,
   ExamPackageContent
 } from '../types';
+import { stripFurigana } from '../../../shared/furigana';
 
 /**
  * Normalizes an answer string token for robust matching.
@@ -16,7 +17,7 @@ import {
  */
 export function normalizeToken(val: any): string {
   if (val === undefined || val === null) return '';
-  return String(val)
+  return stripFurigana(String(val))
     .trim()
     .toLowerCase()
     .replace(/^[1-4][:\.\)\s\-]+/i, '')
@@ -46,8 +47,8 @@ export function checkAnswerCorrect(userAns: any, correctAns: any, acceptedAnswer
     return false;
   }
 
-  const uStr = String(userAns).trim();
-  const cStr = String(correctAns).trim();
+  const uStr = stripFurigana(String(userAns)).trim();
+  const cStr = stripFurigana(String(correctAns)).trim();
 
   // 1. Direct index equality (e.g. '1' === '1: はあく' or 2 === 2)
   const uIdx = extractChoiceIndex(userAns);
@@ -73,7 +74,7 @@ export function checkAnswerCorrect(userAns: any, correctAns: any, acceptedAnswer
     for (const acc of acceptedAnswers) {
       const aIdx = extractChoiceIndex(acc);
       if (uIdx && aIdx && uIdx === aIdx) return true;
-      if (uStr.toLowerCase() === String(acc).trim().toLowerCase()) return true;
+      if (uStr.toLowerCase() === stripFurigana(String(acc)).trim().toLowerCase()) return true;
       if (uNorm.length > 0 && normalizeToken(acc) === uNorm) return true;
     }
   }
@@ -121,11 +122,12 @@ export function evaluateJLPTSubmission(
 
     // Determine section category
     let category: 'language_knowledge' | 'reading' | 'listening' = 'language_knowledge';
+    const mondaiTitlePlain = q.mondaiTitleJp ? stripFurigana(q.mondaiTitleJp) : '';
     if (q.sectionCategory === 'language_knowledge' || q.sectionCategory === 'reading' || q.sectionCategory === 'listening') {
       category = q.sectionCategory;
-    } else if (q.sessionNumber === 3 || q.itemType === 'chokai_audio' || (q.mondaiTitleJp && q.mondaiTitleJp.includes('聴解'))) {
+    } else if (q.sessionNumber === 3 || q.itemType === 'chokai_audio' || mondaiTitlePlain.includes('聴解')) {
       category = 'listening';
-    } else if (q.passageId || (q as any).passagePart || (q.mondaiTitleJp && q.mondaiTitleJp.includes('読解'))) {
+    } else if (q.passageId || (q as any).passagePart || mondaiTitlePlain.includes('読解')) {
       category = 'reading';
     }
 
@@ -257,7 +259,7 @@ export function evaluateJLPTSubmission(
   // Pass condition: Total score >= passThreshold AND sectional cutoffs passed
   const overallPassed = scaledScore >= passThreshold && !sectionalCutoffFailed;
 
-  const verdictJp: '合格' | '不合格' = overallPassed ? '合格' : '不合格';
+  const verdictJp: '合格' | '不合格' | '{合格|ごうかく}' | '{不合格|ふごうかく}' = overallPassed ? '{合格|ごうかく}' : '{不合格|ふごうかく}';
   const verdictId: 'LULUS' | 'TIDAK LULUS' = overallPassed ? 'LULUS' : 'TIDAK LULUS';
 
   let cutoffAlertId: string | undefined = undefined;

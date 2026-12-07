@@ -673,7 +673,7 @@ export interface JLPTScoringResult {
   overallPassed: boolean;
   passed?: boolean;
   sectionalCutoffFailed: boolean;
-  verdictJp: '合格' | '不合格';
+  verdictJp: '合格' | '不合格' | '{合格|ごうかく}' | '{不合格|ふごうかく}';
   verdictId: 'LULUS' | 'TIDAK LULUS';
   cutoffAlertId?: string;
   questionEvaluations: JLPTQuestionEvaluation[];
@@ -1090,3 +1090,5 @@ export interface JapaneseFulltextScenarioCompletion {
   attemptsCount: number;
   lastCompletedAt: string | null;
 }
+
+export type { RubySegment } from './furigana';

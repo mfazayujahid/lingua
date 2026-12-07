@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { db } from '../db/database';
 import { rawToIELTSAcademicReadingBand } from '../algorithms/ielts';
 import { evaluateJLPTResult } from '../algorithms/jlpt';
+import { stripFurigana } from '../../../shared/furigana';
 
 export const sessionsRouter = Router();
 
@@ -79,7 +80,7 @@ sessionsRouter.post('/:sessionId/submit', (req: Request, res: Response) => {
 
       totalQuestions++;
       const correctAnswer = JSON.parse(item.correct_answer_json);
-      const isCorrect = String(rawUserAnswer).trim().toLowerCase() === String(correctAnswer).trim().toLowerCase();
+      const isCorrect = stripFurigana(String(rawUserAnswer)).trim().toLowerCase() === stripFurigana(String(correctAnswer)).trim().toLowerCase();
 
       if (isCorrect) correctCount++;
 

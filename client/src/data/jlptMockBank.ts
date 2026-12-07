@@ -1,6 +1,8 @@
 // Authentic 5-Tier JLPT Official Mock Exam Bank & Scoring Utilities (N5 to N1)
 // Conforms to docs/SPEC.md §1-6 and docs/USER_FLOWS.md Scenarios 69-75
 
+import { stripFurigana } from '../../../shared/furigana';
+
 export type JLPTLevelTier = 'n5' | 'n4' | 'n3' | 'n2' | 'n1';
 
 export interface JLPTSessionSpec {
@@ -98,7 +100,7 @@ export interface JLPTDetailedScoreResult {
   passThreshold: number;
   overallPassed: boolean;
   sectionalCutoffFailed: boolean;
-  verdictJp: '合格' | '不合格';
+  verdictJp: '合格' | '不合格' | '{合格|ごうかく}' | '{不合格|ふごうかく}';
   verdictId: 'LULUS' | 'TIDAK LULUS';
   verdictEn: 'PASSED' | 'FAILED';
   cutoffAlertId?: string;
@@ -153,9 +155,9 @@ export const JLPT_LEVEL_SPECS: Record<JLPTLevelTier, JLPTLevelMetadata> = {
     furiganaPolicy: 'full',
     colorAccent: 'emerald',
     sessions: [
-      { sessionNumber: 1, titleJp: '言語知識（文字・語彙）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 20, categories: ['language_knowledge'] },
-      { sessionNumber: 2, titleJp: '言語知識（文法）・読解', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 40, categories: ['language_knowledge', 'reading'] },
-      { sessionNumber: 3, titleJp: '聴解（ちょうかい）', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 30, categories: ['listening'] }
+      { sessionNumber: 1, titleJp: '{言語|げんご}{知識|ちしき}（{文字|もじ}・{語彙|ごい}）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 20, categories: ['language_knowledge'] },
+      { sessionNumber: 2, titleJp: '{言語|げんご}{知識|ちしき}（{文法|ぶんぽう}）・{読解|どっかい}', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 40, categories: ['language_knowledge', 'reading'] },
+      { sessionNumber: 3, titleJp: '{聴解|ちょうかい}', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 30, categories: ['listening'] }
     ]
   },
   n4: {
@@ -174,9 +176,9 @@ export const JLPT_LEVEL_SPECS: Record<JLPTLevelTier, JLPTLevelMetadata> = {
     furiganaPolicy: 'full',
     colorAccent: 'teal',
     sessions: [
-      { sessionNumber: 1, titleJp: '言語知識（文字・語彙）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 25, categories: ['language_knowledge'] },
-      { sessionNumber: 2, titleJp: '言語知識（文法）・読解', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 55, categories: ['language_knowledge', 'reading'] },
-      { sessionNumber: 3, titleJp: '聴解（ちょうかい）', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 35, categories: ['listening'] }
+      { sessionNumber: 1, titleJp: '{言語|げんご}{知識|ちしき}（{文字|もじ}・{語彙|ごい}）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 25, categories: ['language_knowledge'] },
+      { sessionNumber: 2, titleJp: '{言語|げんご}{知識|ちしき}（{文法|ぶんぽう}）・{読解|どっかい}', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 55, categories: ['language_knowledge', 'reading'] },
+      { sessionNumber: 3, titleJp: '{聴解|ちょうかい}', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 35, categories: ['listening'] }
     ]
   },
   n3: {
@@ -194,9 +196,9 @@ export const JLPT_LEVEL_SPECS: Record<JLPTLevelTier, JLPTLevelMetadata> = {
     furiganaPolicy: 'partial',
     colorAccent: 'amber',
     sessions: [
-      { sessionNumber: 1, titleJp: '言語知識（文字・語彙）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 30, categories: ['language_knowledge'] },
-      { sessionNumber: 2, titleJp: '言語知識（文法）・読解', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 70, categories: ['language_knowledge', 'reading'] },
-      { sessionNumber: 3, titleJp: '聴解（ちょうかい）', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 40, categories: ['listening'] }
+      { sessionNumber: 1, titleJp: '{言語|げんご}{知識|ちしき}（{文字|もじ}・{語彙|ごい}）', titleEn: 'Language Knowledge (Kanji/Vocab)', titleId: 'Sesi 1: Huruf & Kosakata', durationMinutes: 30, categories: ['language_knowledge'] },
+      { sessionNumber: 2, titleJp: '{言語|げんご}{知識|ちしき}（{文法|ぶんぽう}）・{読解|どっかい}', titleEn: 'Grammar & Reading (Dokkai)', titleId: 'Sesi 2: Tata Bahasa & Membaca', durationMinutes: 70, categories: ['language_knowledge', 'reading'] },
+      { sessionNumber: 3, titleJp: '{聴解|ちょうかい}', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 3: Menyimak (Chokai)', durationMinutes: 40, categories: ['listening'] }
     ]
   },
   n2: {
@@ -214,8 +216,8 @@ export const JLPT_LEVEL_SPECS: Record<JLPTLevelTier, JLPTLevelMetadata> = {
     furiganaPolicy: 'none',
     colorAccent: 'indigo',
     sessions: [
-      { sessionNumber: 1, titleJp: '言語知識（文字・語彙・文法）・読解', titleEn: 'Integrated Language Knowledge & Reading', titleId: 'Sesi 1: Pengetahuan Bahasa & Membaca', durationMinutes: 105, categories: ['language_knowledge', 'reading'] },
-      { sessionNumber: 2, titleJp: '聴解（ちょうかい）', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 2: Menyimak (Chokai)', durationMinutes: 50, categories: ['listening'] }
+      { sessionNumber: 1, titleJp: '{言語|げんご}{知識|ちしき}（{文字|もじ}・{語彙|ごい}・{文法|ぶんぽう}）・{読解|どっかい}', titleEn: 'Integrated Language Knowledge & Reading', titleId: 'Sesi 1: Pengetahuan Bahasa & Membaca', durationMinutes: 105, categories: ['language_knowledge', 'reading'] },
+      { sessionNumber: 2, titleJp: '{聴解|ちょうかい}', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 2: Menyimak (Chokai)', durationMinutes: 50, categories: ['listening'] }
     ]
   },
   n1: {
@@ -233,8 +235,8 @@ export const JLPT_LEVEL_SPECS: Record<JLPTLevelTier, JLPTLevelMetadata> = {
     furiganaPolicy: 'none',
     colorAccent: 'vermilion',
     sessions: [
-      { sessionNumber: 1, titleJp: '言語知識（文字・語彙・文法）・読解', titleEn: 'Integrated Language Knowledge & Reading', titleId: 'Sesi 1: Pengetahuan Bahasa & Membaca', durationMinutes: 110, categories: ['language_knowledge', 'reading'] },
-      { sessionNumber: 2, titleJp: '聴解（ちょうかい）', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 2: Menyimak (Chokai)', durationMinutes: 60, categories: ['listening'] }
+      { sessionNumber: 1, titleJp: '{言語|げんご}{知識|ちしき}（{文字|もじ}・{語彙|ごい}・{文法|ぶんぽう}）・{読解|どっかい}', titleEn: 'Integrated Language Knowledge & Reading', titleId: 'Sesi 1: Pengetahuan Bahasa & Membaca', durationMinutes: 110, categories: ['language_knowledge', 'reading'] },
+      { sessionNumber: 2, titleJp: '{聴解|ちょうかい}', titleEn: 'Listening Comprehension (Chokai)', titleId: 'Sesi 2: Menyimak (Chokai)', durationMinutes: 60, categories: ['listening'] }
     ]
   }
 };
@@ -245,19 +247,25 @@ const N5_PASSAGES: JLPTPassageItem[] = [
     id: 'n5_pas_1',
     partNumber: 1,
     passageType: 'short',
-    titleJp: '大学の図書館のお知らせ',
+    titleJp: '{大学|だいがく}の{図書館|としょかん}のお{知|し}らせ',
     titleEn: 'University Library Notice',
     titleId: 'Pengumuman Perpustakaan Universitas',
-    textJp: `[1] さくら大学の図書館は、月曜日から金曜日まで午前九時から午後八時まであいています。土曜日と日曜日は午前十時から午後五時までです。\n\n[2] 毎月第一水曜日は休みです。本は一人五さつまで、二週間かりることができます。テストの前の週はとてもこみますから、早めにかりてください。`
+    textJp: `[1] さくら{大学|だいがく}の{図書館|としょかん}は、{月曜日|げつようび}から{金曜日|きんようび}まで{午前|ごぜん}{九|きゅう}{時|じ}から{午後|ごご}{八|はち}{時|じ}まであいています。{土曜日|どようび}と{日曜日|にちようび}は{午前|ごぜん}{十|じゅう}{時|じ}から{午後|ごご}{五|ご}{時|じ}までです。
+
+[2] {毎月|まいつき}{第|だい}{一|いち}{水曜日|すいようび}は{休|やす}みです。{本|ほん}は{一人|ひとり}{五|ご}さつまで、{二|に}{週間|しゅうかん}かりることができます。テストの{前|まえ}の{週|しゅう}はとてもこみますから、{早|はや}めにかりてください。`
   },
   {
     id: 'n5_pas_2',
     partNumber: 2,
     passageType: 'information_retrieval',
-    titleJp: '日本語スピーチ大会の案内',
+    titleJp: '{日本語|にほんご}スピーチ{大会|たいかい}の{案内|あんない}',
     titleEn: 'Japanese Speech Contest Flyer',
     titleId: 'Selebaran Lomba Pidato Bahasa Jepang',
-    textJp: `【日本語スピーチ大会】\n日　時：11月15日（土）13:00〜16:00\n場　所：市民センター 3階 ホール\n参加費：無料（飲み物は各自でお持ちください）\n※ 発表したい人は、10月31日までに受付で申し込んでください。`
+    textJp: `【{日本語|にほんご}スピーチ{大会|たいかい}】
+{日|にち}　{時|じ}：11{月|がつ}15{日|にち}（{土|ど}）13:00〜16:00
+{場|ば}　{所|しょ}：{市民|しみん}センター 3{階|がい} ホール
+{参加|さんか}{費|ひ}：{無料|むりょう}（{飲|の}み{物|もの}は{各自|かくじ}でお{持|も}ちください）
+※ {発表|はっぴょう}したい{人|ひと}は、10{月|がつ}31{日|にち}までに{受付|うけつけ}で{申|もう}し{込|こ}んでください。`
   }
 ];
 
@@ -266,10 +274,13 @@ const N4_PASSAGES: JLPTPassageItem[] = [
     id: 'n4_pas_1',
     partNumber: 1,
     passageType: 'medium',
-    titleJp: 'ゴミの出し方についてのお願い',
+    titleJp: 'ゴミの{出|だ}し{方|かた}についてのお{願|ねが}い',
     titleEn: 'Apartment Waste Disposal Guidelines',
     titleId: 'Panduan Pemilahan Sampah Apartemen',
-    textJp: `[1] 住民のみなさまへ\n最近、ゴミ出しのルールを守らない人が増えています。もえるゴミは火曜日と金曜日の朝八時までに出してください。夜のうちに出すと、カラスがゴミを散らかしてしまいます。\n\n[2] ペットボトルはキャップとラベルをとって、中を水で洗ってから水曜日に出してください。みなさんのご協力をお願いいたします。`
+    textJp: `[1] {住民|じゅうみん}のみなさまへ
+{最近|さいきん}、ゴミ{出|だ}しのルールを{守|まも}らない{人|ひと}が{増|ふ}えています。もえるゴミは{火曜日|かようび}と{金曜日|きんようび}の{朝|あさ}{八|はち}{時|じ}までに{出|だ}してください。{夜|よる}のうちに{出|だ}すと、カラスがゴミを{散|ち}らかしてしまいます。
+
+[2] ペットボトルはキャップとラベルをとって、{中|なか}を{水|みず}で{洗|あら}ってから{水曜日|すいようび}に{出|だ}してください。みなさんのご{協力|きょうりょく}をお{願|ねが}いいたします。`
   }
 ];
 
@@ -278,10 +289,12 @@ const N3_PASSAGES: JLPTPassageItem[] = [
     id: 'n3_pas_1',
     partNumber: 1,
     passageType: 'medium',
-    titleJp: '職場におけるデジタル・デトックスの試み',
+    titleJp: '{職場|しょくば}におけるデジタル・デトックスの{試|こころ}み',
     titleEn: 'Digital Detox Initiatives in the Workplace',
     titleId: 'Inisiatif Detoks Digital di Tempat Kerja',
-    textJp: `[1] スマートフォンの普及により、勤務時間外でも仕事のメールや連絡を確認できる環境が整った。一見すると便利に思えるが、常に仕事から離れられない状態が続くことで、社員の精神的な疲労が蓄積するという問題が指摘されている。\n\n[2] これに対して、午後八時以降の業務連絡を原則として禁止する企業が増えつつある。最初は「急ぎの案件に対応できないのではないか」という懸念の声もあったが、実際には勤務時間内の集中力が高まり、業務効率が向上したという報告が多い。`
+    textJp: `[1] スマートフォンの{普及|ふきゅう}により、{勤務|きんむ}{時間|じかん}{外|がい}でも{仕事|しごと}のメールや{連絡|れんらく}を{確認|かくにん}できる{環境|かんきょう}が{整|ととの}った。{一見|いっけん}すると{便利|べんり}に{思|おも}えるが、{常|つね}に{仕事|しごと}から{離|はな}れられない{状態|じょうたい}が{続|つづ}くことで、{社員|しゃいん}の{精神|せいしん}{的|てき}な{疲労|ひろう}が{蓄積|ちくせき}するという{問題|もんだい}が{指摘|してき}されている。
+
+[2] これに{対|たい}して、{午後|ごご}{八|はち}{時|じ}{以降|いこう}の{業務|ぎょうむ}{連絡|れんらく}を{原則|げんそく}として{禁止|きんし}する{企業|きぎょう}が{増|ふ}えつつある。{最初|さいしょ}は「{急|いそ}ぎの{案件|あんけん}に{対応|たいおう}できないのではないか」という{懸念|けねん}の{声|こえ}もあったが、{実際|じっさい}には{勤務|きんむ}{時間|じかん}{内|ない}の{集中|しゅうちゅう}{力|りょく}が{高|たか}まり、{業務|ぎょうむ}{効率|こうりつ}が{向上|こうじょう}したという{報告|ほうこく}が{多|おお}い。`
   }
 ];
 
@@ -290,20 +303,22 @@ const N2_PASSAGES: JLPTPassageItem[] = [
     id: 'n2_pas_1',
     partNumber: 1,
     passageType: 'long',
-    titleJp: '遠隔勤務における生産性評価と自律的組織運営',
+    titleJp: '{遠隔|えんかく}{勤務|きんむ}における{生産|せいさん}{性|せい}{評価|ひょうか}と{自律|じりつ}{的|てき}{組織|そしき}{運営|うんえい}',
     titleEn: 'Productivity Evaluation & Autonomy in Remote Work',
     titleId: 'Evaluasi Produktivitas Kerja Jarak Jauh & Manajemen Mandiri',
-    textJp: `[1] リモートワークの普及に伴い、多くの企業で労働生産性に関する再評価が進められている。従来の対面型勤務では、オフィスに滞在する時間の長さが暗黙のうちに勤務態度の評価基準とされがちであったが、遠隔勤務環境においては、明確な成果物やタスクの達成度に基づく客観的指標の導入が不可欠となった。\n\n[2] しかしながら、業務効率が向上したと感じる社員がいる一方で、非言語的コミュニケーションの減少により、同僚との協調や偶発的なアイデアの創出が妨げられているとの指摘も根強い。企業が真の生産性向上を果たすためには、単に業務ツールをデジタル化するにとどまらず、組織内の信頼関係と自律的な業務遂行を両立させる新たな評価制度の構築が求められているのである。`
+    textJp: `[1] リモートワークの{普及|ふきゅう}に{伴|ともな}い、{多|おお}くの{企業|きぎょう}で{労働|ろうどう}{生産|せいさん}{性|せい}に{関|かん}する{再|さい}{評価|ひょうか}が{進|すす}められている。{従来|じゅうらい}の{対面|たいめん}{型|がた}{勤務|きんむ}では、オフィスに{滞在|たいざい}する{時間|じかん}の{長|なが}さが{暗黙|あんもく}のうちに{勤務|きんむ}{態度|たいど}の{評価|ひょうか}{基準|きじゅん}とされがちであったが、{遠隔|えんかく}{勤務|きんむ}{環境|かんきょう}においては、{明確|めいかく}な{成果|せいか}{物|ぶつ}やタスクの{達成|たっせい}{度|ど}に{基|もと}づく{客観|きゃっかん}{的|てき}{指標|しひょう}の{導入|どうにゅう}が{不可欠|ふかけつ}となった。
+
+[2] しかしながら、{業務|ぎょうむ}{効率|こうりつ}が{向上|こうじょう}したと{感|かん}じる{社員|しゃいん}がいる{一方|いっぽう}で、{非|ひ}{言語|げんご}{的|てき}コミュニケーションの{減少|げんしょう}により、{同僚|どうりょう}との{協調|きょうちょう}や{偶発|ぐうはつ}{的|てき}なアイデアの{創出|そうしゅつ}が{妨|さまた}げられているとの{指摘|してき}も{根強|ねづよ}い。{企業|きぎょう}が{真|しん}の{生産|せいさん}{性|せい}{向上|こうじょう}を{果|は}たすためには、{単|たん}に{業務|ぎょうむ}ツールをデジタル{化|か}するにとどまらず、{組織|そしき}{内|ない}の{信頼|しんらい}{関係|かんけい}と{自律|じりつ}{的|てき}な{業務|ぎょうむ}{遂行|すいこう}を{両立|りょうりつ}させる{新|あら}たな{評価|ひょうか}{制度|せいど}の{構築|こうちく}が{求|もと}められているのである。`
   },
   {
     id: 'n2_pas_2',
     partNumber: 2,
     passageType: 'comparative',
-    titleJp: '伝統工芸の継承に関する二つの視点（A・B）',
+    titleJp: '{伝統|でんとう}{工芸|こうげい}の{継承|けいしょう}に{関|かん}する{二|ふた}つの{視点|してん}（A・B）',
     titleEn: 'Two Perspectives on Preserving Traditional Crafts (Text A & B)',
     titleId: 'Dua Perspektif Pelestarian Kriya Tradisional (Teks A & B)',
-    textJp: `【文章A】かつて徒弟制度によって守られてきた高度な職人技は、後継者不足により危機に瀕している。都市部の若者が持つ現代的デザイン感覚を取り入れ、海外市場の開拓や異業種とのコラボレーションを推進することこそが、工芸を生き残らせる唯一の道である。`,
-    textB: `【文章B】時代の要請に応じた柔軟な変化は重要だが、単に伝統の形態を現代風・商業的に改変するだけでは、長い歴史の中で培われた技術の本質や精神性が損なわれかねない。素材への敬意と基礎技術の厳格な伝承なくして、真の革新はあり得ないのである。`
+    textJp: `【{文章|ぶんしょう}A】かつて{徒弟|とてい}{制度|せいど}によって{守|まも}られてきた{高度|こうど}な{職人|しょくにん}{技|わざ}は、{後継|こうけい}{者|しゃ}{不足|ふそく}により{危機|きき}に{瀕|ひん}している。{都市|とし}{部|ぶ}の{若者|わかもの}が{持|も}つ{現代|げんだい}{的|てき}デザイン{感覚|かんかく}を{取|と}り{入|い}れ、{海外|かいがい}{市場|しじょう}の{開拓|かいたく}や{異|い}{業種|ぎょうしゅ}とのコラボレーションを{推進|すいしん}することこそが、{工芸|こうげい}を{生|い}き{残|のこ}らせる{唯一|ゆいいつ}の{道|みち}である。`,
+    textB: `【{文章|ぶんしょう}B】{時代|じだい}の{要請|ようせい}に{応|おう}じた{柔軟|じゅうなん}な{変化|へんか}は{重要|じゅうよう}だが、{単|たん}に{伝統|でんとう}の{形態|けいたい}を{現代|げんだい}{風|ふう}・{商業|しょうぎょう}{的|てき}に{改変|かいへん}するだけでは、{長|なが}い{歴史|れきし}の{中|なか}で{培|つちか}われた{技術|ぎじゅつ}の{本質|ほんしつ}や{精神|せいしん}{性|せい}が{損|そこ}なわれかねない。{素材|そざい}への{敬意|けいい}と{基礎|きそ}{技術|ぎじゅつ}の{厳格|げんかく}な{伝承|でんしょう}なくして、{真|しん}の{革新|かくしん}はあり{得|え}ないのである。`
   }
 ];
 
@@ -312,20 +327,22 @@ const N1_PASSAGES: JLPTPassageItem[] = [
     id: 'n1_pas_1',
     partNumber: 1,
     passageType: 'long',
-    titleJp: 'アルゴリズム的最適化と人間の認識論的自律性',
+    titleJp: 'アルゴリズム{的|てき}{最適|さいてき}{化|か}と{人間|にんげん}の{認識|にんしき}{論|ろん}{的|てき}{自律|じりつ}{性|せい}',
     titleEn: 'Algorithmic Optimization and Human Epistemic Autonomy',
     titleId: 'Optimalisasi Algoritmik dan Otonomi Epistemik Manusia',
-    textJp: `[1] 人工知能による推薦システムが日常のあらゆる選択を先取りする現代において、我々が「自らの意志で選んだ」と確信している嗜好や判断は、往々にして過去の行動履歴を統計的に再構成した鏡像に過ぎない。快適さと効率性を極限まで追求する最適化の論理は、偶然の出会いや認知的摩擦を排除することで、思考の均質化を静かに進行させる。\n\n[2] 真の知的主体性を回復するためには、アルゴリズムが提示する最適解を無批判に受容するのではなく、あえて非効率な試行錯誤や異質な他者との対話に身を晒し、自らの判断基準そのものを絶えず相対化する批判的省察が不可欠となるのである。`
+    textJp: `[1] {人工|じんこう}{知能|ちのう}による{推薦|すいせん}システムが{日常|にちじょう}のあらゆる{選択|せんたく}を{先取|さきど}りする{現代|げんだい}において、{我々|われわれ}が「{自|みずか}らの{意志|いし}で{選|えら}んだ」と{確信|かくしん}している{嗜好|しこう}や{判断|はんだん}は、{往々|おうおう}にして{過去|かこ}の{行動|こうどう}{履歴|りれき}を{統計|とうけい}{的|てき}に{再|さい}{構成|こうせい}した{鏡|かがみ}{像|ぞう}に{過|す}ぎない。{快適|かいてき}さと{効率|こうりつ}{性|せい}を{極限|きょくげん}まで{追求|ついきゅう}する{最適|さいてき}{化|か}の{論理|ろんり}は、{偶然|ぐうぜん}の{出会|であ}いや{認知|にんち}{的|てき}{摩擦|まさつ}を{排除|はいじょ}することで、{思考|しこう}の{均質|きんしつ}{化|か}を{静|しず}かに{進行|しんこう}させる。
+
+[2] {真|しん}の{知的|ちてき}{主体性|しゅたいせい}を{回復|かいふく}するためには、アルゴリズムが{提示|ていじ}する{最適|さいてき}{解|かい}を{無|む}{批判|ひはん}に{受容|じゅよう}するのではなく、あえて{非|ひ}{効率|こうりつ}な{試行錯誤|しこうさくご}や{異質|いしつ}な{他者|たしゃ}との{対話|たいわ}に{身|み}を{晒|さら}し、{自|みずか}らの{判断|はんだん}{基準|きじゅん}そのものを{絶|た}えず{相対|そうたい}{化|か}する{批判|ひはん}{的|てき}{省察|せいさつ}が{不可欠|ふかけつ}となるのである。`
   },
   {
     id: 'n1_pas_2',
     partNumber: 2,
     passageType: 'comparative',
-    titleJp: '言語と思考の相関をめぐる比較読解（文章A・文章B）',
+    titleJp: '{言語|げんご}と{思考|しこう}の{相関|そうかん}をめぐる{比較|ひかく}{読解|どっかい}（{文章|ぶんしょう}A・{文章|ぶんしょう}B）',
     titleEn: 'Comparative Reading: Language and Cognition (A & B)',
     titleId: 'Membaca Komparatif: Bahasa dan Kognisi (Teks A & B)',
-    textJp: `【文章A】言語は単なる情報伝達の道具ではなく、人間の世界認識の枠組みそのものを規定する「思考の鋳型」である。語彙体系や文法構造の違いは、話者が事象のどの側面に注意を向けるかを無意識のうちに方向づけており、異言語の習得は世界観の再構築にほかならない。`,
-    textB: `【文章B】言語構造が認知的傾向に影響を及ぼす側面は否定できないものの、言語的決定論は人間の普遍的な概念形成能力を過小評価している。たとえ特定の語彙を欠く言語であっても、話者は文脈や比喩を駆使して同じ論理的・抽象的概念を自在に構築し得るのである。`
+    textJp: `【{文章|ぶんしょう}A】{言語|げんご}は{単|たん}なる{情報|じょうほう}{伝達|でんたつ}の{道具|どうぐ}ではなく、{人間|にんげん}の{世界|せかい}{認識|にんしき}の{枠組|わくぐ}みそのものを{規定|きてい}する「{思考|しこう}の{鋳型|いがた}」である。{語彙|ごい}{体系|たいけい}や{文法|ぶんぽう}{構造|こうぞう}の{違|ちが}いは、{話者|わしゃ}が{事象|じしょう}のどの{側面|そくめん}に{注意|ちゅうい}を{向|む}けるかを{無意識|むいしき}のうちに{方向|ほうこう}づけており、{異|い}{言語|げんご}の{習得|しゅうとく}は{世界|せかい}{観|かん}の{再|さい}{構築|こうちく}にほかならない。`,
+    textB: `【{文章|ぶんしょう}B】{言語|げんご}{構造|こうぞう}が{認知|にんち}{的|てき}{傾向|けいこう}に{影響|えいきょう}を{及|およ}ぼす{側面|そくめん}は{否定|ひてい}できないものの、{言語|げんご}{的|てき}{決定|けってい}{論|ろん}は{人間|にんげん}の{普遍|ふへん}{的|てき}な{概念|がいねん}{形成|けいせい}{能力|のうりょく}を{過小|かしょう}{評価|ひょうか}している。たとえ{特定|とくてい}の{語彙|ごい}を{欠|か}く{言語|げんご}であっても、{話者|わしゃ}は{文脈|ぶんみゃく}や{比喩|ひゆ}を{駆使|くし}して{同|おな}じ{論理|ろんり}{的|てき}・{抽象|ちゅうしょう}{的|てき}{概念|がいねん}を{自在|じざい}に{構築|こうちく}し{得|え}るのである。`
   }
 ];
 
@@ -338,134 +355,134 @@ function buildTierQuestions(tier: JLPTLevelTier, packNumber: number): JLPTQuesti
     return [
       {
         id: `jlpt_n5_p${packNumber}_q1`, questionNumber: 1, sessionNumber: 1, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
+        mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'あしたは 【学校】 へ いきますか。',
-        stimulusText: '学校',
+        prompt: 'あしたは 【{学校|がっこう}】 へ いきますか。',
+        stimulusText: '{学校|がっこう}',
         options: ['1: がっこう', '2: がくこう', '3: かっこう', '4: がっこ'],
         correctAnswer: '1: がっこう',
-        explanation: '「学校」は「がっこう（gakkou）」と読みます。',
-        explanationId: 'Kanji 【学校】 dibaca "gakkou" (sekolah).',
+        explanation: '「{学校|がっこう}」は「がっこう（gakkou）」と{読|よ}みます。',
+        explanationId: 'Kanji 【{学校|がっこう}】 dibaca "gakkou" (sekolah).',
         trapNoteId: 'Hati-hati pada pelafalan geminasi (っ) dan vokal panjang (う).', trapNoteEn: 'Watch out for small tsu and long vowel.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q2`, questionNumber: 2, sessionNumber: 1, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
+        mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'まいにち 【時間】 が ありません。',
-        stimulusText: '時間',
+        prompt: 'まいにち 【{時間|じかん}】 が ありません。',
+        stimulusText: '{時間|じかん}',
         options: ['1: じかん', '2: しがん', '3: しかん', '4: じがん'],
         correctAnswer: '1: じかん',
-        explanation: '「時間」の正しい読み方は「じかん」です。',
-        explanationId: 'Kanji 【時間】 dibaca "jikan" (waktu).'
+        explanation: '「{時間|じかん}」の{正|ただ}しい{読|よ}み{方|かた}は「じかん」です。',
+        explanationId: 'Kanji 【{時間|じかん}】 dibaca "jikan" (waktu).'
       },
       {
         id: `jlpt_n5_p${packNumber}_q3`, questionNumber: 3, sessionNumber: 1, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：表記（ひらがな→漢字）', mondaiTitleId: 'Mondai 2: Penulisan Kanji', mondaiTitleEn: 'Mondai 2: Orthography',
+        mondaiTitleJp: '{問題|もんだい}2：{表記|ひょうき}（ひらがな→{漢字|かんじ}）', mondaiTitleId: 'Mondai 2: Penulisan Kanji', mondaiTitleEn: 'Mondai 2: Orthography',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
         prompt: 'きのうは あめが ふって 【さむかった】 です。',
         stimulusText: 'さむかった',
-        options: ['1: 寒かった', '2: 安かった', '3: 高かった', '4: 暑かった'],
-        correctAnswer: '1: 寒かった',
-        explanation: '「さむい」の漢字は「寒い」です。',
-        explanationId: 'Kata sifat "samui" (dingin) ditulis dengan kanji 【寒い】 -> 寒かった.'
+        options: ['1: {寒|さむ}かった', '2: {安|やす}かった', '3: {高|たか}かった', '4: {暑|あつ}かった'],
+        correctAnswer: '1: {寒|さむ}かった',
+        explanation: '「さむい」の{漢字|かんじ}は「{寒|さむ}い」です。',
+        explanationId: 'Kata sifat "samui" (dingin) ditulis dengan kanji 【{寒|さむ}い】 -> {寒|さむ}かった.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q4`, questionNumber: 4, sessionNumber: 1, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：文脈規定', mondaiTitleId: 'Mondai 3: Kosakata Kontekstual', mondaiTitleEn: 'Mondai 3: Context Vocabulary',
+        mondaiTitleJp: '{問題|もんだい}3：{文脈|ぶんみゃく}{規定|きてい}', mondaiTitleId: 'Mondai 3: Kosakata Kontekstual', mondaiTitleEn: 'Mondai 3: Context Vocabulary',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
         prompt: 'へやが くらいですから、でんきを （　　） ください。',
         options: ['1: つけて', '2: けして', '3: あけて', '4: しめて'],
         correctAnswer: '1: つけて',
-        explanation: '暗いので「電気をつける（menyalakan lampu）」が自然です。',
+        explanation: '{暗|くら}いので「{電気|でんき}をつける（menyalakan lampu）」が{自然|しぜん}です。',
         explanationId: 'Karena ruangan gelap (kurai), tindakan yang tepat adalah menyalakan lampu: 【つけて】 (tsukete).'
       },
       {
         id: `jlpt_n5_p${packNumber}_q5`, questionNumber: 5, sessionNumber: 2, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：文法形式の判断', mondaiTitleId: 'Mondai 1: Tata Bahasa & Partikel', mondaiTitleEn: 'Mondai 1: Grammar Form',
+        mondaiTitleJp: '{問題|もんだい}1：{文法|ぶんぽう}{形式|けいしき}の{判断|はんだん}', mondaiTitleId: 'Mondai 1: Tata Bahasa & Partikel', mondaiTitleEn: 'Mondai 1: Grammar Form',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'わたしは まいあさ バス（　　） 大学へ いきます。',
+        prompt: 'わたしは まいあさ バス（　　） {大学|だいがく}へ いきます。',
         options: ['1: で', '2: を', '3: に', '4: へ'],
         correctAnswer: '1: で',
-        explanation: '交通手段を表すときは助詞「で」を使います。',
+        explanation: '{交通|こうつう}{手段|しゅだん}を{表|あらわ}すときは{助詞|じょし}「で」を{使|つか}います。',
         explanationId: 'Partikel 【で】 (de) digunakan untuk menunjukkan sarana transportasi.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q6`, questionNumber: 6, sessionNumber: 2, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}2：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
         prompt: 'あした _____ _____ _★_ _____ に いきます。',
         scrambledChunks: ['1: としょかんへ', '2: ともだちと', '3: べんきょう', '4: し'],
         starPosition: 3,
         options: ['1: としょかんへ', '2: ともだちと', '3: べんきょう', '4: し'],
         correctAnswer: '3: べんきょう',
-        explanation: '正しい語順：ともだちと(2) としょかんへ(1) べんきょう(3★) し(4) に いきます。',
+        explanation: '{正|ただ}しい{語順|ごじゅん}：ともだちと(2) としょかんへ(1) べんきょう(3★) し(4) に いきます。',
         explanationId: 'Urutan benar: ともだちと (bersama teman) → としょかんへ (ke perpustakaan) → べんきょう (★) → し に いきます (pergi untuk belajar).'
       },
       {
         id: `jlpt_n5_p${packNumber}_q7`, questionNumber: 7, sessionNumber: 2, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}2：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
         prompt: 'この みせの _____ _____ _★_ _____ やすいです。',
         scrambledChunks: ['1: とても', '2: ケーキは', '3: おいしくて', '4: しかも'],
         starPosition: 3,
         options: ['1: とても', '2: ケーキは', '3: おいしくて', '4: しかも'],
         correctAnswer: '3: おいしくて',
-        explanation: '正しい語順：ケーキは(2) とても(1) おいしくて(3★) しかも(4) やすいです。',
+        explanation: '{正|ただ}しい{語順|ごじゅん}：ケーキは(2) とても(1) おいしくて(3★) しかも(4) やすいです。',
         explanationId: 'Urutan sintaksis: この みせの ケーキは(2) → とても(1) → おいしくて(3★) → しかも(4) → やすいです (Kue toko ini sangat enak dan juga murah).'
       },
       {
         id: `jlpt_n5_p${packNumber}_q8`, questionNumber: 8, sessionNumber: 2, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：読解（内容理解）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
+        mondaiTitleJp: '{問題|もんだい}3：{読解|どっかい}（{内容|ないよう}{理解|りかい}）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n5_pas_1',
-        prompt: '土曜日に図書館は何時から何時まであいていますか。',
-        options: ['1: 午前十時から午後五時まで', '2: 午前九時から午後八時まで', '3: 午前十時から午後八時まで', '4: 毎月第一水曜日だけ'],
-        correctAnswer: '1: 午前十時から午後五時まで',
-        explanation: '本文に「土曜日と日曜日は午前十時から午後五時までです」とあります。',
+        prompt: '{土曜日|どようび}に{図書館|としょかん}は{何|なん}{時|じ}から{何|なん}{時|じ}まであいていますか。',
+        options: ['1: {午前|ごぜん}{十|じゅう}{時|じ}から{午後|ごご}{五|ご}{時|じ}まで', '2: {午前|ごぜん}{九|きゅう}{時|じ}から{午後|ごご}{八|はち}{時|じ}まで', '3: {午前|ごぜん}{十|じゅう}{時|じ}から{午後|ごご}{八|はち}{時|じ}まで', '4: {毎月|まいつき}{第|だい}{一|いち}{水曜日|すいようび}だけ'],
+        correctAnswer: '1: {午前|ごぜん}{十|じゅう}{時|じ}から{午後|ごご}{五|ご}{時|じ}まで',
+        explanation: '{本文|ほんぶん}に「{土曜日|どようび}と{日曜日|にちようび}は{午前|ごぜん}{十|じゅう}{時|じ}から{午後|ごご}{五|ご}{時|じ}までです」とあります。',
         explanationId: 'Dalam pengumuman paragraf [1], pada hari Sabtu dan Minggu perpustakaan buka pukul 10:00 pagi hingga 17:00 sore.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q9`, questionNumber: 9, sessionNumber: 2, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：読解（内容理解）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
+        mondaiTitleJp: '{問題|もんだい}3：{読解|どっかい}（{内容|ないよう}{理解|りかい}）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n5_pas_1',
-        prompt: 'この図書館で一度に何さつまで本をかりられますか。また、どのくらいかりられますか。',
-        options: ['1: 五さつまで、二週間', '2: 二さつまで、五週間', '3: 五さつまで、一週間', '4: 十さつまで、二週間'],
-        correctAnswer: '1: 五さつまで、二週間',
-        explanation: '「本は一人五さつまで、二週間かりることができます」と書かれています。',
+        prompt: 'この{図書館|としょかん}で{一|いち}{度|ど}に{何|なに}さつまで{本|ほん}をかりられますか。また、どのくらいかりられますか。',
+        options: ['1: {五|ご}さつまで、{二|に}{週間|しゅうかん}', '2: {二|に}さつまで、{五|ご}{週間|しゅうかん}', '3: {五|ご}さつまで、{一|いち}{週間|しゅうかん}', '4: {十|じゅう}さつまで、{二|に}{週間|しゅうかん}'],
+        correctAnswer: '1: {五|ご}さつまで、{二|に}{週間|しゅうかん}',
+        explanation: '「{本|ほん}は{一人|ひとり}{五|ご}さつまで、{二|に}{週間|しゅうかん}かりることができます」と{書|か}かれています。',
         explanationId: 'Teks paragraf [2] menjelaskan batas peminjaman adalah maksimal 5 buku per orang selama 2 minggu.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q10`, questionNumber: 10, sessionNumber: 2, mondaiNumber: 4,
-        mondaiTitleJp: '問題4：情報検索', mondaiTitleId: 'Mondai 4: Pencarian Informasi (Selebaran)', mondaiTitleEn: 'Mondai 4: Information Retrieval',
+        mondaiTitleJp: '{問題|もんだい}4：{情報|じょうほう}{検索|けんさく}', mondaiTitleId: 'Mondai 4: Pencarian Informasi (Selebaran)', mondaiTitleEn: 'Mondai 4: Information Retrieval',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n5_pas_2',
-        prompt: 'スピーチ大会で発表したい人は、いつまでに申し込みますか。',
-        options: ['1: 10月31日まで', '2: 11月15日まで', '3: 13時まで', '4: 16時まで'],
-        correctAnswer: '1: 10月31日まで',
-        explanation: '案内文の※印に「10月31日までに受付で申し込んでください」と記載されています。',
+        prompt: 'スピーチ{大会|たいかい}で{発表|はっぴょう}したい{人|ひと}は、いつまでに{申|もう}し{込|こ}みますか。',
+        options: ['1: 10{月|がつ}31{日|にち}まで', '2: 11{月|がつ}15{日|にち}まで', '3: 13{時|じ}まで', '4: 16{時|じ}まで'],
+        correctAnswer: '1: 10{月|がつ}31{日|にち}まで',
+        explanation: '{案内|あんない}{文|ぶん}の※{印|しるし}に「10{月|がつ}31{日|にち}までに{受付|うけつけ}で{申|もう}し{込|こ}んでください」と{記載|きさい}されています。',
         explanationId: 'Pada catatan selebaran tertulis pendaftaran peserta pidato paling lambat tanggal 31 Oktober.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q11`, questionNumber: 11, sessionNumber: 3, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：課題理解（聴解）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Tugas', mondaiTitleEn: 'Mondai 1: Task-Based Listening',
+        mondaiTitleJp: '{問題|もんだい}1：{課題|かだい}{理解|りかい}（{聴解|ちょうかい}）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Tugas', mondaiTitleEn: 'Mondai 1: Task-Based Listening',
         sectionCategory: 'listening', itemType: 'chokai_audio',
-        audioSpeakers: '先生と留学生', audioDurationSec: 22,
-        audioScriptJp: '先生：来週のテストに、えんぴつと消しゴムを持ってきてください。辞書は使ってはいけません。ノートもだめです。質問：学生はテストの時、何を持ってきますか。',
-        prompt: '学生は来週のテストに何を持ってきますか。',
-        options: ['1: えんぴつと 消しゴム', '2: えんぴつと 辞書', '3: 消しゴムと ノート', '4: 辞書と ノート'],
-        correctAnswer: '1: えんぴつと 消しゴム',
-        explanation: '先生は「辞書は使ってはいけません。ノートもだめです」と言い、鉛筆と消しゴムだけ持ってくるよう指示しました。',
+        audioSpeakers: '{先生|せんせい}と{留学生|りゅうがくせい}', audioDurationSec: 22,
+        audioScriptJp: '{先生|せんせい}：{来週|らいしゅう}のテストに、えんぴつと{消|け}しゴムを{持|も}ってきてください。{辞書|じしょ}は{使|つか}ってはいけません。ノートもだめです。{質問|しつもん}：{学生|がくせい}はテストの{時|とき}、{何|なに}を{持|も}ってきますか。',
+        prompt: '{学生|がくせい}は{来週|らいしゅう}のテストに{何|なに}を{持|も}ってきますか。',
+        options: ['1: えんぴつと {消|け}しゴム', '2: えんぴつと {辞書|じしょ}', '3: {消|け}しゴムと ノート', '4: {辞書|じしょ}と ノート'],
+        correctAnswer: '1: えんぴつと {消|け}しゴム',
+        explanation: '{先生|せんせい}は「{辞書|じしょ}は{使|つか}ってはいけません。ノートもだめです」と{言|い}い、{鉛筆|えんぴつ}と{消|け}しゴムだけ{持|も}ってくるよう{指示|しじ}しました。',
         explanationId: 'Guru berpesan membawa pensil (enpitsu) dan penghapus (keshigomu). Kamus dan buku catatan dilarang keras.'
       },
       {
         id: `jlpt_n5_p${packNumber}_q12`, questionNumber: 12, sessionNumber: 3, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：即時応答（聴解）', mondaiTitleId: 'Mondai 2: Chokai Respon Cepat', mondaiTitleEn: 'Mondai 2: Quick Response',
+        mondaiTitleJp: '{問題|もんだい}2：{即時|そくじ}{応答|おうとう}（{聴解|ちょうかい}）', mondaiTitleId: 'Mondai 2: Chokai Respon Cepat', mondaiTitleEn: 'Mondai 2: Quick Response',
         sectionCategory: 'listening', itemType: 'chokai_audio',
-        audioSpeakers: '同僚の会話', audioDurationSec: 15,
-        audioScriptJp: '女の人：あ、雨がふってきましたよ。傘を持っていますか。男の人：……。',
-        prompt: '女の人の質問に対する最も適切な返事を選びなさい。',
-        options: ['1: いいえ、持っていません。どうしましょう。', '2: はい、昨日は晴れでした。', '3: ええ、傘はあちらに買いました。', '4: いいえ、雨は好きじゃありません。'],
-        correctAnswer: '1: いいえ、持っていません。どうしましょう。',
-        explanation: '「傘を持っていますか」に対して「いいえ、持っていません」が最も自然な応答です。',
+        audioSpeakers: '{同僚|どうりょう}の{会話|かいわ}', audioDurationSec: 15,
+        audioScriptJp: '{女|おんな}の{人|ひと}：あ、{雨|あめ}がふってきましたよ。{傘|かさ}を{持|も}っていますか。{男|おとこ}の{人|ひと}：……。',
+        prompt: '{女|おんな}の{人|ひと}の{質問|しつもん}に{対|たい}する{最|もっと}も{適切|てきせつ}な{返事|へんじ}を{選|えら}びなさい。',
+        options: ['1: いいえ、{持|も}っていません。どうしましょう。', '2: はい、{昨日|きのう}は{晴|は}れでした。', '3: ええ、{傘|かさ}はあちらに{買|か}いました。', '4: いいえ、{雨|あめ}は{好|す}きじゃありません。'],
+        correctAnswer: '1: いいえ、{持|も}っていません。どうしましょう。',
+        explanation: '「{傘|かさ}を{持|も}っていますか」に{対|たい}して「いいえ、{持|も}っていません」が{最|もっと}も{自然|しぜん}な{応答|おうとう}です。',
         explanationId: 'Pertanyaan "Apakah kamu membawa payung?" paling tepat dijawab "Tidak, saya tidak membawanya. Bagaimana ya."'
       }
     ];
@@ -475,89 +492,89 @@ function buildTierQuestions(tier: JLPTLevelTier, packNumber: number): JLPTQuesti
     return [
       {
         id: `jlpt_n4_p${packNumber}_q1`, questionNumber: 1, sessionNumber: 1, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
+        mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'このきかいは 【特別】 な 使い方をします。',
+        prompt: 'このきかいは 【{特別|とくべつ}】 な {使|つか}い{方|かた}をします。',
         options: ['1: とくべつ', '2: どくべつ', '3: とくぺつ', '4: とっべつ'],
         correctAnswer: '1: とくべつ',
-        explanation: '「特別」は「とくべつ（khusus/spesial）」と読みます。',
-        explanationId: 'Kanji 【特別】 dibaca "tokubetsu" (khusus / spesial).'
+        explanation: '「{特別|とくべつ}」は「とくべつ（khusus/spesial）」と{読|よ}みます。',
+        explanationId: 'Kanji 【{特別|とくべつ}】 dibaca "tokubetsu" (khusus / spesial).'
       },
       {
         id: `jlpt_n4_p${packNumber}_q2`, questionNumber: 2, sessionNumber: 1, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文脈規定', mondaiTitleId: 'Mondai 2: Kosakata Kontekstual', mondaiTitleEn: 'Mondai 2: Contextual Vocab',
+        mondaiTitleJp: '{問題|もんだい}2：{文脈|ぶんみゃく}{規定|きてい}', mondaiTitleId: 'Mondai 2: Kosakata Kontekstual', mondaiTitleEn: 'Mondai 2: Contextual Vocab',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'えきの まえで 友だちに （　　） と、ちょうど でんしゃが 来ました。',
-        options: ['1: 別れた', '2: 出かけた', '3: 始まった', '4: 間に合った'],
-        correctAnswer: '1: 別れた',
-        explanation: '「友だちに別れる（berpisah dengan teman）」が文脈に合います。',
-        explanationId: 'Kata kerja yang tepat setelah partikel に adalah 【別れた】 (berpisah dengan teman tepat saat kereta tiba).'
+        prompt: 'えきの まえで {友|とも}だちに （　　） と、ちょうど でんしゃが {来|き}ました。',
+        options: ['1: {別|わか}れた', '2: {出|で}かけた', '3: {始|はじ}まった', '4: {間|ま}に{合|あ}った'],
+        correctAnswer: '1: {別|わか}れた',
+        explanation: '「{友|とも}だちに{別|わか}れる（berpisah dengan teman）」が{文脈|ぶんみゃく}に{合|あ}います。',
+        explanationId: 'Kata kerja yang tepat setelah partikel に adalah 【{別|わか}れた】 (berpisah dengan teman tepat saat kereta tiba).'
       },
       {
         id: `jlpt_n4_p${packNumber}_q3`, questionNumber: 3, sessionNumber: 2, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：文法（授受表現・敬語）', mondaiTitleId: 'Mondai 1: Tata Bahasa N4', mondaiTitleEn: 'Mondai 1: N4 Grammar',
+        mondaiTitleJp: '{問題|もんだい}1：{文法|ぶんぽう}（{授受|じゅじゅ}{表現|ひょうげん}・{敬語|けいご}）', mondaiTitleId: 'Mondai 1: Tata Bahasa N4', mondaiTitleEn: 'Mondai 1: N4 Grammar',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '先生が わたしの さくぶんを なおして （　　）。',
-        options: ['1: くださいました', '2: あげました', '3: いただきました', '4: 差し上げました'],
+        prompt: '{先生|せんせい}が わたしの さくぶんを なおして （　　）。',
+        options: ['1: くださいました', '2: あげました', '3: いただきました', '4: {差|さ}し{上|あ}げました'],
         correctAnswer: '1: くださいました',
-        explanation: '先生が主語（〜が）なので、尊敬語の「くださる→くださいました」が正解です。',
+        explanation: '{先生|せんせい}が{主語|しゅご}（〜が）なので、{尊敬|そんけい}{語|ご}の「くださる→くださいました」が{正解|せいかい}です。',
         explanationId: 'Karena subjeknya adalah Sensei (guru yang lebih tinggi statusnya) melakukan aksi untuk pembelajar, wajib memakai 【くださいました】.'
       },
       {
         id: `jlpt_n4_p${packNumber}_q4`, questionNumber: 4, sessionNumber: 2, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}2：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
         prompt: 'ねつが あるなら、きょうは _____ _____ _★_ _____ ほうがいいですよ。',
         scrambledChunks: ['1: むりを', '2: はやく', '3: しないで', '4: ねた'],
         starPosition: 3,
         options: ['1: むりを', '2: はやく', '3: しないで', '4: ねた'],
         correctAnswer: '2: はやく',
-        explanation: '語順：むりを(1) しないで(3) はやく(2★) ねた(4) ほうがいいですよ。',
+        explanation: '{語順|ごじゅん}：むりを(1) しないで(3) はやく(2★) ねた(4) ほうがいいですよ。',
         explanationId: 'Urutan benar: むりを (1) しないで (3) [tanpa memaksakan diri] → はやく (2★) [cepat] → ねた (4) ほうがいいですよ.'
       },
       {
         id: `jlpt_n4_p${packNumber}_q5`, questionNumber: 5, sessionNumber: 2, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}2：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
-        prompt: '日本の _____ _____ _★_ _____ に ついて 調べました。',
-        scrambledChunks: ['1: ごみの', '2: 正しい', '3: 分別の', '4: しかた'],
+        prompt: '{日本|にほん}の _____ _____ _★_ _____ に ついて {調|しら}べました。',
+        scrambledChunks: ['1: ごみの', '2: {正|ただ}しい', '3: {分別|ふんべつ}の', '4: しかた'],
         starPosition: 3,
-        options: ['1: ごみの', '2: 正しい', '3: 分別の', '4: しかた'],
-        correctAnswer: '3: 分別の',
-        explanation: '正しい語順：正しい(2) ごみの(1) 分別の(3★) しかた(4) に ついて 調べました。',
-        explanationId: 'Urutan sintaksis: 正しい (2) → ごみの (1) → 分別の (3★) → しかた (4) [cara pemilahan sampah yang benar di Jepang].'
+        options: ['1: ごみの', '2: {正|ただ}しい', '3: {分別|ふんべつ}の', '4: しかた'],
+        correctAnswer: '3: {分別|ふんべつ}の',
+        explanation: '{正|ただ}しい{語順|ごじゅん}：{正|ただ}しい(2) ごみの(1) {分別|ふんべつ}の(3★) しかた(4) に ついて {調|しら}べました。',
+        explanationId: 'Urutan sintaksis: {正|ただ}しい (2) → ごみの (1) → {分別|ふんべつ}の (3★) → しかた (4) [cara pemilahan sampah yang benar di Jepang].'
       },
       {
         id: `jlpt_n4_p${packNumber}_q6`, questionNumber: 6, sessionNumber: 2, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：読解（生活案内）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
+        mondaiTitleJp: '{問題|もんだい}3：{読解|どっかい}（{生活|せいかつ}{案内|あんない}）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n4_pas_1',
-        prompt: 'なぜ夜のうちにゴミを出してはいけませんか。',
-        options: ['1: カラスがゴミを散らかしてしまうから', '2: 火曜日と金曜日だけ回収するから', '3: ペットボトルを洗わないといけないから', '4: 朝八時前に車が通るから'],
-        correctAnswer: '1: カラスがゴミを散らかしてしまうから',
-        explanation: '本文に「夜のうちに出すと、カラスがゴミを散らかしてしまいます」と明記されています。',
+        prompt: 'なぜ{夜|よる}のうちにゴミを{出|だ}してはいけませんか。',
+        options: ['1: カラスがゴミを{散|ち}らかしてしまうから', '2: {火曜日|かようび}と{金曜日|きんようび}だけ{回収|かいしゅう}するから', '3: ペットボトルを{洗|あら}わないといけないから', '4: {朝|あさ}{八|はち}{時|じ}{前|まえ}に{車|くるま}が{通|とお}るから'],
+        correctAnswer: '1: カラスがゴミを{散|ち}らかしてしまうから',
+        explanation: '{本文|ほんぶん}に「{夜|よる}のうちに{出|だ}すと、カラスがゴミを{散|ち}らかしてしまいます」と{明記|めいき}されています。',
         explanationId: 'Dalam paragraf [1], membuang sampah malam hari dilarang karena burung gagak (karasu) akan mengacak-acak sampah.'
       },
       {
         id: `jlpt_n4_p${packNumber}_q7`, questionNumber: 7, sessionNumber: 2, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：読解（生活案内）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
+        mondaiTitleJp: '{問題|もんだい}3：{読解|どっかい}（{生活|せいかつ}{案内|あんない}）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n4_pas_1',
-        prompt: 'ペットボトルを出すとき、何をしなければなりませんか。',
-        options: ['1: キャップとラベルをとって、中を水で洗う', '2: 火曜日の朝八時までに出す', '3: もえるゴミと一緒の袋に入れる', '4: 水で洗わずにそのまま出す'],
-        correctAnswer: '1: キャップとラベルをとって、中を水で洗う',
-        explanation: '「キャップとラベルをとって、中を水で洗ってから水曜日に出してください」と書いてあります。',
+        prompt: 'ペットボトルを{出|だ}すとき、{何|なに}をしなければなりませんか。',
+        options: ['1: キャップとラベルをとって、{中|なか}を{水|みず}で{洗|あら}う', '2: {火曜日|かようび}の{朝|あさ}{八|はち}{時|じ}までに{出|だ}す', '3: もえるゴミと{一緒|いっしょ}の{袋|ふくろ}に{入|い}れる', '4: {水|みず}で{洗|あら}わずにそのまま{出|だ}す'],
+        correctAnswer: '1: キャップとラベルをとって、{中|なか}を{水|みず}で{洗|あら}う',
+        explanation: '「キャップとラベルをとって、{中|なか}を{水|みず}で{洗|あら}ってから{水曜日|すいようび}に{出|だ}してください」と{書|か}いてあります。',
         explanationId: 'Paragraf [2] mewajibkan melepas tutup dan label botol plastik lalu mencuci bagian dalamnya dengan air sebelum dibuang pada hari Rabu.'
       },
       {
         id: `jlpt_n4_p${packNumber}_q8`, questionNumber: 8, sessionNumber: 3, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：ポイント理解（聴解）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Poin Utama', mondaiTitleEn: 'Mondai 1: Key Point Listening',
+        mondaiTitleJp: '{問題|もんだい}1：ポイント{理解|りかい}（{聴解|ちょうかい}）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Poin Utama', mondaiTitleEn: 'Mondai 1: Key Point Listening',
         sectionCategory: 'listening', itemType: 'chokai_audio',
-        audioSpeakers: 'アルバイトの店長と店員', audioDurationSec: 25,
-        audioScriptJp: '店長：すみません、明日のシフトですが、佐藤さんが風邪で休むことになりました。山田さん、午前中から入れますか。山田：すみません、午前は大学の授業があって…。午後二時からなら大丈夫です。店長：わかりました。じゃあ、それでお願いします。',
-        prompt: '山田さんは明日、何時からアルバイトに入りますか。',
-        options: ['1: 午後二時から', '2: 午前中から', '3: 風邪のため休み', '4: 大学の授業の前'],
-        correctAnswer: '1: 午後二時から',
-        explanation: '山田さんは午前中授業があるため「午後二時からなら大丈夫です」と答え、店長が了承しました。',
-        explanationId: 'Yamada memiliki kelas pagi sehingga baru bisa masuk kerja paruh waktu mulai pukul 2 siang (午後二時).'
+        audioSpeakers: 'アルバイトの{店長|てんちょう}と{店員|てんいん}', audioDurationSec: 25,
+        audioScriptJp: '{店長|てんちょう}：すみません、{明日|あした}のシフトですが、{佐藤|さとう}さんが{風邪|かぜ}で{休|やす}むことになりました。{山田|やまだ}さん、{午前中|ごぜんちゅう}から{入|い}れますか。{山田|やまだ}：すみません、{午前|ごぜん}は{大学|だいがく}の{授業|じゅぎょう}があって…。{午後|ごご}{二|に}{時|じ}からなら{大丈夫|だいじょうぶ}です。{店長|てんちょう}：わかりました。じゃあ、それでお{願|ねが}いします。',
+        prompt: '{山田|やまだ}さんは{明日|あした}、{何|なん}{時|じ}からアルバイトに{入|はい}りますか。',
+        options: ['1: {午後|ごご}{二|に}{時|じ}から', '2: {午前中|ごぜんちゅう}から', '3: {風邪|かぜ}のため{休|やす}み', '4: {大学|だいがく}の{授業|じゅぎょう}の{前|まえ}'],
+        correctAnswer: '1: {午後|ごご}{二|に}{時|じ}から',
+        explanation: '{山田|やまだ}さんは{午前中|ごぜんちゅう}{授業|じゅぎょう}があるため「{午後|ごご}{二|に}{時|じ}からなら{大丈夫|だいじょうぶ}です」と{答|こた}え、{店長|てんちょう}が{了承|りょうしょう}しました。',
+        explanationId: 'Yamada memiliki kelas pagi sehingga baru bisa masuk kerja paruh waktu mulai pukul 2 siang ({午後|ごご}{二|に}{時|じ}).'
       }
     ];
   }
@@ -566,66 +583,66 @@ function buildTierQuestions(tier: JLPTLevelTier, packNumber: number): JLPTQuesti
     return [
       {
         id: `jlpt_n3_p${packNumber}_q1`, questionNumber: 1, sessionNumber: 1, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
+        mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji', mondaiTitleEn: 'Mondai 1: Kanji Reading',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '新しいシステムへの 【切り替え】 が無事に完了した。',
+        prompt: '{新|あたら}しいシステムへの 【{切|き}り{替|か}え】 が{無事|ぶじ}に{完了|かんりょう}した。',
         options: ['1: きりかえ', '2: せつりかえ', '3: きりかわり', '4: せつかえ'],
         correctAnswer: '1: きりかえ',
-        explanation: '「切り替える」の名詞形「切り替え」は「きりかえ」と読みます。',
-        explanationId: 'Nomina 【切り替え】 dibaca "kirikae" (peralihan / pergantian sistem).'
+        explanation: '「{切|き}り{替|か}える」の{名詞|めいし}{形|がた}「{切|き}り{替|か}え」は「きりかえ」と{読|よ}みます。',
+        explanationId: 'Nomina 【{切|き}り{替|か}え】 dibaca "kirikae" (peralihan / pergantian sistem).'
       },
       {
         id: `jlpt_n3_p${packNumber}_q2`, questionNumber: 2, sessionNumber: 1, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：言い換え類義', mondaiTitleId: 'Mondai 2: Sinonim & Parafrase', mondaiTitleEn: 'Mondai 2: Paraphrase',
+        mondaiTitleJp: '{問題|もんだい}2：{言|い}い{換|か}え{類義|るいぎ}', mondaiTitleId: 'Mondai 2: Sinonim & Parafrase', mondaiTitleEn: 'Mondai 2: Paraphrase',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '会議の時間が 【変更】 になったので、連絡してください。',
-        options: ['1: 変わった', '2: 決まった', '3: 中止になった', '4: 延びた'],
-        correctAnswer: '1: 変わった',
-        explanation: '「変更になる」は「変わる（berubah）」とほぼ同じ意味です。',
-        explanationId: 'Kata 【変更】 (henkou - perubahan) bersinonim erat dengan 【変わった】 (berubah).'
+        prompt: '{会議|かいぎ}の{時間|じかん}が 【{変更|へんこう}】 になったので、{連絡|れんらく}してください。',
+        options: ['1: {変|か}わった', '2: {決|き}まった', '3: {中止|ちゅうし}になった', '4: {延|の}びた'],
+        correctAnswer: '1: {変|か}わった',
+        explanation: '「{変更|へんこう}になる」は「{変|か}わる（berubah）」とほぼ{同|おな}じ{意味|いみ}です。',
+        explanationId: 'Kata 【{変更|へんこう}】 (henkou - perubahan) bersinonim erat dengan 【{変|か}わった】 (berubah).'
       },
       {
         id: `jlpt_n3_p${packNumber}_q3`, questionNumber: 3, sessionNumber: 2, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：文法判断（対比・逆接）', mondaiTitleId: 'Mondai 1: Tata Bahasa N3', mondaiTitleEn: 'Mondai 1: N3 Grammar',
+        mondaiTitleJp: '{問題|もんだい}1：{文法|ぶんぽう}{判断|はんだん}（{対比|たいひ}・{逆接|ぎゃくせつ}）', mondaiTitleId: 'Mondai 1: Tata Bahasa N3', mondaiTitleEn: 'Mondai 1: N3 Grammar',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '兄はいつも計画的に貯金している（　　）、弟はすぐにお金を使ってしまう。',
-        options: ['1: のに対して', '2: にしたがって', '3: にくらべて', '4: ばかりか'],
-        correctAnswer: '1: のに対して',
-        explanation: '二者間の対照的な性格や行動を述べるため「〜のに対して（sedangkan/berbeda dengan）」を使います。',
-        explanationId: 'Pola 【〜のに対して】 (no ni taishite) digunakan untuk mengontraskan dua hal yang bertolak belakang.'
+        prompt: '{兄|あに}はいつも{計画|けいかく}{的|てき}に{貯金|ちょきん}している（　　）、{弟|おとうと}はすぐにお{金|かね}を{使|つか}ってしまう。',
+        options: ['1: のに{対|たい}して', '2: にしたがって', '3: にくらべて', '4: ばかりか'],
+        correctAnswer: '1: のに{対|たい}して',
+        explanation: '{二|に}{者|しゃ}{間|かん}の{対照|たいしょう}{的|てき}な{性格|せいかく}や{行動|こうどう}を{述|の}べるため「〜のに{対|たい}して（sedangkan/berbeda dengan）」を{使|つか}います。',
+        explanationId: 'Pola 【〜のに{対|たい}して】 (no ni taishite) digunakan untuk mengontraskan dua hal yang bertolak belakang.'
       },
       {
         id: `jlpt_n3_p${packNumber}_q4`, questionNumber: 4, sessionNumber: 2, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}2：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 2: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 2: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
-        prompt: '大切な約束をしたので、どんなに _____ _____ _★_ _____ いかない。',
-        scrambledChunks: ['1: 忙しくても', '2: 今日だけは', '3: 行かない', '4: わけには'],
+        prompt: '{大切|たいせつ}な{約束|やくそく}をしたので、どんなに _____ _____ _★_ _____ いかない。',
+        scrambledChunks: ['1: {忙|いそが}しくても', '2: {今日|きょう}だけは', '3: {行|い}かない', '4: わけには'],
         starPosition: 3,
-        options: ['1: 忙しくても', '2: 今日だけは', '3: 行かない', '4: わけには'],
-        correctAnswer: '3: 行かない',
-        explanation: '正しい語順：忙しくても(1) 今日だけは(2) 行かない(3★) わけには(4) いかない。',
-        explanationId: 'Urutan benar: 忙しくても(1) 今日だけは(2) 行かない(3★) わけには(4) いかない (tidak boleh tidak pergi hari ini).'
+        options: ['1: {忙|いそが}しくても', '2: {今日|きょう}だけは', '3: {行|い}かない', '4: わけには'],
+        correctAnswer: '3: {行|い}かない',
+        explanation: '{正|ただ}しい{語順|ごじゅん}：{忙|いそが}しくても(1) {今日|きょう}だけは(2) {行|い}かない(3★) わけには(4) いかない。',
+        explanationId: 'Urutan benar: {忙|いそが}しくても(1) {今日|きょう}だけは(2) {行|い}かない(3★) わけには(4) いかない (tidak boleh tidak pergi hari ini).'
       },
       {
         id: `jlpt_n3_p${packNumber}_q5`, questionNumber: 5, sessionNumber: 2, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：読解（評論文）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
+        mondaiTitleJp: '{問題|もんだい}3：{読解|どっかい}（{評論|ひょうろん}{文|ぶん}）', mondaiTitleId: 'Mondai 3: Pemahaman Bacaan (Dokkai)', mondaiTitleEn: 'Mondai 3: Reading Comprehension',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n3_pas_1',
-        prompt: '午後八時以降の業務連絡を禁止した結果、どのような効果があったと報告されているか。',
-        options: ['1: 勤務時間内の集中力が高まり、業務効率が向上した', '2: 社員の残業手当が大幅に増加した', '3: 急ぎの案件に全く対応できなくなった', '4: スマートフォンの支給台数が減少した'],
-        correctAnswer: '1: 勤務時間内の集中力が高まり、業務効率が向上した',
-        explanation: '第2段落の最後に「勤務時間内の集中力が高まり、業務効率が向上したという報告が多い」とあります。',
+        prompt: '{午後|ごご}{八|はち}{時|じ}{以降|いこう}の{業務|ぎょうむ}{連絡|れんらく}を{禁止|きんし}した{結果|けっか}、どのような{効果|こうか}があったと{報告|ほうこく}されているか。',
+        options: ['1: {勤務|きんむ}{時間|じかん}{内|ない}の{集中|しゅうちゅう}{力|りょく}が{高|たか}まり、{業務|ぎょうむ}{効率|こうりつ}が{向上|こうじょう}した', '2: {社員|しゃいん}の{残業|ざんぎょう}{手当|てあて}が{大幅|おおはば}に{増加|ぞうか}した', '3: {急|いそ}ぎの{案件|あんけん}に{全|まった}く{対応|たいおう}できなくなった', '4: スマートフォンの{支給|しきゅう}{台数|だいすう}が{減少|げんしょう}した'],
+        correctAnswer: '1: {勤務|きんむ}{時間|じかん}{内|ない}の{集中|しゅうちゅう}{力|りょく}が{高|たか}まり、{業務|ぎょうむ}{効率|こうりつ}が{向上|こうじょう}した',
+        explanation: '{第|だい}2{段落|だんらく}の{最後|さいご}に「{勤務|きんむ}{時間|じかん}{内|ない}の{集中|しゅうちゅう}{力|りょく}が{高|たか}まり、{業務|ぎょうむ}{効率|こうりつ}が{向上|こうじょう}したという{報告|ほうこく}が{多|おお}い」とあります。',
         explanationId: 'Paragraf [2] melaporkan bahwa pelarangan pesan kerja setelah jam 8 malam justru meningkatkan konsentrasi di jam kerja dan efisiensi operasional.'
       },
       {
         id: `jlpt_n3_p${packNumber}_q6`, questionNumber: 6, sessionNumber: 3, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：概要理解（聴解）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Garis Besar', mondaiTitleEn: 'Mondai 1: Listening Gist',
+        mondaiTitleJp: '{問題|もんだい}1：{概要|がいよう}{理解|りかい}（{聴解|ちょうかい}）', mondaiTitleId: 'Mondai 1: Chokai Pemahaman Garis Besar', mondaiTitleEn: 'Mondai 1: Listening Gist',
         sectionCategory: 'listening', itemType: 'chokai_audio',
-        audioSpeakers: 'ラジオ番組のキャスター', audioDurationSec: 28,
-        audioScriptJp: 'キャスター：最近、若者の間で「昭和レトロ」と呼ばれる昔ながらの喫茶店や雑貨が人気を集めています。デジタル化が進む一方で、手触りのある温かみや落ち着いた空間に新鮮さを感じる人が増えているようです。質問：この話のテーマは何ですか。',
-        prompt: 'この話の最も中心的なテーマは何ですか。',
-        options: ['1: 若者の間で昔の文化が再評価されている理由', '2: 若者がスマートフォンを使わなくなった原因', '3: 喫茶店の経営が難しくなっている現状', '4: 最新のデジタル機器の販売動向'],
-        correctAnswer: '1: 若者の間で昔の文化が再評価されている理由',
-        explanation: '「昭和レトロが人気の理由＝手触りの温かみや落ち着いた空間に新鮮さを感じるから」を説明しています。',
+        audioSpeakers: 'ラジオ{番組|ばんぐみ}のキャスター', audioDurationSec: 28,
+        audioScriptJp: 'キャスター：{最近|さいきん}、{若者|わかもの}の{間|ま}で「{昭和|しょうわ}レトロ」と{呼|よ}ばれる{昔|むかし}ながらの{喫茶店|きっさてん}や{雑貨|ざっか}が{人気|にんき}を{集|あつ}めています。デジタル{化|か}が{進|すす}む{一方|いっぽう}で、{手触|てざわ}りのある{温|あたた}かみや{落|お}ち{着|つ}いた{空間|くうかん}に{新鮮|しんせん}さを{感|かん}じる{人|ひと}が{増|ふ}えているようです。{質問|しつもん}：この{話|はなし}のテーマは{何|なに}ですか。',
+        prompt: 'この{話|はなし}の{最|もっと}も{中心|ちゅうしん}{的|てき}なテーマは{何|なに}ですか。',
+        options: ['1: {若者|わかもの}の{間|ま}で{昔|むかし}の{文化|ぶんか}が{再|さい}{評価|ひょうか}されている{理由|りゆう}', '2: {若者|わかもの}がスマートフォンを{使|つか}わなくなった{原因|げんいん}', '3: {喫茶店|きっさてん}の{経営|けいえい}が{難|むずか}しくなっている{現状|げんじょう}', '4: {最新|さいしん}のデジタル{機器|きき}の{販売|はんばい}{動向|どうこう}'],
+        correctAnswer: '1: {若者|わかもの}の{間|ま}で{昔|むかし}の{文化|ぶんか}が{再|さい}{評価|ひょうか}されている{理由|りゆう}',
+        explanation: '「{昭和|しょうわ}レトロが{人気|にんき}の{理由|りゆう}＝{手触|てざわ}りの{温|あたた}かみや{落|お}ち{着|つ}いた{空間|くうかん}に{新鮮|しんせん}さを{感|かん}じるから」を{説明|せつめい}しています。',
         explanationId: 'Siaran tersebut membahas alasan mengapa budaya retro era Showa kembali diminati kalangan anak muda.'
       }
     ];
@@ -635,91 +652,91 @@ function buildTierQuestions(tier: JLPTLevelTier, packNumber: number): JLPTQuesti
     return [
       {
         id: `jlpt_n2_p${packNumber}_q1`, questionNumber: 1, sessionNumber: 1, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji Bisnis', mondaiTitleEn: 'Mondai 1: Kanji Reading',
+        mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Cara Baca Kanji Bisnis', mondaiTitleEn: 'Mondai 1: Kanji Reading',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: 'プロジェクトの現状を正確に 【把握】 する必要がある。',
+        prompt: 'プロジェクトの{現状|げんじょう}を{正確|せいかく}に 【{把握|はあく}】 する{必要|ひつよう}がある。',
         options: ['1: はあく', '2: はかく', '3: ばあく', '4: はけん'],
         correctAnswer: '1: はあく',
-        explanation: '「把握」の正しい読み方は「はあく」です。',
-        explanationId: 'Kanji 【把握】 dibaca "haaku" (memahami secara menyeluruh).'
+        explanation: '「{把握|はあく}」の{正|ただ}しい{読|よ}み{方|かた}は「はあく」です。',
+        explanationId: 'Kanji 【{把握|はあく}】 dibaca "haaku" (memahami secara menyeluruh).'
       },
       {
         id: `jlpt_n2_p${packNumber}_q2`, questionNumber: 2, sessionNumber: 1, mondaiNumber: 2,
-        mondaiTitleJp: '問題2：文脈規定', mondaiTitleId: 'Mondai 2: Kosakata Konteks Formal', mondaiTitleEn: 'Mondai 2: Contextual Vocab',
+        mondaiTitleJp: '{問題|もんだい}2：{文脈|ぶんみゃく}{規定|きてい}', mondaiTitleId: 'Mondai 2: Kosakata Konteks Formal', mondaiTitleEn: 'Mondai 2: Contextual Vocab',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '不公平な待遇を （　　） するために、新たな給与規定が制定された。',
-        options: ['1: 是正', '2: 是認', '3: 妥協', '4: 凌駕'],
-        correctAnswer: '1: 是正',
-        explanation: '不都合や誤りを正しく改めることは「是正（ぜせい）」です。',
-        explanationId: 'Kata yang tepat untuk mengoreksi ketidakadilan adalah 【是正】 (zesei - meremediasi/memperbaiki).'
+        prompt: '{不公平|ふこうへい}な{待遇|たいぐう}を （　　） するために、{新|あら}たな{給与|きゅうよ}{規定|きてい}が{制定|せいてい}された。',
+        options: ['1: {是正|ぜせい}', '2: {是認|ぜにん}', '3: {妥協|だきょう}', '4: {凌駕|りょうが}'],
+        correctAnswer: '1: {是正|ぜせい}',
+        explanation: '{不都合|ふつごう}や{誤|あやま}りを{正|ただ}しく{改|あらた}めることは「{是正|ぜせい}」です。',
+        explanationId: 'Kata yang tepat untuk mengoreksi ketidakadilan adalah 【{是正|ぜせい}】 (zesei - meremediasi/memperbaiki).'
       },
       {
         id: `jlpt_n2_p${packNumber}_q3`, questionNumber: 3, sessionNumber: 1, mondaiNumber: 3,
-        mondaiTitleJp: '問題3：文法形式の判断', mondaiTitleId: 'Mondai 3: Tata Bahasa Lanjut N2', mondaiTitleEn: 'Mondai 3: N2 Grammar',
+        mondaiTitleJp: '{問題|もんだい}3：{文法|ぶんぽう}{形式|けいしき}の{判断|はんだん}', mondaiTitleId: 'Mondai 3: Tata Bahasa Lanjut N2', mondaiTitleEn: 'Mondai 3: N2 Grammar',
         sectionCategory: 'language_knowledge', itemType: 'mcq',
-        prompt: '彼が成功したのは、長年の地道な努力の賜物 （　　）。',
-        options: ['1: にほかならない', '2: に過ぎない', '3: に限らない', '4: を余儀なくされる'],
+        prompt: '{彼|かれ}が{成功|せいこう}したのは、{長年|ながねん}の{地道|じみち}な{努力|どりょく}の{賜物|たまもの} （　　）。',
+        options: ['1: にほかならない', '2: に{過|す}ぎない', '3: に{限|かぎ}らない', '4: を{余儀|よぎ}なくされる'],
         correctAnswer: '1: にほかならない',
-        explanation: '「〜にほかならない」は「まさに〜である（tidak lain adalah）」と強く断定する表現です。',
+        explanation: '「〜にほかならない」は「まさに〜である（tidak lain adalah）」と{強|つよ}く{断定|だんてい}する{表現|ひょうげん}です。',
         explanationId: 'Pola N2 【〜にほかならない】 bermakna penegasan mutlak "tidak lain adalah buah usaha".'
       },
       {
         id: `jlpt_n2_p${packNumber}_q4`, questionNumber: 4, sessionNumber: 1, mondaiNumber: 4,
-        mondaiTitleJp: '問題4：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 4: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 4: Star Reordering (★)',
+        mondaiTitleJp: '{問題|もんだい}4：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 4: Susunan Kalimat (★)', mondaiTitleEn: 'Mondai 4: Star Reordering (★)',
         sectionCategory: 'language_knowledge', itemType: 'star_sentence',
-        prompt: '急な予算削減により、新規計画を _____ _____ _★_ _____ ことになった。',
-        scrambledChunks: ['1: 縮小', '2: せざるを', '3: 得ない', '4: 大幅に'],
+        prompt: '{急|きゅう}な{予算|よさん}{削減|さくげん}により、{新規|しんき}{計画|けいかく}を _____ _____ _★_ _____ ことになった。',
+        scrambledChunks: ['1: {縮小|しゅくしょう}', '2: せざるを', '3: {得|え}ない', '4: {大幅|おおはば}に'],
         starPosition: 3,
-        options: ['1: 大幅に', '2: 縮小', '3: せざるを', '4: 得ない'],
+        options: ['1: {大幅|おおはば}に', '2: {縮小|しゅくしょう}', '3: せざるを', '4: {得|え}ない'],
         correctAnswer: '3: せざるを',
-        explanation: '語順：大幅に(4) 縮小(1) せざるを(2★) 得ない(3) → 大幅に 縮小 せざるを得ない ことになった。',
-        explanationId: 'Urutan sintaksis benar: 大幅に (secara besar-besaran) → 縮小 (penciutan) → せざるを (★) → 得ない (terpaksa dilakukan).'
+        explanation: '{語順|ごじゅん}：{大幅|おおはば}に(4) {縮小|しゅくしょう}(1) せざるを(2★) {得|え}ない(3) → {大幅|おおはば}に {縮小|しゅくしょう} せざるを{得|え}ない ことになった。',
+        explanationId: 'Urutan sintaksis benar: {大幅|おおはば}に (secara besar-besaran) → {縮小|しゅくしょう} (penciutan) → せざるを (★) → {得|え}ない (terpaksa dilakukan).'
       },
       {
         id: `jlpt_n2_p${packNumber}_q5`, questionNumber: 5, sessionNumber: 1, mondaiNumber: 5,
-        mondaiTitleJp: '問題5：読解（論説文）', mondaiTitleId: 'Mondai 5: Pemahaman Bacaan Editorial', mondaiTitleEn: 'Mondai 5: Editorial Reading',
+        mondaiTitleJp: '{問題|もんだい}5：{読解|どっかい}（{論説|ろんせつ}{文|ぶん}）', mondaiTitleId: 'Mondai 5: Pemahaman Bacaan Editorial', mondaiTitleEn: 'Mondai 5: Editorial Reading',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n2_pas_1',
-        prompt: '本文で筆者が最も主張したいことは何か。',
+        prompt: '{本文|ほんぶん}で{筆者|ひっしゃ}が{最|もっと}も{主張|しゅちょう}したいことは{何|なに}か。',
         options: [
-          '1: ツール導入にとどまらず、信頼関係と自律性を両立させた新たな評価制度が必要である。',
-          '2: リモートワークは生産性が確実に劣るため全面廃止すべきである。',
-          '3: 滞在時間の長さのみを基準に評価することが最も客観的である。',
-          '4: 職場のコミュニケーションはすべてチャットツールで完全に代替できる。'
+          '1: ツール{導入|どうにゅう}にとどまらず、{信頼|しんらい}{関係|かんけい}と{自律|じりつ}{性|せい}を{両立|りょうりつ}させた{新|あら}たな{評価|ひょうか}{制度|せいど}が{必要|ひつよう}である。',
+          '2: リモートワークは{生産|せいさん}{性|せい}が{確実|かくじつ}に{劣|おと}るため{全面|ぜんめん}{廃止|はいし}すべきである。',
+          '3: {滞在|たいざい}{時間|じかん}の{長|なが}さのみを{基準|きじゅん}に{評価|ひょうか}することが{最|もっと}も{客観|きゃっかん}{的|てき}である。',
+          '4: {職場|しょくば}のコミュニケーションはすべてチャットツールで{完全|かんぜん}に{代替|だいたい}できる。'
         ],
-        correctAnswer: '1: ツール導入にとどまらず、信頼関係と自律性を両立させた新たな評価制度が必要である。',
-        explanation: '文章末尾の「単に業務ツールをデジタル化するにとどまらず…」に筆者の主張が明示されています。',
+        correctAnswer: '1: ツール{導入|どうにゅう}にとどまらず、{信頼|しんらい}{関係|かんけい}と{自律|じりつ}{性|せい}を{両立|りょうりつ}させた{新|あら}たな{評価|ひょうか}{制度|せいど}が{必要|ひつよう}である。',
+        explanation: '{文章|ぶんしょう}{末尾|まつび}の「{単|たん}に{業務|ぎょうむ}ツールをデジタル{化|か}するにとどまらず…」に{筆者|ひっしゃ}の{主張|しゅちょう}が{明示|めいじ}されています。',
         explanationId: 'Paragraf [2] menyimpulkan bahwa sekadar digitalisasi tidak cukup; perlu sistem evaluasi baru yang menyeimbangkan kepercayaan dan otonomi.'
       },
       {
         id: `jlpt_n2_p${packNumber}_q6`, questionNumber: 6, sessionNumber: 1, mondaiNumber: 6,
-        mondaiTitleJp: '問題6：統合理解（A・B比較読解）', mondaiTitleId: 'Mondai 6: Membaca Komparatif (Teks A & B)', mondaiTitleEn: 'Mondai 6: Comparative Dual-Text',
+        mondaiTitleJp: '{問題|もんだい}6：{統合|とうごう}{理解|りかい}（A・B{比較|ひかく}{読解|どっかい}）', mondaiTitleId: 'Mondai 6: Membaca Komparatif (Teks A & B)', mondaiTitleEn: 'Mondai 6: Comparative Dual-Text',
         sectionCategory: 'reading', itemType: 'mcq', passageId: 'n2_pas_2',
-        prompt: '伝統工芸の継承について、AとBの見解が異なっている点はどれか。',
+        prompt: '{伝統|でんとう}{工芸|こうげい}の{継承|けいしょう}について、AとBの{見解|けんかい}が{異|こと}なっている{点|てん}はどれか。',
         options: [
-          '1: Aは現代的デザインと市場開拓を優先するのに対し、Bは技術の本質と精神性の厳守を重視している。',
-          '2: Aは後継者不足を否定しており、Bは徒弟制度の完全復活を主張している。',
-          '3: AとBはともに海外市場への進出を厳しく批判している。',
-          '4: Aは伝統形態の保存のみを訴え、Bは全面的な商業化を支持している。'
+          '1: Aは{現代|げんだい}{的|てき}デザインと{市場|しじょう}{開拓|かいたく}を{優先|ゆうせん}するのに{対|たい}し、Bは{技術|ぎじゅつ}の{本質|ほんしつ}と{精神|せいしん}{性|せい}の{厳守|げんしゅ}を{重視|じゅうし}している。',
+          '2: Aは{後継|こうけい}{者|しゃ}{不足|ふそく}を{否定|ひてい}しており、Bは{徒弟|とてい}{制度|せいど}の{完全|かんぜん}{復活|ふっかつ}を{主張|しゅちょう}している。',
+          '3: AとBはともに{海外|かいがい}{市場|しじょう}への{進出|しんしゅつ}を{厳|きび}しく{批判|ひはん}している。',
+          '4: Aは{伝統|でんとう}{形態|けいたい}の{保存|ほぞん}のみを{訴|うった}え、Bは{全面|ぜんめん}{的|てき}な{商業|しょうぎょう}{化|か}を{支持|しじ}している。'
         ],
-        correctAnswer: '1: Aは現代的デザインと市場開拓を優先するのに対し、Bは技術の本質と精神性の厳守を重視している。',
-        explanation: 'Aは「現代的デザインや異業種コラボ」を生存の道とし、Bは「単なる現代風・商業的改変」が本質を損なうと警告しています。',
+        correctAnswer: '1: Aは{現代|げんだい}{的|てき}デザインと{市場|しじょう}{開拓|かいたく}を{優先|ゆうせん}するのに{対|たい}し、Bは{技術|ぎじゅつ}の{本質|ほんしつ}と{精神|せいしん}{性|せい}の{厳守|げんしゅ}を{重視|じゅうし}している。',
+        explanation: 'Aは「{現代|げんだい}{的|てき}デザインや{異|い}{業種|ぎょうしゅ}コラボ」を{生存|せいぞん}の{道|みち}とし、Bは「{単|たん}なる{現代|げんだい}{風|ふう}・{商業|しょうぎょう}{的|てき}{改変|かいへん}」が{本質|ほんしつ}を{損|そこ}なうと{警告|けいこく}しています。',
         explanationId: 'Teks A berfokus pada inovasi desain modern dan ekspansi pasar, sementara Teks B memperingatkan agar tidak mengorbankan esensi tradisional demi komersialisasi.'
       },
       {
         id: `jlpt_n2_p${packNumber}_q7`, questionNumber: 7, sessionNumber: 2, mondaiNumber: 1,
-        mondaiTitleJp: '問題1：発話表現・総合理解（聴解）', mondaiTitleId: 'Mondai 1: Chokai Negosiasi Bisnis', mondaiTitleEn: 'Mondai 1: Business Listening',
+        mondaiTitleJp: '{問題|もんだい}1：{発話|はつわ}{表現|ひょうげん}・{総合|そうごう}{理解|りかい}（{聴解|ちょうかい}）', mondaiTitleId: 'Mondai 1: Chokai Negosiasi Bisnis', mondaiTitleEn: 'Mondai 1: Business Listening',
         sectionCategory: 'listening', itemType: 'chokai_audio',
-        audioSpeakers: '部長と企画担当', audioDurationSec: 32,
-        audioScriptJp: '企画：部長、来月の展示会ですが、予算の関係でブースの規模を縮小するしかないでしょうか。部長：いや、集客効果を考えると規模は維持したい。代わりに配布するパンフレットの印刷部数を減らしてコストを調整できないか。企画：承知しました、すぐに見積もりを取り直します。質問：部長はコスト削減のためにどうすることを提案しましたか。',
-        prompt: '部長はコスト削減のためにどうすることを提案しましたか。',
+        audioSpeakers: '{部長|ぶちょう}と{企画|きかく}{担当|たんとう}', audioDurationSec: 32,
+        audioScriptJp: '{企画|きかく}：{部長|ぶちょう}、{来月|らいげつ}の{展示|てんじ}{会|かい}ですが、{予算|よさん}の{関係|かんけい}でブースの{規模|きぼ}を{縮小|しゅくしょう}するしかないでしょうか。{部長|ぶちょう}：いや、{集客|しゅうきゃく}{効果|こうか}を{考|かんが}えると{規模|きぼ}は{維持|いじ}したい。{代|か}わりに{配布|はいふ}するパンフレットの{印刷|いんさつ}{部数|ぶすう}を{減|へ}らしてコストを{調整|ちょうせい}できないか。{企画|きかく}：{承知|しょうち}しました、すぐに{見積|みつ}もりを{取|と}り{直|なお}します。{質問|しつもん}：{部長|ぶちょう}はコスト{削減|さくげん}のためにどうすることを{提案|ていあん}しましたか。',
+        prompt: '{部長|ぶちょう}はコスト{削減|さくげん}のためにどうすることを{提案|ていあん}しましたか。',
         options: [
-          '1: ブースの規模は維持し、パンフレットの印刷部数を減らす',
-          '2: 来月の展示会への出展そのものを中止する',
-          '3: ブースの規模を半分に縮小して費用を抑える',
-          '4: パンフレットの印刷部数を倍増させて宣伝効果を高める'
+          '1: ブースの{規模|きぼ}は{維持|いじ}し、パンフレットの{印刷|いんさつ}{部数|ぶすう}を{減|へ}らす',
+          '2: {来月|らいげつ}の{展示|てんじ}{会|かい}への{出展|しゅってん}そのものを{中止|ちゅうし}する',
+          '3: ブースの{規模|きぼ}を{半分|はんぶん}に{縮小|しゅくしょう}して{費用|ひよう}を{抑|おさ}える',
+          '4: パンフレットの{印刷|いんさつ}{部数|ぶすう}を{倍増|ばいぞう}させて{宣伝|せんでん}{効果|こうか}を{高|たか}める'
         ],
-        correctAnswer: '1: ブースの規模は維持し、パンフレットの印刷部数を減らす',
-        explanation: '部長は「規模は維持したい。代わりにパンフレットの印刷部数を減らして調整できないか」と提案しています。',
+        correctAnswer: '1: ブースの{規模|きぼ}は{維持|いじ}し、パンフレットの{印刷|いんさつ}{部数|ぶすう}を{減|へ}らす',
+        explanation: '{部長|ぶちょう}は「{規模|きぼ}は{維持|いじ}したい。{代|か}わりにパンフレットの{印刷|いんさつ}{部数|ぶすう}を{減|へ}らして{調整|ちょうせい}できないか」と{提案|ていあん}しています。',
         explanationId: 'Kepala divisi meminta mempertahankan ukuran stan pameran, dan menekan biaya dengan mengurangi jumlah cetakan brosur.'
       }
     ];
@@ -729,81 +746,81 @@ function buildTierQuestions(tier: JLPTLevelTier, packNumber: number): JLPTQuesti
   return [
     {
       id: `jlpt_n1_p${packNumber}_q1`, questionNumber: 1, sessionNumber: 1, mondaiNumber: 1,
-      mondaiTitleJp: '問題1：漢字読み', mondaiTitleId: 'Mondai 1: Kanji Tingkat Lanjut N1', mondaiTitleEn: 'Mondai 1: N1 Kanji Reading',
+      mondaiTitleJp: '{問題|もんだい}1：{漢字|かんじ}{読|よ}み', mondaiTitleId: 'Mondai 1: Kanji Tingkat Lanjut N1', mondaiTitleEn: 'Mondai 1: N1 Kanji Reading',
       sectionCategory: 'language_knowledge', itemType: 'mcq',
-      prompt: '両者の見解には埋めがたい 【乖離】 が見られる。',
+      prompt: '{両者|りょうしゃ}の{見解|けんかい}には{埋|う}めがたい 【{乖離|かいり}】 が{見|み}られる。',
       options: ['1: かいり', '2: きり', '3: じょうり', '4: ひり'],
       correctAnswer: '1: かいり',
-      explanation: '「乖離」は「かいり」と読み、食い違うこと・かけ離れることを意味します。',
-      explanationId: 'Kanji N1 【乖離】 dibaca "kairi" (divergensi / kesenjangan pandangan yang lebar).'
+      explanation: '「{乖離|かいり}」は「かいり」と{読|よ}み、{食|く}い{違|ちが}うこと・かけ{離|はな}れることを{意味|いみ}します。',
+      explanationId: 'Kanji N1 【{乖離|かいり}】 dibaca "kairi" (divergensi / kesenjangan pandangan yang lebar).'
     },
     {
       id: `jlpt_n1_p${packNumber}_q2`, questionNumber: 2, sessionNumber: 1, mondaiNumber: 2,
-      mondaiTitleJp: '問題2：文法形式の判断', mondaiTitleId: 'Mondai 2: Tata Bahasa Sastra & Akademik N1', mondaiTitleEn: 'Mondai 2: N1 Grammar',
+      mondaiTitleJp: '{問題|もんだい}2：{文法|ぶんぽう}{形式|けいしき}の{判断|はんだん}', mondaiTitleId: 'Mondai 2: Tata Bahasa Sastra & Akademik N1', mondaiTitleEn: 'Mondai 2: N1 Grammar',
       sectionCategory: 'language_knowledge', itemType: 'mcq',
-      prompt: '長年の研究の成果がこの一冊に集約されていると言っても （　　）。',
-      options: ['1: 過言ではない', '2: 禁じ得ない', '3: やむを得ない', '4: 余儀なくされる'],
-      correctAnswer: '1: 過言ではない',
-      explanation: '「〜と言っても過言ではない」は「〜と言っても言い過ぎではない（tidak berlebihan jika dikatakan...）」を表すN1重要表現です。',
-      explanationId: 'Ungkapan idiomatik N1 【過言ではない】 (kagon de wa nai) berarti "tidak berlebihan untuk dikatakan".'
+      prompt: '{長年|ながねん}の{研究|けんきゅう}の{成果|せいか}がこの{一|いち}{冊|さつ}に{集約|しゅうやく}されていると{言|い}っても （　　）。',
+      options: ['1: {過言|かごん}ではない', '2: {禁|きん}じ{得|え}ない', '3: やむを{得|え}ない', '4: {余儀|よぎ}なくされる'],
+      correctAnswer: '1: {過言|かごん}ではない',
+      explanation: '「〜と{言|い}っても{過言|かごん}ではない」は「〜と{言|い}っても{言|い}い{過|す}ぎではない（tidak berlebihan jika dikatakan...）」を{表|あらわ}すN1{重要|じゅうよう}{表現|ひょうげん}です。',
+      explanationId: 'Ungkapan idiomatik N1 【{過言|かごん}ではない】 (kagon de wa nai) berarti "tidak berlebihan untuk dikatakan".'
     },
     {
       id: `jlpt_n1_p${packNumber}_q3`, questionNumber: 3, sessionNumber: 1, mondaiNumber: 3,
-      mondaiTitleJp: '問題3：文の組み立て（★並べ替え）', mondaiTitleId: 'Mondai 3: Susunan Kalimat Puncak (★)', mondaiTitleEn: 'Mondai 3: Star Reordering (★)',
+      mondaiTitleJp: '{問題|もんだい}3：{文|ぶん}の{組|く}み{立|た}て（★{並|なら}べ{替|か}え）', mondaiTitleId: 'Mondai 3: Susunan Kalimat Puncak (★)', mondaiTitleEn: 'Mondai 3: Star Reordering (★)',
       sectionCategory: 'language_knowledge', itemType: 'star_sentence',
-      prompt: 'その画期的な理論は、発表 _____ _____ _★_ _____ 世界中の研究者の注目を集めた。',
-      scrambledChunks: ['1: 各地で', '2: を皮切りに', '3: たちまち', '4: 熱い議論を呼び'],
+      prompt: 'その{画期的|かっきてき}な{理論|りろん}は、{発表|はっぴょう} _____ _____ _★_ _____ {世界中|せかいじゅう}の{研究|けんきゅう}{者|しゃ}の{注目|ちゅうもく}を{集|あつ}めた。',
+      scrambledChunks: ['1: {各地|かくち}で', '2: を{皮切|かわき}りに', '3: たちまち', '4: {熱|あつ}い{議論|ぎろん}を{呼|よ}び'],
       starPosition: 3,
-      options: ['1: 各地で', '2: を皮切りに', '3: たちまち', '4: 熱い議論を呼び'],
-      correctAnswer: '4: 熱い議論を呼び',
-      explanation: '正しい語順：を皮切りに(2) 各地で(1) 熱い議論を呼び(4★) たちまち(3)。',
-      explanationId: 'Urutan sintaksis: 発表 を皮切りに(2) → 各地で(1) → 熱い議論を呼び(4★) → たちまち(3) (dimulai dari presentasi tersebut, memicu diskusi hangat di berbagai tempat).'
+      options: ['1: {各地|かくち}で', '2: を{皮切|かわき}りに', '3: たちまち', '4: {熱|あつ}い{議論|ぎろん}を{呼|よ}び'],
+      correctAnswer: '4: {熱|あつ}い{議論|ぎろん}を{呼|よ}び',
+      explanation: '{正|ただ}しい{語順|ごじゅん}：を{皮切|かわき}りに(2) {各地|かくち}で(1) {熱|あつ}い{議論|ぎろん}を{呼|よ}び(4★) たちまち(3)。',
+      explanationId: 'Urutan sintaksis: {発表|はっぴょう} を{皮切|かわき}りに(2) → {各地|かくち}で(1) → {熱|あつ}い{議論|ぎろん}を{呼|よ}び(4★) → たちまち(3) (dimulai dari presentasi tersebut, memicu diskusi hangat di berbagai tempat).'
     },
     {
       id: `jlpt_n1_p${packNumber}_q4`, questionNumber: 4, sessionNumber: 1, mondaiNumber: 4,
-      mondaiTitleJp: '問題4：読解（主張理解）', mondaiTitleId: 'Mondai 4: Membaca Kritis Filosofis', mondaiTitleEn: 'Mondai 4: Critical Essay Reading',
+      mondaiTitleJp: '{問題|もんだい}4：{読解|どっかい}（{主張|しゅちょう}{理解|りかい}）', mondaiTitleId: 'Mondai 4: Membaca Kritis Filosofis', mondaiTitleEn: 'Mondai 4: Critical Essay Reading',
       sectionCategory: 'reading', itemType: 'mcq', passageId: 'n1_pas_1',
-      prompt: '筆者がアルゴリズムによる「最適化の論理」に対して抱いている危機感は何か。',
+      prompt: '{筆者|ひっしゃ}がアルゴリズムによる「{最適|さいてき}{化|か}の{論理|ろんり}」に{対|たい}して{抱|だ}いている{危機|きき}{感|かん}は{何|なに}か。',
       options: [
-        '1: 偶然の出会いや認知的摩擦を排除することで、思考の均質化が進み主体性が損なわれること',
-        '2: 統計的計算の速度が遅すぎるため日常の選択に支障が出ること',
-        '3: 推薦システムの維持コストが社会全体の経済成長を阻害すること',
-        '4: 過去の行動履歴が外部に漏洩して法的紛争が増加すること'
+        '1: {偶然|ぐうぜん}の{出会|であ}いや{認知|にんち}{的|てき}{摩擦|まさつ}を{排除|はいじょ}することで、{思考|しこう}の{均質|きんしつ}{化|か}が{進|すす}み{主体性|しゅたいせい}が{損|そこ}なわれること',
+        '2: {統計|とうけい}{的|てき}{計算|けいさん}の{速度|そくど}が{遅|おそ}すぎるため{日常|にちじょう}の{選択|せんたく}に{支障|ししょう}が{出|で}ること',
+        '3: {推薦|すいせん}システムの{維持|いじ}コストが{社会|しゃかい}{全体|ぜんたい}の{経済|けいざい}{成長|せいちょう}を{阻害|そがい}すること',
+        '4: {過去|かこ}の{行動|こうどう}{履歴|りれき}が{外部|がいぶ}に{漏洩|ろうせつ}して{法的|ほうてき}{紛争|ふんそう}が{増加|ぞうか}すること'
       ],
-      correctAnswer: '1: 偶然の出会いや認知的摩擦を排除することで、思考の均質化が進み主体性が損なわれること',
-      explanation: '第1段落に「偶然の出会いや認知的摩擦を排除することで、思考の均質化を静かに進行させる」と明確に論じられています。',
+      correctAnswer: '1: {偶然|ぐうぜん}の{出会|であ}いや{認知|にんち}{的|てき}{摩擦|まさつ}を{排除|はいじょ}することで、{思考|しこう}の{均質|きんしつ}{化|か}が{進|すす}み{主体性|しゅたいせい}が{損|そこ}なわれること',
+      explanation: '{第|だい}1{段落|だんらく}に「{偶然|ぐうぜん}の{出会|であ}いや{認知|にんち}{的|てき}{摩擦|まさつ}を{排除|はいじょ}することで、{思考|しこう}の{均質|きんしつ}{化|か}を{静|しず}かに{進行|しんこう}させる」と{明確|めいかく}に{論|ろん}じられています。',
       explanationId: 'Paragraf [1] mengkritik bahwa optimalisasi menghilangkan friksi kognitif dan pertemuan tak terduga sehingga menyeragamkan pemikiran.'
     },
     {
       id: `jlpt_n1_p${packNumber}_q5`, questionNumber: 5, sessionNumber: 1, mondaiNumber: 5,
-      mondaiTitleJp: '問題5：統合理解（A・B比較読解）', mondaiTitleId: 'Mondai 5: Membaca Komparatif N1 (A & B)', mondaiTitleEn: 'Mondai 5: Comparative Reading',
+      mondaiTitleJp: '{問題|もんだい}5：{統合|とうごう}{理解|りかい}（A・B{比較|ひかく}{読解|どっかい}）', mondaiTitleId: 'Mondai 5: Membaca Komparatif N1 (A & B)', mondaiTitleEn: 'Mondai 5: Comparative Reading',
       sectionCategory: 'reading', itemType: 'mcq', passageId: 'n1_pas_2',
-      prompt: '文章Aと文章Bの主張の相違点として最も適切なものはどれか。',
+      prompt: '{文章|ぶんしょう}Aと{文章|ぶんしょう}Bの{主張|しゅちょう}の{相違|そうい}{点|てん}として{最|もっと}も{適切|てきせつ}なものはどれか。',
       options: [
-        '1: Aは言語構造が思考の枠組みを強く規定すると捉えるが、Bは言語的決定論を退け普遍的思考力を重視している。',
-        '2: Aは比喩の重要性を主張しているが、Bは語彙数のみが思考を決めるとしている。',
-        '3: Aは異言語学習を無意味だと断じ、Bは多言語教育の義務化を提案している。',
-        '4: AとBはともに、言語は単なる客観的伝達ツールに過ぎない点で一致している。'
+        '1: Aは{言語|げんご}{構造|こうぞう}が{思考|しこう}の{枠組|わくぐ}みを{強|つよ}く{規定|きてい}すると{捉|とら}えるが、Bは{言語|げんご}{的|てき}{決定|けってい}{論|ろん}を{退|しりぞ}け{普遍|ふへん}{的|てき}{思考|しこう}{力|りょく}を{重視|じゅうし}している。',
+        '2: Aは{比喩|ひゆ}の{重要|じゅうよう}{性|せい}を{主張|しゅちょう}しているが、Bは{語彙|ごい}{数|すう}のみが{思考|しこう}を{決|き}めるとしている。',
+        '3: Aは{異|い}{言語|げんご}{学習|がくしゅう}を{無意味|むいみ}だと{断|だん}じ、Bは{多言|たげん}{語|ご}{教育|きょういく}の{義務|ぎむ}{化|か}を{提案|ていあん}している。',
+        '4: AとBはともに、{言語|げんご}は{単|たん}なる{客観|きゃっかん}{的|てき}{伝達|でんたつ}ツールに{過|す}ぎない{点|てん}で{一致|いっち}している。'
       ],
-      correctAnswer: '1: Aは言語構造が思考の枠組みを強く規定すると捉えるが、Bは言語的決定論を退け普遍的思考力を重視している。',
-      explanation: 'Aは相対性・思考の鋳型を主張し、Bは言語的決定論（過小評価）に対して普遍的概念形成能力を強調しています。',
+      correctAnswer: '1: Aは{言語|げんご}{構造|こうぞう}が{思考|しこう}の{枠組|わくぐ}みを{強|つよ}く{規定|きてい}すると{捉|とら}えるが、Bは{言語|げんご}{的|てき}{決定|けってい}{論|ろん}を{退|しりぞ}け{普遍|ふへん}{的|てき}{思考|しこう}{力|りょく}を{重視|じゅうし}している。',
+      explanation: 'Aは{相対|そうたい}{性|せい}・{思考|しこう}の{鋳型|いがた}を{主張|しゅちょう}し、Bは{言語|げんご}{的|てき}{決定|けってい}{論|ろん}（{過小|かしょう}{評価|ひょうか}）に{対|たい}して{普遍|ふへん}{的|てき}{概念|がいねん}{形成|けいせい}{能力|のうりょく}を{強調|きょうちょう}しています。',
       explanationId: 'Teks A mendukung relativitas bahasa sebagai cetakan pikiran, sedangkan Teks B menolak determinisme linguistik dan menekankan kapasitas kognitif universal.'
     },
     {
       id: `jlpt_n1_p${packNumber}_q6`, questionNumber: 6, sessionNumber: 2, mondaiNumber: 1,
-      mondaiTitleJp: '問題1：統合理解（聴解・複数話者）', mondaiTitleId: 'Mondai 1: Chokai Diskusi Kritis', mondaiTitleEn: 'Mondai 1: Multi-Speaker Listening',
+      mondaiTitleJp: '{問題|もんだい}1：{統合|とうごう}{理解|りかい}（{聴解|ちょうかい}・{複数|ふくすう}{話者|わしゃ}）', mondaiTitleId: 'Mondai 1: Chokai Diskusi Kritis', mondaiTitleEn: 'Mondai 1: Multi-Speaker Listening',
       sectionCategory: 'listening', itemType: 'chokai_audio',
-      audioSpeakers: '司会者・教授A・教授B', audioDurationSec: 36,
-      audioScriptJp: '司会：都市の再開発において、歴史的建造物をどう扱うべきでしょうか。教授A：老朽化した建物の維持費は自治体の財政を圧迫しています。耐震性に優れた最新ビルへ建て替え、経済的活力を生み出すべきです。教授B：しかし一度失われた街の記憶や景観は二度と戻らない。外観を保存しつつ内部を補強するリノベーションこそ、都市のブランド価値を高める投資になります。質問：教授Bの主張として正しいものはどれか。',
-      prompt: '歴史的建造物の再開発について、教授Bはどのように主張しているか。',
+      audioSpeakers: '{司会|しかい}{者|しゃ}・{教授|きょうじゅ}A・{教授|きょうじゅ}B', audioDurationSec: 36,
+      audioScriptJp: '{司会|しかい}：{都市|とし}の{再|さい}{開発|かいはつ}において、{歴史|れきし}{的|てき}{建造|けんぞう}{物|ぶつ}をどう{扱|あつか}うべきでしょうか。{教授|きょうじゅ}A：{老朽|ろうきゅう}{化|か}した{建物|たてもの}の{維持|いじ}{費|ひ}は{自治体|じちたい}の{財政|ざいせい}を{圧迫|あっぱく}しています。{耐震|たいしん}{性|せい}に{優|すぐ}れた{最新|さいしん}ビルへ{建|た}て{替|か}え、{経済|けいざい}{的|てき}{活力|かつりょく}を{生|う}み{出|だ}すべきです。{教授|きょうじゅ}B：しかし{一度|いちど}{失|うしな}われた{街|まち}の{記憶|きおく}や{景観|けいかん}は{二度|にど}と{戻|もど}らない。{外観|がいかん}を{保存|ほぞん}しつつ{内部|ないぶ}を{補強|ほきょう}するリノベーションこそ、{都市|とし}のブランド{価値|かち}を{高|たか}める{投資|とうし}になります。{質問|しつもん}：{教授|きょうじゅ}Bの{主張|しゅちょう}として{正|ただ}しいものはどれか。',
+      prompt: '{歴史|れきし}{的|てき}{建造|けんぞう}{物|ぶつ}の{再|さい}{開発|かいはつ}について、{教授|きょうじゅ}Bはどのように{主張|しゅちょう}しているか。',
       options: [
-        '1: 外観を保存しながら内部を改修する手法が長期的な都市価値を高める。',
-        '2: 財政負担を軽減するためにすべての旧建築物を撤去すべきである。',
-        '3: 経済的活力よりも新築高層ビルの建築速度を最優先すべきである。',
-        '4: 歴史的景観の保存は自治体の予算上、完全に不可能である。'
+        '1: {外観|がいかん}を{保存|ほぞん}しながら{内部|ないぶ}を{改修|かいしゅう}する{手法|しゅほう}が{長期|ちょうき}{的|てき}な{都市|とし}{価値|かち}を{高|たか}める。',
+        '2: {財政|ざいせい}{負担|ふたん}を{軽減|けいげん}するためにすべての{旧|きゅう}{建築|けんちく}{物|ぶつ}を{撤去|てっきょ}すべきである。',
+        '3: {経済|けいざい}{的|てき}{活力|かつりょく}よりも{新築|しんちく}{高層|こうそう}ビルの{建築|けんちく}{速度|そくど}を{最|さい}{優先|ゆうせん}すべきである。',
+        '4: {歴史|れきし}{的|てき}{景観|けいかん}の{保存|ほぞん}は{自治体|じちたい}の{予算|よさん}{上|じょう}、{完全|かんぜん}に{不可能|ふかのう}である。'
       ],
-      correctAnswer: '1: 外観を保存しながら内部を改修する手法が長期的な都市価値を高める。',
-      explanation: '教授Bは「外観を保存しつつ内部を補強するリノベーションこそ、都市のブランド価値を高める投資になる」と述べています。',
+      correctAnswer: '1: {外観|がいかん}を{保存|ほぞん}しながら{内部|ないぶ}を{改修|かいしゅう}する{手法|しゅほう}が{長期|ちょうき}{的|てき}な{都市|とし}{価値|かち}を{高|たか}める。',
+      explanation: '{教授|きょうじゅ}Bは「{外観|がいかん}を{保存|ほぞん}しつつ{内部|ないぶ}を{補強|ほきょう}するリノベーションこそ、{都市|とし}のブランド{価値|かち}を{高|たか}める{投資|とうし}になる」と{述|の}べています。',
       explanationId: 'Profesor B berargumen bahwa renovasi yang melestarikan fasad eksterior sambil memperkuat interior justru merupakan investasi nilai kota jangka panjang.'
     }
   ];
@@ -833,7 +850,7 @@ export function getJLPTMockPackage(levelCode: string, packNumber: number = 1): J
     packNumber,
     titleEn: `${spec.label} Official Simulation Pack ${packNumber}`,
     titleId: `Simulasi Resmi ${spec.label} Paket ${packNumber}`,
-    titleJp: `日本語能力試験 ${tier.toUpperCase()} 模擬試験 第${packNumber}回`,
+    titleJp: `{日本語|にほんご}{能力|のうりょく}{試験|しけん} ${tier.toUpperCase()} {模擬|もぎ}{試験|しけん} {第|だい}${packNumber}{回|かい}`,
     thematicFocusEn: spec.subtitleEn,
     thematicFocusId: spec.subtitleId,
     totalDurationMinutes: spec.totalDurationMinutes,
@@ -865,9 +882,11 @@ export function evaluateJLPTSubmissionLocally(
 
   const evaluations = pkg.questions.map(q => {
     const userAns = answers[q.questionNumber] || '';
-    const normUser = userAns.replace(/^[0-9]+[\:\.\s]+/, '').trim();
-    const normCorrect = String(q.correctAnswer).replace(/^[0-9]+[\:\.\s]+/, '').trim();
-    const isCorrect = Boolean(userAns) && (userAns === q.correctAnswer || normUser === normCorrect);
+    const strippedUser = stripFurigana(userAns);
+    const strippedCorrect = stripFurigana(String(q.correctAnswer));
+    const normUser = strippedUser.replace(/^[0-9]+[\:\.\s]+/, '').trim();
+    const normCorrect = strippedCorrect.replace(/^[0-9]+[\:\.\s]+/, '').trim();
+    const isCorrect = Boolean(userAns) && (strippedUser === strippedCorrect || normUser === normCorrect);
 
     if (q.sectionCategory === 'language_knowledge') {
       lkTotal++;
@@ -949,7 +968,7 @@ export function evaluateJLPTSubmissionLocally(
       passThreshold: pkg.passThresholdScore,
       overallPassed,
       sectionalCutoffFailed,
-      verdictJp: overallPassed ? '合格' : '不合格',
+      verdictJp: overallPassed ? '{合格|ごうかく}' : '{不合格|ふごうかく}',
       verdictId: overallPassed ? 'LULUS' : 'TIDAK LULUS',
       verdictEn: overallPassed ? 'PASSED' : 'FAILED',
       cutoffAlertId,
@@ -1001,7 +1020,7 @@ export function evaluateJLPTSubmissionLocally(
       passThreshold: pkg.passThresholdScore,
       overallPassed,
       sectionalCutoffFailed,
-      verdictJp: overallPassed ? '合格' : '不合格',
+      verdictJp: overallPassed ? '{合格|ごうかく}' : '{不合格|ふごうかく}',
       verdictId: overallPassed ? 'LULUS' : 'TIDAK LULUS',
       verdictEn: overallPassed ? 'PASSED' : 'FAILED',
       cutoffAlertId,

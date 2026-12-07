@@ -18,11 +18,11 @@
     "recommendedLessons": [
       {
         "id": "les_n5_vocab_1",
-        "title": "Kana & Kanji Foundation: 日・本・人 (Vector Stroke Practice)",
+        "title": "Kana & Kanji Foundation: {日|にち}・{本|ほん}・{人|じん} (Vector Stroke Practice)",
         "lesson_type": "kanji_writing",
         "estimated_minutes": 20,
         "orderIndex": 1,
-        "unit_title": "Unit 1: Foundation Kana & Radical Strokes (仮名と部首)",
+        "unit_title": "Unit 1: Foundation Kana & Radical Strokes ({仮名|かめい}と{部首|ぶしゅ})",
         "pillar_title": "Language Knowledge: Kanji & Vocabulary"
       },
       {
@@ -40,7 +40,7 @@
         "lesson_type": "listening_comprehension",
         "estimated_minutes": 15,
         "orderIndex": 1,
-        "unit_title": "Unit 1: Task-Based Daily Dialogues (課題理解・生活会話)",
+        "unit_title": "Unit 1: Task-Based Daily Dialogues ({課題|かだい}{理解|りかい}・{生活|せいかつ}{会話|かいわ})",
         "pillar_title": "Listening Comprehension"
       }
     ]
@@ -70,8 +70,8 @@
           "units": [
             {
               "id": "u_n5_vocab_1",
-              "title": "Unit 1: Foundation Kana & Radical Strokes (仮名と部首)",
-              "description": "Hitsujun stroke order, kana calligraphy vectors, and foundational radicals for 日, 本, 人.",
+              "title": "Unit 1: Foundation Kana & Radical Strokes ({仮名|かめい}と{部首|ぶしゅ})",
+              "description": "Hitsujun stroke order, kana calligraphy vectors, and foundational radicals for {日|にち}, {本|ほん}, {人|じん}.",
               "orderIndex": 1,
               "lessons": [
                 {
@@ -88,7 +88,7 @@
                 },
                 {
                   "id": "les_n5_vocab_1",
-                  "title": "Kana & Kanji Foundation: 日・本・人 (Vector Stroke Practice)",
+                  "title": "Kana & Kanji Foundation: {日|にち}・{本|ほん}・{人|じん} (Vector Stroke Practice)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 20,
                   "orderIndex": 1,
@@ -100,7 +100,7 @@
                 },
                 {
                   "id": "kanji_n5_01_nichi",
-                  "title": "Foundational Daily Kanji (日, 本, 人, etc.)",
+                  "title": "Foundational Daily Kanji ({日|にち}, {本|ほん}, {人|じん}, etc.)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 15,
                   "orderIndex": 2,
@@ -142,7 +142,7 @@
             },
             {
               "id": "u_n5_gram_2",
-              "title": "Unit 2: Case Particles & Verb Predicates (格助詞と動詞述語)",
+              "title": "Unit 2: Case Particles & Verb Predicates ({格|かく}{助詞|じょし}と{動詞|どうし}{述語|じゅつご})",
               "description": "Transitive actions with を, destinations with へ/に, action locations with で, and temporal limits から/まで.",
               "orderIndex": 2,
               "lessons": [
@@ -162,7 +162,7 @@
             },
             {
               "id": "u_n5_gram_3",
-              "title": "Unit 3: Adjectives & Requests (形容詞と〜てください)",
+              "title": "Unit 3: Adjectives & Requests ({形容詞|けいようし}と〜てください)",
               "description": "Past & negative conjugations of い/な adjectives and polite requests with 〜てください.",
               "orderIndex": 3,
               "lessons": [
@@ -182,7 +182,7 @@
             },
             {
               "id": "u_n5_read_1",
-              "title": "Unit 4: Authentic Life Notices & Bulletins (生活通知・掲示)",
+              "title": "Unit 4: Authentic Life Notices & Bulletins ({生活|せいかつ}{通知|つうち}・{掲示|けいじ})",
               "description": "Short notices for campus tea parties, library hours, and community Japanese language classes.",
               "orderIndex": 4,
               "lessons": [
@@ -202,7 +202,7 @@
             },
             {
               "id": "u_n5_exam_1",
-              "title": "Unit 5: Official Star Reordering & Syntax Verification (語順スター総合実戦演習)",
+              "title": "Unit 5: Official Star Reordering & Syntax Verification ({語順|ごじゅん}スター{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
               "description": "JLPT N5 syntax validation puzzles isolating critical grammar connectors at the star position.",
               "orderIndex": 5,
               "lessons": [
@@ -230,7 +230,7 @@
           "units": [
             {
               "id": "u_n5_listen_1",
-              "title": "Unit 1: Task-Based Daily Dialogues (課題理解・生活会話)",
+              "title": "Unit 1: Task-Based Daily Dialogues ({課題|かだい}{理解|りかい}・{生活|せいかつ}{会話|かいわ})",
               "description": "Extracting essential times, locations, and actions in conversational Japanese.",
               "orderIndex": 1,
               "lessons": [
@@ -276,13 +276,13 @@
           "units": [
             {
               "id": "u_n4_vocab_1",
-              "title": "Unit 1: Essential Society Kanji (会社・言葉・食事)",
-              "description": "Stroke order and daily compound collocations for 会社, 計画, 言葉, 飲食.",
+              "title": "Unit 1: Essential Society Kanji ({会社|かいしゃ}・{言葉|ことば}・{食事|しょくじ})",
+              "description": "Stroke order and daily compound collocations for {会社|かいしゃ}, {計画|けいかく}, {言葉|ことば}, {飲食|いんしょく}.",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n4_vocab_1",
-                  "title": "Kanji Writing: 会・社・言 (Stroke Practice)",
+                  "title": "Kanji Writing: {会|かい}・{社|しゃ}・{言|げん} (Stroke Practice)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 20,
                   "orderIndex": 1,
@@ -304,13 +304,13 @@
           "units": [
             {
               "id": "u_n4_gram_1",
-              "title": "Unit 1: Potential Verbs (可能動詞: 書ける・話せる)",
+              "title": "Unit 1: Potential Verbs ({可能|かのう}{動詞|どうし}: {書|か}ける・{話|はな}せる)",
               "description": "Morphological transformation from dictionary verbs into potential form and particle shift (を → が).",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n4_gram_1",
-                  "title": "Grammar Drill 1: Potential Verbs (書ける・話せる・泳げる)",
+                  "title": "Grammar Drill 1: Potential Verbs ({書|か}ける・{話|はな}せる・{泳|およ}げる)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 20,
                   "orderIndex": 1,
@@ -324,7 +324,7 @@
             },
             {
               "id": "u_n4_gram_2",
-              "title": "Unit 2: Benefactives of Giving & Receiving (授受動詞: てあげる・てもらう・てくれる)",
+              "title": "Unit 2: Benefactives of Giving & Receiving ({授受|じゅじゅ}{動詞|どうし}: てあげる・てもらう・てくれる)",
               "description": "Direction of social favors and relational deference in everyday interactions.",
               "orderIndex": 2,
               "lessons": [
@@ -344,7 +344,7 @@
             },
             {
               "id": "u_n4_read_1",
-              "title": "Unit 3: Daily Life Information Retrieval (生活情報読解)",
+              "title": "Unit 3: Daily Life Information Retrieval ({生活|せいかつ}{情報|じょうほう}{読解|どっかい})",
               "description": "Extracting rules from residential garbage sorting schedules and dental clinic holiday notices.",
               "orderIndex": 3,
               "lessons": [
@@ -364,7 +364,7 @@
             },
             {
               "id": "u_n4_exam_1",
-              "title": "Unit 4: Official N4 Syntax & Star Practice Exam (N4総合実戦演習)",
+              "title": "Unit 4: Official N4 Syntax & Star Practice Exam (N4{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
               "description": "Comprehensive compound sentence ordering and condition clause verification.",
               "orderIndex": 4,
               "lessons": [
@@ -392,7 +392,7 @@
           "units": [
             {
               "id": "u_n4_listen_1",
-              "title": "Unit 1: Workplace Action Instructions (職場の指示と準備)",
+              "title": "Unit 1: Workplace Action Instructions ({職場|しょくば}の{指示|しじ}と{準備|じゅんび})",
               "description": "Sequential task comprehension, meeting room preparation, and priority sequencing.",
               "orderIndex": 1,
               "lessons": [
@@ -438,13 +438,13 @@
           "units": [
             {
               "id": "u_n3_vocab_1",
-              "title": "Unit 1: Intermediate Kanji Compounds (政策・契約・改善)",
-              "description": "Stroke structure and abstract societal vocabulary for 政策, 契約, 改善, 傾向.",
+              "title": "Unit 1: Intermediate Kanji Compounds ({政策|せいさく}・{契約|けいやく}・{改善|かいぜん})",
+              "description": "Stroke structure and abstract societal vocabulary for {政策|せいさく}, {契約|けいやく}, {改善|かいぜん}, {傾向|けいこう}.",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n3_vocab_1",
-                  "title": "Kanji Writing: 対・面・政 (Stroke Practice)",
+                  "title": "Kanji Writing: {対|たい}・{面|めん}・{政|せい} (Stroke Practice)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 25,
                   "orderIndex": 1,
@@ -466,13 +466,13 @@
           "units": [
             {
               "id": "u_n3_gram_1",
-              "title": "Unit 1: Contrast Patterns (対比表現: に対して vs 反面 vs に比べて)",
-              "description": "Nuanced distinctions between objective comparison (に対して) and dual-sided traits (反面).",
+              "title": "Unit 1: Contrast Patterns ({対比|たいひ}{表現|ひょうげん}: に{対|たい}して vs {反面|はんめん} vs に{比|くら}べて)",
+              "description": "Nuanced distinctions between objective comparison (に{対|たい}して) and dual-sided traits ({反面|はんめん}).",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n3_gram_1",
-                  "title": "Grammar Drill 1: Contrast Markers (に対して vs 反面 vs に比べて)",
+                  "title": "Grammar Drill 1: Contrast Markers (に{対|たい}して vs {反面|はんめん} vs に{比|くら}べて)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 25,
                   "orderIndex": 1,
@@ -486,13 +486,13 @@
             },
             {
               "id": "u_n3_gram_2",
-              "title": "Unit 2: Conjectural Modality & Causal Relations (わけがない・に違いない・せいで)",
+              "title": "Unit 2: Conjectural Modality & Causal Relations (わけがない・に{違|ちが}いない・せいで)",
               "description": "Logical certainty, impossibility, and subjective causation.",
               "orderIndex": 2,
               "lessons": [
                 {
                   "id": "les_n3_gram_2",
-                  "title": "Grammar Drill 2: Conjectural Modality (わけがない・に違いない・せいで)",
+                  "title": "Grammar Drill 2: Conjectural Modality (わけがない・に{違|ちが}いない・せいで)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 25,
                   "orderIndex": 2,
@@ -506,7 +506,7 @@
             },
             {
               "id": "u_n3_read_1",
-              "title": "Unit 3: Work Reform Editorial & Autonomy (論説・ワークライフバランス)",
+              "title": "Unit 3: Work Reform Editorial & Autonomy ({論説|ろんせつ}・ワークライフバランス)",
               "description": "Expository text examining flextime systems, telework boundaries, and employee self-regulation.",
               "orderIndex": 3,
               "lessons": [
@@ -526,7 +526,7 @@
             },
             {
               "id": "u_n3_exam_1",
-              "title": "Unit 4: Official N3 Intermediate Syntax Exam (N3語順・文法検証演習)",
+              "title": "Unit 4: Official N3 Intermediate Syntax Exam (N3{語順|ごじゅん}・{文法|ぶんぽう}{検証|けんしょう}{演習|えんしゅう})",
               "description": "Authentic N3 star drills evaluating discourse transitions and evaluative particles.",
               "orderIndex": 4,
               "lessons": [
@@ -554,7 +554,7 @@
           "units": [
             {
               "id": "u_n3_listen_1",
-              "title": "Unit 1: Multi-Speaker Campaign Dialogue (会議と合意形成)",
+              "title": "Unit 1: Multi-Speaker Campaign Dialogue ({会議|かいぎ}と{合意|ごうい}{形成|けいせい})",
               "description": "Tracking conflicting viewpoints, compromise solutions, and final promotional deadlines.",
               "orderIndex": 1,
               "lessons": [
@@ -600,13 +600,13 @@
           "units": [
             {
               "id": "u_n2_vocab_1",
-              "title": "Unit 1: Business & Analytical Kanji (把握・契約・概況)",
-              "description": "Complex analytical stroke paths and professional idioms for 把握, 概況, 遵守.",
+              "title": "Unit 1: Business & Analytical Kanji ({把握|はあく}・{契約|けいやく}・{概況|がいきょう})",
+              "description": "Complex analytical stroke paths and professional idioms for {把握|はあく}, {概況|がいきょう}, {遵守|じゅんしゅ}.",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n2_vocab_1",
-                  "title": "Kanji Writing: 把・握・契 (Stroke Practice)",
+                  "title": "Kanji Writing: {把|は}・{握|あく}・{契|けい} (Stroke Practice)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 25,
                   "orderIndex": 1,
@@ -628,13 +628,13 @@
           "units": [
             {
               "id": "u_n2_gram_1",
-              "title": "Unit 1: High Modality (にほかならない・余儀なくされる)",
-              "description": "Definitive assertion (にほかならない) and forced passive actions (余儀なくされる).",
+              "title": "Unit 1: High Modality (にほかならない・{余儀|よぎ}なくされる)",
+              "description": "Definitive assertion (にほかならない) and forced passive actions ({余儀|よぎ}なくされる).",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n2_gram_1",
-                  "title": "Grammar Drill 1: High Modality (にほかならない・余儀なくされる)",
+                  "title": "Grammar Drill 1: High Modality (にほかならない・{余儀|よぎ}なくされる)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 30,
                   "orderIndex": 1,
@@ -648,13 +648,13 @@
             },
             {
               "id": "u_n2_gram_2",
-              "title": "Unit 2: Discourse Prepositions (を契機に・に基づいて・をめぐって)",
+              "title": "Unit 2: Discourse Prepositions (を{契機|けいき}に・に{基|もと}づいて・をめぐって)",
               "description": "Connecting organizational catalysts, statutory bases, and widespread public debates.",
               "orderIndex": 2,
               "lessons": [
                 {
                   "id": "les_n2_gram_2",
-                  "title": "Grammar Drill 2: Discourse Prepositions (を契機に・に基づいて・をめぐって)",
+                  "title": "Grammar Drill 2: Discourse Prepositions (を{契機|けいき}に・に{基|もと}づいて・をめぐって)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 30,
                   "orderIndex": 2,
@@ -668,7 +668,7 @@
             },
             {
               "id": "u_n2_read_1",
-              "title": "Unit 3: Tacit Knowledge & Remote Management (暗黙知と組織論説)",
+              "title": "Unit 3: Tacit Knowledge & Remote Management ({暗黙|あんもく}{知|ち}と{組織|そしき}{論説|ろんせつ})",
               "description": "High-level business editorial analyzing Polanyi's tacit knowledge transfer during remote work.",
               "orderIndex": 3,
               "lessons": [
@@ -688,7 +688,7 @@
             },
             {
               "id": "u_n2_exam_1",
-              "title": "Unit 4: Official N2 Business & Academic Syntax Exam (N2総合実戦演習)",
+              "title": "Unit 4: Official N2 Business & Academic Syntax Exam (N2{総合|そうごう}{実戦|じっせん}{演習|えんしゅう})",
               "description": "Advanced sentence construction assessing complex subordinate clause embeddings.",
               "orderIndex": 4,
               "lessons": [
@@ -716,7 +716,7 @@
           "units": [
             {
               "id": "u_n2_listen_1",
-              "title": "Unit 1: Enterprise System Modernization Strategy (基幹システム刷新会議)",
+              "title": "Unit 1: Enterprise System Modernization Strategy ({基幹|きかん}システム{刷新|さっしん}{会議|かいぎ})",
               "description": "Executive dialogue tracking legacy infrastructure deprecation risks and cloud migration milestones.",
               "orderIndex": 1,
               "lessons": [
@@ -762,13 +762,13 @@
           "units": [
             {
               "id": "u_n1_vocab_1",
-              "title": "Unit 1: Advanced Nuance Kanji (示唆・緻密・脆弱)",
-              "description": "Stroke dynamics for sophisticated scholarly kanji: 示唆, 緻密, 脆弱, 俯瞰.",
+              "title": "Unit 1: Advanced Nuance Kanji ({示唆|しさ}・{緻密|ちみつ}・{脆弱|ぜいじゃく})",
+              "description": "Stroke dynamics for sophisticated scholarly kanji: {示唆|しさ}, {緻密|ちみつ}, {脆弱|ぜいじゃく}, {俯瞰|ふかん}.",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n1_vocab_1",
-                  "title": "Kanji Writing: 示・唆・緻 (Stroke Practice)",
+                  "title": "Kanji Writing: {示|し}・{唆|さ}・{緻|ち} (Stroke Practice)",
                   "lessonType": "kanji_writing",
                   "estimatedMinutes": 30,
                   "orderIndex": 1,
@@ -790,13 +790,13 @@
           "units": [
             {
               "id": "u_n1_gram_1",
-              "title": "Unit 1: Extreme Registers (極まりない・皮切りに・んばかりに)",
+              "title": "Unit 1: Extreme Registers ({極|きわ}まりない・{皮切|かわき}りに・んばかりに)",
               "description": "Classical and high-literary nuances expressing insurmountable extremes and dramatic inaugurations.",
               "orderIndex": 1,
               "lessons": [
                 {
                   "id": "les_n1_gram_1",
-                  "title": "Grammar Drill 1: Extreme Registers (極まりない・皮切りに・んばかりに)",
+                  "title": "Grammar Drill 1: Extreme Registers ({極|きわ}まりない・{皮切|かわき}りに・んばかりに)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 35,
                   "orderIndex": 1,
@@ -810,13 +810,13 @@
             },
             {
               "id": "u_n1_gram_2",
-              "title": "Unit 2: Normative Restraint & Philosophical Modality (を禁じ得ない・であれ・と相まって)",
-              "description": "Uncontrollable emotional overflow (を禁じ得ない) and universal conditionality (であれ).",
+              "title": "Unit 2: Normative Restraint & Philosophical Modality (を{禁|きん}じ{得|え}ない・であれ・と{相|あい}まって)",
+              "description": "Uncontrollable emotional overflow (を{禁|きん}じ{得|え}ない) and universal conditionality (であれ).",
               "orderIndex": 2,
               "lessons": [
                 {
                   "id": "les_n1_gram_2",
-                  "title": "Grammar Drill 2: Normative Restraint (を禁じ得ない・であれ・と相まって)",
+                  "title": "Grammar Drill 2: Normative Restraint (を{禁|きん}じ{得|え}ない・であれ・と{相|あい}まって)",
                   "lessonType": "grammar_lesson",
                   "estimatedMinutes": 35,
                   "orderIndex": 2,
@@ -830,7 +830,7 @@
             },
             {
               "id": "u_n1_read_1",
-              "title": "Unit 3: Philosophy of Language & Epistemology (言語決定論と記号論)",
+              "title": "Unit 3: Philosophy of Language & Epistemology ({言語|げんご}{決定|けってい}{論|ろん}と{記号|きごう}{論|ろん})",
               "description": "Rigorous scholarly critique evaluating the Sapir-Whorf hypothesis against contemporary cognitive science.",
               "orderIndex": 3,
               "lessons": [
@@ -850,7 +850,7 @@
             },
             {
               "id": "u_n1_exam_1",
-              "title": "Unit 4: Official N1 Mastery Syntax Exam (N1最高峰語順総合演習)",
+              "title": "Unit 4: Official N1 Mastery Syntax Exam (N1{最高峰|さいこうほう}{語順|ごじゅん}{総合|そうごう}{演習|えんしゅう})",
               "description": "Supreme-level sentence structuring demanding mastery of historical and formal Japanese syntax.",
               "orderIndex": 4,
               "lessons": [
@@ -878,7 +878,7 @@
           "units": [
             {
               "id": "u_n1_listen_1",
-              "title": "Unit 1: AI Ethics & Epistemic Agency Symposium (自律的意思決定と認識的主体性)",
+              "title": "Unit 1: AI Ethics & Epistemic Agency Symposium ({自律|じりつ}{的|てき}{意思|いし}{決定|けってい}と{認識|にんしき}{的|てき}{主体性|しゅたいせい})",
               "description": "Unscripted keynote debate analyzing moral responsibility in autonomous agent networks.",
               "orderIndex": 1,
               "lessons": [
@@ -2846,14 +2846,19 @@
         "mnemonicReading": "On'yomi phonetic association [じゅう]: Picture someone chanting \"じゅう\" while remembering \"Ten\".",
         "vocabulary": [
           {
-            "compound": "十学",
-            "reading": "じゅうがく",
-            "meaning": "study / science of ten"
+            "compound": "十分",
+            "reading": "じゅうぶん",
+            "meaning": "sufficient, enough"
           },
           {
-            "compound": "大十",
-            "reading": "だいじゅう",
-            "meaning": "great / major ten"
+            "compound": "十月",
+            "reading": "じゅうがつ",
+            "meaning": "October"
+          },
+          {
+            "compound": "二十歳",
+            "reading": "はたち",
+            "meaning": "twenty years old"
           }
         ]
       },
@@ -2927,14 +2932,19 @@
         "mnemonicReading": "On'yomi phonetic association [きゅう]: Picture someone chanting \"きゅう\" while remembering \"Nine\".",
         "vocabulary": [
           {
-            "compound": "九学",
-            "reading": "きゅうがく",
-            "meaning": "study / science of nine"
+            "compound": "九月",
+            "reading": "くがつ",
+            "meaning": "September"
           },
           {
-            "compound": "大九",
-            "reading": "だいきゅう",
-            "meaning": "great / major nine"
+            "compound": "九日",
+            "reading": "ここのか",
+            "meaning": "9th day of the month"
+          },
+          {
+            "compound": "九州",
+            "reading": "きゅうしゅう",
+            "meaning": "Kyushu"
           }
         ]
       },
@@ -2971,12 +2981,17 @@
           {
             "compound": "入学",
             "reading": "にゅうがく",
-            "meaning": "study / science of enter"
+            "meaning": "school admission"
           },
           {
-            "compound": "大入",
-            "reading": "だいにゅう",
-            "meaning": "great / major enter"
+            "compound": "入口",
+            "reading": "いりぐち",
+            "meaning": "entrance"
+          },
+          {
+            "compound": "収入",
+            "reading": "しゅうにゅう",
+            "meaning": "income"
           }
         ]
       },
@@ -3008,14 +3023,19 @@
         "mnemonicReading": "On'yomi phonetic association [はち]: Picture someone chanting \"はち\" while remembering \"Eight\".",
         "vocabulary": [
           {
-            "compound": "八学",
-            "reading": "はちがく",
-            "meaning": "study / science of eight"
+            "compound": "八月",
+            "reading": "はちがつ",
+            "meaning": "August"
           },
           {
-            "compound": "大八",
-            "reading": "だいはち",
-            "meaning": "great / major eight"
+            "compound": "八日",
+            "reading": "ようか",
+            "meaning": "8th day of the month"
+          },
+          {
+            "compound": "八百屋",
+            "reading": "やおや",
+            "meaning": "greengrocer"
           }
         ]
       },
@@ -3045,14 +3065,19 @@
         "mnemonicReading": "On'yomi phonetic association [しち]: Picture someone chanting \"しち\" while remembering \"Seven\".",
         "vocabulary": [
           {
-            "compound": "七学",
-            "reading": "しちがく",
-            "meaning": "study / science of seven"
+            "compound": "七月",
+            "reading": "しちがつ",
+            "meaning": "July"
           },
           {
-            "compound": "大七",
-            "reading": "だいしち",
-            "meaning": "great / major seven"
+            "compound": "七日",
+            "reading": "なのか",
+            "meaning": "7th day of the month"
+          },
+          {
+            "compound": "七夕",
+            "reading": "たなばた",
+            "meaning": "Tanabata (Star Festival)"
           }
         ]
       },
@@ -3086,12 +3111,17 @@
           {
             "compound": "大学",
             "reading": "だいがく",
-            "meaning": "study / science of large"
+            "meaning": "university, college"
           },
           {
-            "compound": "大大",
-            "reading": "だいだい",
-            "meaning": "great / major large"
+            "compound": "大切",
+            "reading": "たいせつ",
+            "meaning": "important, precious"
+          },
+          {
+            "compound": "大変",
+            "reading": "たいへん",
+            "meaning": "very, tough"
           }
         ]
       },
@@ -3181,14 +3211,19 @@
         "mnemonicReading": "On'yomi phonetic association [じょう]: Picture someone chanting \"じょう\" while remembering \"Above\".",
         "vocabulary": [
           {
-            "compound": "上学",
-            "reading": "じょうがく",
-            "meaning": "study / science of above"
+            "compound": "上手",
+            "reading": "じょうず",
+            "meaning": "skillful, good at"
           },
           {
-            "compound": "大上",
-            "reading": "だいじょう",
-            "meaning": "great / major above"
+            "compound": "以上",
+            "reading": "いじょう",
+            "meaning": "more than, above"
+          },
+          {
+            "compound": "屋上",
+            "reading": "おくじょう",
+            "meaning": "rooftop"
           }
         ]
       },
@@ -3223,14 +3258,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Child\".",
         "vocabulary": [
           {
-            "compound": "子学",
-            "reading": "しがく",
-            "meaning": "study / science of child"
+            "compound": "子供",
+            "reading": "こども",
+            "meaning": "child"
           },
           {
-            "compound": "大子",
-            "reading": "だいし",
-            "meaning": "great / major child"
+            "compound": "女子",
+            "reading": "じょし",
+            "meaning": "woman, girl"
+          },
+          {
+            "compound": "様子",
+            "reading": "ようす",
+            "meaning": "state, appearance"
           }
         ]
       },
@@ -3276,14 +3316,19 @@
         "mnemonicReading": "On'yomi phonetic association [か]: Picture someone chanting \"か\" while remembering \"Below\".",
         "vocabulary": [
           {
-            "compound": "下学",
-            "reading": "かがく",
-            "meaning": "study / science of below"
+            "compound": "地下",
+            "reading": "ちか",
+            "meaning": "underground"
           },
           {
-            "compound": "大下",
-            "reading": "だいか",
-            "meaning": "great / major below"
+            "compound": "下手",
+            "reading": "へた",
+            "meaning": "unskillful"
+          },
+          {
+            "compound": "以下",
+            "reading": "いか",
+            "meaning": "below, less than"
           }
         ]
       },
@@ -3315,14 +3360,19 @@
         "mnemonicReading": "On'yomi phonetic association [しょう]: Picture someone chanting \"しょう\" while remembering \"Little\".",
         "vocabulary": [
           {
-            "compound": "小学",
-            "reading": "しょうがく",
-            "meaning": "study / science of little"
+            "compound": "小学校",
+            "reading": "しょうがっこう",
+            "meaning": "elementary school"
+          },
+          {
+            "compound": "小説",
+            "reading": "しょうせつ",
+            "meaning": "novel"
           },
           {
             "compound": "大小",
             "reading": "だいしょう",
-            "meaning": "great / major little"
+            "meaning": "large and small"
           }
         ]
       },
@@ -3351,14 +3401,19 @@
         "mnemonicReading": "On'yomi phonetic association [さん]: Picture someone chanting \"さん\" while remembering \"Mountain\".",
         "vocabulary": [
           {
-            "compound": "山学",
-            "reading": "さんがく",
-            "meaning": "study / science of mountain"
+            "compound": "富士山",
+            "reading": "ふじさん",
+            "meaning": "Mount Fuji"
           },
           {
-            "compound": "大山",
-            "reading": "だいさん",
-            "meaning": "great / major mountain"
+            "compound": "火山",
+            "reading": "かざん",
+            "meaning": "volcano"
+          },
+          {
+            "compound": "登山",
+            "reading": "とざん",
+            "meaning": "mountain climbing"
           }
         ]
       },
@@ -3390,14 +3445,19 @@
         "mnemonicReading": "On'yomi phonetic association [じょ]: Picture someone chanting \"じょ\" while remembering \"Woman\".",
         "vocabulary": [
           {
-            "compound": "女学",
-            "reading": "じょがく",
-            "meaning": "study / science of woman"
+            "compound": "女性",
+            "reading": "じょせい",
+            "meaning": "woman, female"
           },
           {
-            "compound": "大女",
-            "reading": "だいじょ",
-            "meaning": "great / major woman"
+            "compound": "彼女",
+            "reading": "かのじょ",
+            "meaning": "she, girlfriend"
+          },
+          {
+            "compound": "女子",
+            "reading": "じょし",
+            "meaning": "girl, woman"
           }
         ]
       },
@@ -3427,14 +3487,19 @@
         "mnemonicReading": "On'yomi phonetic association [せん]: Picture someone chanting \"せん\" while remembering \"Stream\".",
         "vocabulary": [
           {
-            "compound": "川学",
-            "reading": "せんがく",
-            "meaning": "study / science of stream"
+            "compound": "河川",
+            "reading": "かせん",
+            "meaning": "rivers"
           },
           {
-            "compound": "大川",
-            "reading": "だいせん",
-            "meaning": "great / major stream"
+            "compound": "小川",
+            "reading": "おがわ",
+            "meaning": "stream, brook"
+          },
+          {
+            "compound": "山川",
+            "reading": "やまかわ",
+            "meaning": "mountains and rivers"
           }
         ]
       },
@@ -3462,14 +3527,19 @@
         "mnemonicReading": "On'yomi phonetic association [せん]: Picture someone chanting \"せん\" while remembering \"Thousand\".",
         "vocabulary": [
           {
-            "compound": "千学",
-            "reading": "せんがく",
-            "meaning": "study / science of thousand"
+            "compound": "千円",
+            "reading": "せんえん",
+            "meaning": "1,000 yen"
           },
           {
-            "compound": "大千",
-            "reading": "だいせん",
-            "meaning": "great / major thousand"
+            "compound": "千葉",
+            "reading": "ちば",
+            "meaning": "Chiba"
+          },
+          {
+            "compound": "千万",
+            "reading": "せんまん",
+            "meaning": "ten million"
           }
         ]
       },
@@ -3501,14 +3571,19 @@
         "mnemonicReading": "On'yomi phonetic association [ど]: Picture someone chanting \"ど\" while remembering \"Soil\".",
         "vocabulary": [
           {
-            "compound": "土学",
-            "reading": "どがく",
-            "meaning": "study / science of soil"
+            "compound": "土曜日",
+            "reading": "どようび",
+            "meaning": "Saturday"
           },
           {
-            "compound": "大土",
-            "reading": "だいど",
-            "meaning": "great / major soil"
+            "compound": "土地",
+            "reading": "とち",
+            "meaning": "land, plot"
+          },
+          {
+            "compound": "お土産",
+            "reading": "おみやげ",
+            "meaning": "souvenir"
           }
         ]
       },
@@ -3539,14 +3614,19 @@
         "mnemonicReading": "On'yomi phonetic association [まん]: Picture someone chanting \"まん\" while remembering \"Ten Thousand\".",
         "vocabulary": [
           {
-            "compound": "万学",
-            "reading": "まんがく",
-            "meaning": "study / science of ten thousand"
+            "compound": "一万",
+            "reading": "いちまん",
+            "meaning": "ten thousand"
           },
           {
-            "compound": "大万",
-            "reading": "だいまん",
-            "meaning": "great / major ten thousand"
+            "compound": "万が一",
+            "reading": "まんがいち",
+            "meaning": "by any chance"
+          },
+          {
+            "compound": "万能",
+            "reading": "ばんのう",
+            "meaning": "all-purpose"
           }
         ]
       },
@@ -3628,12 +3708,17 @@
           {
             "compound": "中学",
             "reading": "ちゅうがく",
-            "meaning": "study / science of in"
+            "meaning": "junior high school"
           },
           {
-            "compound": "大中",
-            "reading": "だいちゅう",
-            "meaning": "great / major in"
+            "compound": "中心",
+            "reading": "ちゅうしん",
+            "meaning": "center, core"
+          },
+          {
+            "compound": "午前中",
+            "reading": "ごぜんちゅう",
+            "meaning": "morning, a.m."
           }
         ]
       },
@@ -3722,14 +3807,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぶん]: Picture someone chanting \"ぶん\" while remembering \"Part\".",
         "vocabulary": [
           {
-            "compound": "分学",
-            "reading": "ぶんがく",
-            "meaning": "study / science of part"
+            "compound": "自分",
+            "reading": "じぶん",
+            "meaning": "oneself"
           },
           {
-            "compound": "大分",
-            "reading": "だいぶん",
-            "meaning": "great / major part"
+            "compound": "半分",
+            "reading": "はんぶん",
+            "meaning": "half"
+          },
+          {
+            "compound": "十分",
+            "reading": "じゅうぶん",
+            "meaning": "enough, sufficient"
           }
         ]
       },
@@ -3758,14 +3848,19 @@
         "mnemonicReading": "On'yomi phonetic association [ご]: Picture someone chanting \"ご\" while remembering \"Five\".",
         "vocabulary": [
           {
-            "compound": "五学",
-            "reading": "ごがく",
-            "meaning": "study / science of five"
+            "compound": "五月",
+            "reading": "ごがつ",
+            "meaning": "May"
           },
           {
-            "compound": "大五",
-            "reading": "だいご",
-            "meaning": "great / major five"
+            "compound": "五日",
+            "reading": "いつか",
+            "meaning": "5th day of the month"
+          },
+          {
+            "compound": "五人",
+            "reading": "ごにん",
+            "meaning": "five people"
           }
         ]
       },
@@ -3794,14 +3889,19 @@
         "mnemonicReading": "On'yomi phonetic association [こん]: Picture someone chanting \"こん\" while remembering \"Now\".",
         "vocabulary": [
           {
-            "compound": "今学",
-            "reading": "こんがく",
-            "meaning": "study / science of now"
+            "compound": "今日",
+            "reading": "きょう",
+            "meaning": "today"
           },
           {
-            "compound": "大今",
-            "reading": "だいこん",
-            "meaning": "great / major now"
+            "compound": "今年",
+            "reading": "ことし",
+            "meaning": "this year"
+          },
+          {
+            "compound": "今月",
+            "reading": "こんげつ",
+            "meaning": "this month"
           }
         ]
       },
@@ -3836,14 +3936,19 @@
         "mnemonicReading": "On'yomi phonetic association [えん]: Picture someone chanting \"えん\" while remembering \"Circle\".",
         "vocabulary": [
           {
-            "compound": "円学",
-            "reading": "えんがく",
-            "meaning": "study / science of circle"
+            "compound": "百円",
+            "reading": "ひゃくえん",
+            "meaning": "100 yen"
           },
           {
-            "compound": "大円",
-            "reading": "だいえん",
-            "meaning": "great / major circle"
+            "compound": "円高",
+            "reading": "えんだか",
+            "meaning": "strong yen"
+          },
+          {
+            "compound": "円滑",
+            "reading": "えんかつ",
+            "meaning": "smooth, harmonious"
           }
         ]
       },
@@ -3876,14 +3981,19 @@
         "mnemonicReading": "On'yomi phonetic association [ろく]: Picture someone chanting \"ろく\" while remembering \"Six\".",
         "vocabulary": [
           {
-            "compound": "六学",
-            "reading": "ろくがく",
-            "meaning": "study / science of six"
+            "compound": "六月",
+            "reading": "ろくがつ",
+            "meaning": "June"
           },
           {
-            "compound": "大六",
-            "reading": "だいろく",
-            "meaning": "great / major six"
+            "compound": "六日",
+            "reading": "むいか",
+            "meaning": "6th day of the month"
+          },
+          {
+            "compound": "六本木",
+            "reading": "ろっぽんぎ",
+            "meaning": "Roppongi"
           }
         ]
       },
@@ -3915,14 +4025,19 @@
         "mnemonicReading": "On'yomi phonetic association [ご]: Picture someone chanting \"ご\" while remembering \"Noon\".",
         "vocabulary": [
           {
-            "compound": "午学",
-            "reading": "ごがく",
-            "meaning": "study / science of noon"
+            "compound": "午前",
+            "reading": "ごぜん",
+            "meaning": "morning, a.m."
           },
           {
-            "compound": "大午",
-            "reading": "だいご",
-            "meaning": "great / major noon"
+            "compound": "午後",
+            "reading": "ごご",
+            "meaning": "afternoon, p.m."
+          },
+          {
+            "compound": "正午",
+            "reading": "しょうご",
+            "meaning": "noon"
           }
         ]
       },
@@ -4038,14 +4153,19 @@
         "mnemonicReading": "On'yomi phonetic association [てん]: Picture someone chanting \"てん\" while remembering \"Heavens\".",
         "vocabulary": [
           {
-            "compound": "天学",
-            "reading": "てんがく",
-            "meaning": "study / science of heavens"
+            "compound": "天気",
+            "reading": "てんき",
+            "meaning": "weather"
           },
           {
-            "compound": "大天",
-            "reading": "だいてん",
-            "meaning": "great / major heavens"
+            "compound": "天国",
+            "reading": "てんごく",
+            "meaning": "heaven"
+          },
+          {
+            "compound": "天気予報",
+            "reading": "てんきよほう",
+            "meaning": "weather forecast"
           }
         ]
       },
@@ -4116,14 +4236,19 @@
         "mnemonicReading": "On'yomi phonetic association [ゆう]: Picture someone chanting \"ゆう\" while remembering \"Friend\".",
         "vocabulary": [
           {
-            "compound": "友学",
-            "reading": "ゆうがく",
-            "meaning": "study / science of friend"
+            "compound": "友達",
+            "reading": "ともだち",
+            "meaning": "friend"
           },
           {
-            "compound": "大友",
-            "reading": "だいゆう",
-            "meaning": "great / major friend"
+            "compound": "友人",
+            "reading": "ゆうじん",
+            "meaning": "friend"
+          },
+          {
+            "compound": "親友",
+            "reading": "しんゆう",
+            "meaning": "close friend"
           }
         ]
       },
@@ -4151,14 +4276,19 @@
         "mnemonicReading": "On'yomi phonetic association [ふ]: Picture someone chanting \"ふ\" while remembering \"Father\".",
         "vocabulary": [
           {
-            "compound": "父学",
-            "reading": "ふがく",
-            "meaning": "study / science of father"
+            "compound": "父親",
+            "reading": "ちちおや",
+            "meaning": "father"
           },
           {
-            "compound": "大父",
-            "reading": "だいふ",
-            "meaning": "great / major father"
+            "compound": "祖父",
+            "reading": "そふ",
+            "meaning": "grandfather"
+          },
+          {
+            "compound": "父母",
+            "reading": "ふぼ",
+            "meaning": "parents"
           }
         ]
       },
@@ -4243,14 +4373,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゅつ]: Picture someone chanting \"しゅつ\" while remembering \"Exit\".",
         "vocabulary": [
           {
-            "compound": "出学",
-            "reading": "しゅつがく",
-            "meaning": "study / science of exit"
+            "compound": "出口",
+            "reading": "でぐち",
+            "meaning": "exit"
           },
           {
-            "compound": "大出",
-            "reading": "だいしゅつ",
-            "meaning": "great / major exit"
+            "compound": "出席",
+            "reading": "しゅっせき",
+            "meaning": "attendance"
+          },
+          {
+            "compound": "出発",
+            "reading": "しゅっぱつ",
+            "meaning": "departure"
           }
         ]
       },
@@ -4298,14 +4433,19 @@
         "mnemonicReading": "On'yomi phonetic association [せい]: Picture someone chanting \"せい\" while remembering \"Life\".",
         "vocabulary": [
           {
-            "compound": "生学",
-            "reading": "せいがく",
-            "meaning": "study / science of life"
+            "compound": "学生",
+            "reading": "がくせい",
+            "meaning": "student"
           },
           {
-            "compound": "大生",
-            "reading": "だいせい",
-            "meaning": "great / major life"
+            "compound": "先生",
+            "reading": "せんせい",
+            "meaning": "teacher"
+          },
+          {
+            "compound": "生活",
+            "reading": "せいかつ",
+            "meaning": "daily life"
           }
         ]
       },
@@ -4337,14 +4477,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Four\".",
         "vocabulary": [
           {
-            "compound": "四学",
-            "reading": "しがく",
-            "meaning": "study / science of four"
+            "compound": "四月",
+            "reading": "しがつ",
+            "meaning": "April"
           },
           {
-            "compound": "大四",
-            "reading": "だいし",
-            "meaning": "great / major four"
+            "compound": "四日",
+            "reading": "よっか",
+            "meaning": "4th day of the month"
+          },
+          {
+            "compound": "四季",
+            "reading": "しき",
+            "meaning": "four seasons"
           }
         ]
       },
@@ -4378,14 +4523,19 @@
         "mnemonicReading": "On'yomi phonetic association [がい]: Picture someone chanting \"がい\" while remembering \"Outside\".",
         "vocabulary": [
           {
-            "compound": "外学",
-            "reading": "がいがく",
-            "meaning": "study / science of outside"
+            "compound": "外国",
+            "reading": "がいこく",
+            "meaning": "foreign country"
           },
           {
-            "compound": "大外",
-            "reading": "だいがい",
-            "meaning": "great / major outside"
+            "compound": "外出",
+            "reading": "がいしゅつ",
+            "meaning": "going out"
+          },
+          {
+            "compound": "以外",
+            "reading": "いがい",
+            "meaning": "except for"
           }
         ]
       },
@@ -4414,14 +4564,19 @@
         "mnemonicReading": "On'yomi phonetic association [ほく]: Picture someone chanting \"ほく\" while remembering \"North\".",
         "vocabulary": [
           {
-            "compound": "北学",
-            "reading": "ほくがく",
-            "meaning": "study / science of north"
+            "compound": "北海道",
+            "reading": "ほっかいどう",
+            "meaning": "Hokkaido"
           },
           {
-            "compound": "大北",
-            "reading": "だいほく",
-            "meaning": "great / major north"
+            "compound": "北口",
+            "reading": "きたぐち",
+            "meaning": "north exit"
+          },
+          {
+            "compound": "南北",
+            "reading": "なんぼく",
+            "meaning": "north and south"
           }
         ]
       },
@@ -4454,14 +4609,19 @@
         "mnemonicReading": "On'yomi phonetic association [はん]: Picture someone chanting \"はん\" while remembering \"Half\".",
         "vocabulary": [
           {
-            "compound": "半学",
-            "reading": "はんがく",
-            "meaning": "study / science of half"
+            "compound": "半分",
+            "reading": "はんぶん",
+            "meaning": "half"
           },
           {
-            "compound": "大半",
-            "reading": "だいはん",
-            "meaning": "great / major half"
+            "compound": "半年",
+            "reading": "はんとし",
+            "meaning": "half a year"
+          },
+          {
+            "compound": "時半",
+            "reading": "じはん",
+            "meaning": "half past (hour)"
           }
         ]
       },
@@ -4492,14 +4652,19 @@
         "mnemonicReading": "On'yomi phonetic association [はく]: Picture someone chanting \"はく\" while remembering \"White\".",
         "vocabulary": [
           {
-            "compound": "白学",
-            "reading": "はくがく",
-            "meaning": "study / science of white"
+            "compound": "白い",
+            "reading": "しろい",
+            "meaning": "white"
           },
           {
-            "compound": "大白",
-            "reading": "だいはく",
-            "meaning": "great / major white"
+            "compound": "白鳥",
+            "reading": "はくちょう",
+            "meaning": "swan"
+          },
+          {
+            "compound": "明白",
+            "reading": "めいはく",
+            "meaning": "clear, obvious"
           }
         ]
       },
@@ -4529,14 +4694,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぼ]: Picture someone chanting \"ぼ\" while remembering \"Mother\".",
         "vocabulary": [
           {
-            "compound": "母学",
-            "reading": "ぼがく",
-            "meaning": "study / science of mother"
+            "compound": "母親",
+            "reading": "ははおや",
+            "meaning": "mother"
           },
           {
-            "compound": "大母",
-            "reading": "だいぼ",
-            "meaning": "great / major mother"
+            "compound": "母国",
+            "reading": "ぼこく",
+            "meaning": "home country"
+          },
+          {
+            "compound": "祖母",
+            "reading": "そぼ",
+            "meaning": "grandmother"
           }
         ]
       },
@@ -4566,14 +4736,19 @@
         "mnemonicReading": "On'yomi phonetic association [う]: Picture someone chanting \"う\" while remembering \"Right\".",
         "vocabulary": [
           {
-            "compound": "右学",
-            "reading": "うがく",
-            "meaning": "study / science of right"
+            "compound": "右手",
+            "reading": "みぎて",
+            "meaning": "right hand"
           },
           {
-            "compound": "大右",
-            "reading": "だいう",
-            "meaning": "great / major right"
+            "compound": "右側",
+            "reading": "みぎがわ",
+            "meaning": "right side"
+          },
+          {
+            "compound": "左右",
+            "reading": "さゆう",
+            "meaning": "left and right"
           }
         ]
       },
@@ -4603,14 +4778,19 @@
         "mnemonicReading": "On'yomi phonetic association [さ]: Picture someone chanting \"さ\" while remembering \"Left\".",
         "vocabulary": [
           {
-            "compound": "左学",
-            "reading": "さがく",
-            "meaning": "study / science of left"
+            "compound": "左手",
+            "reading": "ひだりて",
+            "meaning": "left hand"
           },
           {
-            "compound": "大左",
-            "reading": "だいさ",
-            "meaning": "great / major left"
+            "compound": "左側",
+            "reading": "ひだりがわ",
+            "meaning": "left side"
+          },
+          {
+            "compound": "左右",
+            "reading": "さゆう",
+            "meaning": "left and right"
           }
         ]
       },
@@ -4640,14 +4820,19 @@
         "mnemonicReading": "On'yomi phonetic association [ねん]: Picture someone chanting \"ねん\" while remembering \"Year\".",
         "vocabulary": [
           {
-            "compound": "年学",
-            "reading": "ねんがく",
-            "meaning": "study / science of year"
+            "compound": "今年",
+            "reading": "ことし",
+            "meaning": "this year"
           },
           {
-            "compound": "大年",
-            "reading": "だいねん",
-            "meaning": "great / major year"
+            "compound": "来年",
+            "reading": "らいねん",
+            "meaning": "next year"
+          },
+          {
+            "compound": "毎年",
+            "reading": "まいとし",
+            "meaning": "every year"
           }
         ]
       },
@@ -4691,14 +4876,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Going\".",
         "vocabulary": [
           {
-            "compound": "行学",
-            "reading": "こうがく",
-            "meaning": "study / science of going"
+            "compound": "旅行",
+            "reading": "りょこう",
+            "meaning": "travel, trip"
           },
           {
-            "compound": "大行",
-            "reading": "だいこう",
-            "meaning": "great / major going"
+            "compound": "銀行",
+            "reading": "ぎんこう",
+            "meaning": "bank"
+          },
+          {
+            "compound": "行動",
+            "reading": "こうどう",
+            "meaning": "action, behavior"
           }
         ]
       },
@@ -4732,14 +4922,19 @@
         "mnemonicReading": "On'yomi phonetic association [き]: Picture someone chanting \"き\" while remembering \"Spirit\".",
         "vocabulary": [
           {
-            "compound": "気学",
-            "reading": "きがく",
-            "meaning": "study / science of spirit"
+            "compound": "天気",
+            "reading": "てんき",
+            "meaning": "weather"
           },
           {
-            "compound": "大気",
-            "reading": "だいき",
-            "meaning": "great / major spirit"
+            "compound": "元気",
+            "reading": "げんき",
+            "meaning": "healthy, energetic"
+          },
+          {
+            "compound": "人気",
+            "reading": "にんき",
+            "meaning": "popularity"
           }
         ]
       },
@@ -4769,14 +4964,19 @@
         "mnemonicReading": "On'yomi phonetic association [ひゃく]: Picture someone chanting \"ひゃく\" while remembering \"Hundred\".",
         "vocabulary": [
           {
-            "compound": "百学",
-            "reading": "ひゃくがく",
-            "meaning": "study / science of hundred"
+            "compound": "百円",
+            "reading": "ひゃくえん",
+            "meaning": "100 yen"
           },
           {
-            "compound": "大百",
-            "reading": "だいひゃく",
-            "meaning": "great / major hundred"
+            "compound": "百科事典",
+            "reading": "ひゃっかじてん",
+            "meaning": "encyclopedia"
+          },
+          {
+            "compound": "八百屋",
+            "reading": "やおや",
+            "meaning": "greengrocer"
           }
         ]
       },
@@ -4811,14 +5011,19 @@
         "mnemonicReading": "On'yomi phonetic association [せん]: Picture someone chanting \"せん\" while remembering \"Before\".",
         "vocabulary": [
           {
-            "compound": "先学",
-            "reading": "せんがく",
-            "meaning": "study / science of before"
+            "compound": "先生",
+            "reading": "せんせい",
+            "meaning": "teacher"
           },
           {
-            "compound": "大先",
-            "reading": "だいせん",
-            "meaning": "great / major before"
+            "compound": "先週",
+            "reading": "せんしゅう",
+            "meaning": "last week"
+          },
+          {
+            "compound": "先輩",
+            "reading": "せんぱい",
+            "meaning": "senior colleague"
           }
         ]
       },
@@ -4852,14 +5057,19 @@
         "mnemonicReading": "On'yomi phonetic association [めい]: Picture someone chanting \"めい\" while remembering \"Name\".",
         "vocabulary": [
           {
-            "compound": "名学",
-            "reading": "めいがく",
-            "meaning": "study / science of name"
+            "compound": "名前",
+            "reading": "なまえ",
+            "meaning": "name"
           },
           {
-            "compound": "大名",
-            "reading": "だいめい",
-            "meaning": "great / major name"
+            "compound": "有名",
+            "reading": "ゆうめい",
+            "meaning": "famous"
+          },
+          {
+            "compound": "名所",
+            "reading": "めいしょ",
+            "meaning": "famous place"
           }
         ]
       },
@@ -4890,14 +5100,19 @@
         "mnemonicReading": "On'yomi phonetic association [せい]: Picture someone chanting \"せい\" while remembering \"West\".",
         "vocabulary": [
           {
-            "compound": "西学",
-            "reading": "せいがく",
-            "meaning": "study / science of west"
+            "compound": "関西",
+            "reading": "かんさい",
+            "meaning": "Kansai region"
           },
           {
-            "compound": "大西",
-            "reading": "だいせい",
-            "meaning": "great / major west"
+            "compound": "西口",
+            "reading": "にしぐち",
+            "meaning": "west exit"
+          },
+          {
+            "compound": "東西",
+            "reading": "とうざい",
+            "meaning": "east and west"
           }
         ]
       },
@@ -4927,14 +5142,19 @@
         "mnemonicReading": "On'yomi phonetic association [まい]: Picture someone chanting \"まい\" while remembering \"Every\".",
         "vocabulary": [
           {
-            "compound": "毎学",
-            "reading": "まいがく",
-            "meaning": "study / science of every"
+            "compound": "毎日",
+            "reading": "まいにち",
+            "meaning": "every day"
           },
           {
-            "compound": "大毎",
-            "reading": "だいまい",
-            "meaning": "great / major every"
+            "compound": "毎朝",
+            "reading": "まいあさ",
+            "meaning": "every morning"
+          },
+          {
+            "compound": "毎週",
+            "reading": "まいしゅう",
+            "meaning": "every week"
           }
         ]
       },
@@ -4968,14 +5188,19 @@
         "mnemonicReading": "On'yomi phonetic association [きゅう]: Picture someone chanting \"きゅう\" while remembering \"Rest\".",
         "vocabulary": [
           {
-            "compound": "休学",
-            "reading": "きゅうがく",
-            "meaning": "study / science of rest"
+            "compound": "休み",
+            "reading": "やすみ",
+            "meaning": "holiday, rest"
           },
           {
-            "compound": "大休",
-            "reading": "だいきゅう",
-            "meaning": "great / major rest"
+            "compound": "夏休み",
+            "reading": "なつやすみ",
+            "meaning": "summer vacation"
+          },
+          {
+            "compound": "休日",
+            "reading": "きゅうじつ",
+            "meaning": "holiday, day off"
           }
         ]
       },
@@ -5011,14 +5236,19 @@
         "mnemonicReading": "On'yomi phonetic association [けん]: Picture someone chanting \"けん\" while remembering \"See\".",
         "vocabulary": [
           {
-            "compound": "見学",
-            "reading": "けんがく",
-            "meaning": "study / science of see"
+            "compound": "意見",
+            "reading": "いけん",
+            "meaning": "opinion"
           },
           {
-            "compound": "大見",
-            "reading": "だいけん",
-            "meaning": "great / major see"
+            "compound": "見学",
+            "reading": "けんがく",
+            "meaning": "study tour, observation"
+          },
+          {
+            "compound": "発見",
+            "reading": "はっけん",
+            "meaning": "discovery"
           }
         ]
       },
@@ -5058,14 +5288,19 @@
         "mnemonicReading": "On'yomi phonetic association [らい]: Picture someone chanting \"らい\" while remembering \"Come\".",
         "vocabulary": [
           {
-            "compound": "来学",
-            "reading": "らいがく",
-            "meaning": "study / science of come"
+            "compound": "来年",
+            "reading": "らいねん",
+            "meaning": "next year"
           },
           {
-            "compound": "大来",
-            "reading": "だいらい",
-            "meaning": "great / major come"
+            "compound": "来週",
+            "reading": "らいしゅう",
+            "meaning": "next week"
+          },
+          {
+            "compound": "将来",
+            "reading": "しょうらい",
+            "meaning": "future"
           }
         ]
       },
@@ -5096,14 +5331,19 @@
         "mnemonicReading": "On'yomi phonetic association [だん]: Picture someone chanting \"だん\" while remembering \"Male\".",
         "vocabulary": [
           {
-            "compound": "男学",
-            "reading": "だんがく",
-            "meaning": "study / science of male"
+            "compound": "男性",
+            "reading": "だんせい",
+            "meaning": "man, male"
           },
           {
-            "compound": "大男",
-            "reading": "だいだん",
-            "meaning": "great / major male"
+            "compound": "男子",
+            "reading": "だんし",
+            "meaning": "boy, young man"
+          },
+          {
+            "compound": "男女",
+            "reading": "だんじょ",
+            "meaning": "men and women"
           }
         ]
       },
@@ -5175,14 +5415,19 @@
         "mnemonicReading": "On'yomi phonetic association [か]: Picture someone chanting \"か\" while remembering \"What\".",
         "vocabulary": [
           {
-            "compound": "何学",
-            "reading": "かがく",
-            "meaning": "study / science of what"
+            "compound": "何時",
+            "reading": "なんじ",
+            "meaning": "what time"
           },
           {
-            "compound": "大何",
-            "reading": "だいか",
-            "meaning": "great / major what"
+            "compound": "何人",
+            "reading": "なんにん",
+            "meaning": "how many people"
+          },
+          {
+            "compound": "何か",
+            "reading": "なにか",
+            "meaning": "something"
           }
         ]
       },
@@ -5213,14 +5458,19 @@
         "mnemonicReading": "On'yomi phonetic association [り]: Picture someone chanting \"り\" while remembering \"Ri\".",
         "vocabulary": [
           {
-            "compound": "里学",
-            "reading": "りがく",
-            "meaning": "study / science of ri"
+            "compound": "ふるさと",
+            "reading": "ふるさと",
+            "meaning": "hometown"
           },
           {
-            "compound": "大里",
-            "reading": "だいり",
-            "meaning": "great / major ri"
+            "compound": "里帰り",
+            "reading": "さとがえり",
+            "meaning": "returning home"
+          },
+          {
+            "compound": "郷里",
+            "reading": "きょうり",
+            "meaning": "hometown"
           }
         ]
       },
@@ -5250,14 +5500,19 @@
         "mnemonicReading": "On'yomi phonetic association [こく]: Picture someone chanting \"こく\" while remembering \"Country\".",
         "vocabulary": [
           {
-            "compound": "国学",
-            "reading": "こくがく",
-            "meaning": "study / science of country"
+            "compound": "外国",
+            "reading": "がいこく",
+            "meaning": "foreign country"
           },
           {
-            "compound": "大国",
-            "reading": "だいこく",
-            "meaning": "great / major country"
+            "compound": "中国",
+            "reading": "ちゅうごく",
+            "meaning": "China"
+          },
+          {
+            "compound": "国際",
+            "reading": "こくさい",
+            "meaning": "international"
           }
         ]
       },
@@ -5289,14 +5544,19 @@
         "mnemonicReading": "On'yomi phonetic association [ちょう]: Picture someone chanting \"ちょう\" while remembering \"Long\".",
         "vocabulary": [
           {
-            "compound": "長学",
-            "reading": "ちょうがく",
-            "meaning": "study / science of long"
+            "compound": "社長",
+            "reading": "しゃちょう",
+            "meaning": "company president"
           },
           {
-            "compound": "大長",
-            "reading": "だいちょう",
-            "meaning": "great / major long"
+            "compound": "校長",
+            "reading": "こうちょう",
+            "meaning": "school principal"
+          },
+          {
+            "compound": "特長",
+            "reading": "とくちょう",
+            "meaning": "strong point, merit"
           }
         ]
       },
@@ -5325,14 +5585,19 @@
         "mnemonicReading": "On'yomi phonetic association [とう]: Picture someone chanting \"とう\" while remembering \"East\".",
         "vocabulary": [
           {
-            "compound": "東学",
-            "reading": "とうがく",
-            "meaning": "study / science of east"
+            "compound": "東京",
+            "reading": "とうきょう",
+            "meaning": "Tokyo"
           },
           {
-            "compound": "大東",
-            "reading": "だいとう",
-            "meaning": "great / major east"
+            "compound": "東口",
+            "reading": "ひがしぐち",
+            "meaning": "east exit"
+          },
+          {
+            "compound": "関東",
+            "reading": "かんとう",
+            "meaning": "Kanto region"
           }
         ]
       },
@@ -5364,14 +5629,19 @@
         "mnemonicReading": "On'yomi phonetic association [きん]: Picture someone chanting \"きん\" while remembering \"Gold\".",
         "vocabulary": [
           {
-            "compound": "金学",
-            "reading": "きんがく",
-            "meaning": "study / science of gold"
+            "compound": "お金",
+            "reading": "おかね",
+            "meaning": "money"
           },
           {
-            "compound": "大金",
-            "reading": "だいきん",
-            "meaning": "great / major gold"
+            "compound": "金曜日",
+            "reading": "きんようび",
+            "meaning": "Friday"
+          },
+          {
+            "compound": "料金",
+            "reading": "りょうきん",
+            "meaning": "fee, charge"
           }
         ]
       },
@@ -5402,14 +5672,19 @@
         "mnemonicReading": "On'yomi phonetic association [がく]: Picture someone chanting \"がく\" while remembering \"Study\".",
         "vocabulary": [
           {
-            "compound": "学学",
-            "reading": "がくがく",
-            "meaning": "study / science of study"
-          },
-          {
             "compound": "大学",
             "reading": "だいがく",
-            "meaning": "great / major study"
+            "meaning": "university, college"
+          },
+          {
+            "compound": "学生",
+            "reading": "がくせい",
+            "meaning": "student"
+          },
+          {
+            "compound": "留学",
+            "reading": "りゅうがく",
+            "meaning": "studying abroad"
           }
         ]
       },
@@ -5439,14 +5714,19 @@
         "mnemonicReading": "On'yomi phonetic association [う]: Picture someone chanting \"う\" while remembering \"Rain\".",
         "vocabulary": [
           {
-            "compound": "雨学",
-            "reading": "うがく",
-            "meaning": "study / science of rain"
+            "compound": "大雨",
+            "reading": "おおあめ",
+            "meaning": "heavy rain"
           },
           {
-            "compound": "大雨",
-            "reading": "だいう",
-            "meaning": "great / major rain"
+            "compound": "梅雨",
+            "reading": "つゆ",
+            "meaning": "rainy season"
+          },
+          {
+            "compound": "雨天",
+            "reading": "うてん",
+            "meaning": "rainy weather"
           }
         ]
       },
@@ -5483,14 +5763,19 @@
         "mnemonicReading": "On'yomi phonetic association [ご]: Picture someone chanting \"ご\" while remembering \"Behind\".",
         "vocabulary": [
           {
-            "compound": "後学",
-            "reading": "ごがく",
-            "meaning": "study / science of behind"
+            "compound": "午後",
+            "reading": "ごご",
+            "meaning": "afternoon, p.m."
           },
           {
-            "compound": "大後",
-            "reading": "だいご",
-            "meaning": "great / major behind"
+            "compound": "最後",
+            "reading": "さいご",
+            "meaning": "last, end"
+          },
+          {
+            "compound": "後ろ",
+            "reading": "うしろ",
+            "meaning": "behind, back"
           }
         ]
       },
@@ -5523,14 +5808,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぜん]: Picture someone chanting \"ぜん\" while remembering \"In Front\".",
         "vocabulary": [
           {
-            "compound": "前学",
-            "reading": "ぜんがく",
-            "meaning": "study / science of in front"
+            "compound": "午前",
+            "reading": "ごぜん",
+            "meaning": "morning, a.m."
           },
           {
-            "compound": "大前",
-            "reading": "だいぜん",
-            "meaning": "great / major in front"
+            "compound": "名前",
+            "reading": "なまえ",
+            "meaning": "name"
+          },
+          {
+            "compound": "以前",
+            "reading": "いぜん",
+            "meaning": "before, previously"
           }
         ]
       },
@@ -5563,14 +5853,19 @@
         "mnemonicReading": "On'yomi phonetic association [しょく]: Picture someone chanting \"しょく\" while remembering \"Eat\".",
         "vocabulary": [
           {
-            "compound": "食学",
-            "reading": "しょくがく",
-            "meaning": "study / science of eat"
+            "compound": "食事",
+            "reading": "しょくじ",
+            "meaning": "meal"
           },
           {
-            "compound": "大食",
-            "reading": "だいしょく",
-            "meaning": "great / major eat"
+            "compound": "食堂",
+            "reading": "しょくどう",
+            "meaning": "dining hall, cafeteria"
+          },
+          {
+            "compound": "朝食",
+            "reading": "ちょうしょく",
+            "meaning": "breakfast"
           }
         ]
       },
@@ -5602,14 +5897,19 @@
         "mnemonicReading": "On'yomi phonetic association [なん]: Picture someone chanting \"なん\" while remembering \"South\".",
         "vocabulary": [
           {
-            "compound": "南学",
-            "reading": "なんがく",
-            "meaning": "study / science of south"
+            "compound": "南口",
+            "reading": "みなみぐち",
+            "meaning": "south exit"
           },
           {
-            "compound": "大南",
-            "reading": "だいなん",
-            "meaning": "great / major south"
+            "compound": "東南",
+            "reading": "とうなん",
+            "meaning": "southeast"
+          },
+          {
+            "compound": "南北",
+            "reading": "なんぼく",
+            "meaning": "north and south"
           }
         ]
       },
@@ -5640,14 +5940,19 @@
         "mnemonicReading": "On'yomi phonetic association [じ]: Picture someone chanting \"じ\" while remembering \"Time\".",
         "vocabulary": [
           {
-            "compound": "時学",
-            "reading": "じがく",
-            "meaning": "study / science of time"
+            "compound": "時間",
+            "reading": "じかん",
+            "meaning": "time, hour"
           },
           {
-            "compound": "大時",
-            "reading": "だいじ",
-            "meaning": "great / major time"
+            "compound": "時計",
+            "reading": "とけい",
+            "meaning": "clock, watch"
+          },
+          {
+            "compound": "時々",
+            "reading": "ときどき",
+            "meaning": "sometimes"
           }
         ]
       },
@@ -5683,14 +5988,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Tall\".",
         "vocabulary": [
           {
-            "compound": "高学",
-            "reading": "こうがく",
-            "meaning": "study / science of tall"
+            "compound": "高校",
+            "reading": "こうこう",
+            "meaning": "high school"
           },
           {
-            "compound": "大高",
-            "reading": "だいこう",
-            "meaning": "great / major tall"
+            "compound": "最高",
+            "reading": "さいこう",
+            "meaning": "highest, best"
+          },
+          {
+            "compound": "高速",
+            "reading": "こうそく",
+            "meaning": "high speed"
           }
         ]
       },
@@ -5721,14 +6031,19 @@
         "mnemonicReading": "On'yomi phonetic association [しょ]: Picture someone chanting \"しょ\" while remembering \"Write\".",
         "vocabulary": [
           {
-            "compound": "書学",
-            "reading": "しょがく",
-            "meaning": "study / science of write"
+            "compound": "辞書",
+            "reading": "じしょ",
+            "meaning": "dictionary"
           },
           {
-            "compound": "大書",
-            "reading": "だいしょ",
-            "meaning": "great / major write"
+            "compound": "図書館",
+            "reading": "としょかん",
+            "meaning": "library"
+          },
+          {
+            "compound": "書類",
+            "reading": "しょるい",
+            "meaning": "documents"
           }
         ]
       },
@@ -5761,14 +6076,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Exam\".",
         "vocabulary": [
           {
-            "compound": "校学",
-            "reading": "こうがく",
-            "meaning": "study / science of exam"
+            "compound": "学校",
+            "reading": "がっこう",
+            "meaning": "school"
           },
           {
-            "compound": "大校",
-            "reading": "だいこう",
-            "meaning": "great / major exam"
+            "compound": "高校",
+            "reading": "こうこう",
+            "meaning": "high school"
+          },
+          {
+            "compound": "校長",
+            "reading": "こうちょう",
+            "meaning": "principal"
           }
         ]
       },
@@ -5801,14 +6121,19 @@
         "mnemonicReading": "On'yomi phonetic association [かん]: Picture someone chanting \"かん\" while remembering \"Interval\".",
         "vocabulary": [
           {
-            "compound": "間学",
-            "reading": "かんがく",
-            "meaning": "study / science of interval"
+            "compound": "時間",
+            "reading": "じかん",
+            "meaning": "time, hour"
           },
           {
-            "compound": "大間",
-            "reading": "だいかん",
-            "meaning": "great / major interval"
+            "compound": "人間",
+            "reading": "にんげん",
+            "meaning": "human being"
+          },
+          {
+            "compound": "週間",
+            "reading": "しゅうかん",
+            "meaning": "week"
           }
         ]
       },
@@ -5839,14 +6164,19 @@
         "mnemonicReading": "On'yomi phonetic association [わ]: Picture someone chanting \"わ\" while remembering \"Tale\".",
         "vocabulary": [
           {
-            "compound": "話学",
-            "reading": "わがく",
-            "meaning": "study / science of tale"
+            "compound": "電話",
+            "reading": "でんわ",
+            "meaning": "telephone"
           },
           {
-            "compound": "大話",
-            "reading": "だいわ",
-            "meaning": "great / major tale"
+            "compound": "会話",
+            "reading": "かいわ",
+            "meaning": "conversation"
+          },
+          {
+            "compound": "話題",
+            "reading": "わだい",
+            "meaning": "topic"
           }
         ]
       },
@@ -5919,14 +6249,19 @@
         "mnemonicReading": "On'yomi phonetic association [ご]: Picture someone chanting \"ご\" while remembering \"Word\".",
         "vocabulary": [
           {
-            "compound": "語学",
-            "reading": "ごがく",
-            "meaning": "study / science of word"
+            "compound": "日本語",
+            "reading": "にほんご",
+            "meaning": "Japanese language"
           },
           {
-            "compound": "大語",
-            "reading": "だいご",
-            "meaning": "great / major word"
+            "compound": "英語",
+            "reading": "えいご",
+            "meaning": "English language"
+          },
+          {
+            "compound": "単語",
+            "reading": "たんご",
+            "meaning": "vocabulary word"
           }
         ]
       },
@@ -5959,14 +6294,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぶん]: Picture someone chanting \"ぶん\" while remembering \"Hear\".",
         "vocabulary": [
           {
-            "compound": "聞学",
-            "reading": "ぶんがく",
-            "meaning": "study / science of hear"
+            "compound": "新聞",
+            "reading": "しんぶん",
+            "meaning": "newspaper"
           },
           {
-            "compound": "大聞",
-            "reading": "だいぶん",
-            "meaning": "great / major hear"
+            "compound": "聴聞",
+            "reading": "ちょうもん",
+            "meaning": "hearing"
+          },
+          {
+            "compound": "見聞",
+            "reading": "けんぶん",
+            "meaning": "experience, observation"
           }
         ]
       },
@@ -5998,14 +6338,19 @@
         "mnemonicReading": "On'yomi phonetic association [どく]: Picture someone chanting \"どく\" while remembering \"Read\".",
         "vocabulary": [
           {
-            "compound": "読学",
-            "reading": "どくがく",
-            "meaning": "study / science of read"
+            "compound": "読書",
+            "reading": "どくしょ",
+            "meaning": "reading books"
           },
           {
-            "compound": "大読",
-            "reading": "だいどく",
-            "meaning": "great / major read"
+            "compound": "読解",
+            "reading": "どっかい",
+            "meaning": "reading comprehension"
+          },
+          {
+            "compound": "音読",
+            "reading": "おんどく",
+            "meaning": "reading aloud"
           }
         ]
       },
@@ -6040,14 +6385,19 @@
         "mnemonicReading": "On'yomi phonetic association [りょく]: Picture someone chanting \"りょく\" while remembering \"Power\".",
         "vocabulary": [
           {
-            "compound": "力学",
-            "reading": "りょくがく",
-            "meaning": "study / science of power"
+            "compound": "努力",
+            "reading": "どりょく",
+            "meaning": "effort"
           },
           {
-            "compound": "大力",
-            "reading": "だいりょく",
-            "meaning": "great / major power"
+            "compound": "協力",
+            "reading": "きょうりょく",
+            "meaning": "cooperation"
+          },
+          {
+            "compound": "能力",
+            "reading": "のうりょく",
+            "meaning": "ability"
           }
         ]
       },
@@ -6076,14 +6426,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Mouth\".",
         "vocabulary": [
           {
-            "compound": "口学",
-            "reading": "こうがく",
-            "meaning": "study / science of mouth"
+            "compound": "入口",
+            "reading": "いりぐち",
+            "meaning": "entrance"
           },
           {
-            "compound": "大口",
-            "reading": "だいこう",
-            "meaning": "great / major mouth"
+            "compound": "出口",
+            "reading": "でぐち",
+            "meaning": "exit"
+          },
+          {
+            "compound": "人口",
+            "reading": "じんこう",
+            "meaning": "population"
           }
         ]
       },
@@ -6113,14 +6468,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Craft\".",
         "vocabulary": [
           {
-            "compound": "工学",
-            "reading": "こうがく",
-            "meaning": "study / science of craft"
+            "compound": "工場",
+            "reading": "こうじょう",
+            "meaning": "factory"
           },
           {
-            "compound": "大工",
-            "reading": "だいこう",
-            "meaning": "great / major craft"
+            "compound": "工事",
+            "reading": "こうじ",
+            "meaning": "construction work"
+          },
+          {
+            "compound": "工夫",
+            "reading": "くふう",
+            "meaning": "ingenuity, device"
           }
         ]
       },
@@ -6148,14 +6508,19 @@
         "mnemonicReading": "On'yomi phonetic association [せき]: Picture someone chanting \"せき\" while remembering \"Evening\".",
         "vocabulary": [
           {
-            "compound": "夕学",
-            "reading": "せきがく",
-            "meaning": "study / science of evening"
+            "compound": "夕方",
+            "reading": "ゆうがた",
+            "meaning": "evening"
           },
           {
-            "compound": "大夕",
-            "reading": "だいせき",
-            "meaning": "great / major evening"
+            "compound": "夕食",
+            "reading": "ゆうしょく",
+            "meaning": "dinner"
+          },
+          {
+            "compound": "七夕",
+            "reading": "たなばた",
+            "meaning": "Tanabata"
           }
         ]
       },
@@ -6187,14 +6552,19 @@
         "mnemonicReading": "On'yomi phonetic association [ほう]: Picture someone chanting \"ほう\" while remembering \"Direction\".",
         "vocabulary": [
           {
-            "compound": "方学",
-            "reading": "ほうがく",
-            "meaning": "study / science of direction"
+            "compound": "方法",
+            "reading": "ほうほう",
+            "meaning": "method, way"
           },
           {
-            "compound": "大方",
-            "reading": "だいほう",
-            "meaning": "great / major direction"
+            "compound": "夕方",
+            "reading": "ゆうがた",
+            "meaning": "evening"
+          },
+          {
+            "compound": "読み方",
+            "reading": "よみかた",
+            "meaning": "way of reading"
           }
         ]
       },
@@ -6226,14 +6596,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゅ]: Picture someone chanting \"しゅ\" while remembering \"Hand\".",
         "vocabulary": [
           {
-            "compound": "手学",
-            "reading": "しゅがく",
-            "meaning": "study / science of hand"
+            "compound": "上手",
+            "reading": "じょうず",
+            "meaning": "skillful"
           },
           {
-            "compound": "大手",
-            "reading": "だいしゅ",
-            "meaning": "great / major hand"
+            "compound": "手紙",
+            "reading": "てがみ",
+            "meaning": "letter"
+          },
+          {
+            "compound": "運転手",
+            "reading": "うんてんしゅ",
+            "meaning": "driver"
           }
         ]
       },
@@ -6264,14 +6639,19 @@
         "mnemonicReading": "On'yomi phonetic association [ふ]: Picture someone chanting \"ふ\" while remembering \"Negative\".",
         "vocabulary": [
           {
-            "compound": "不学",
-            "reading": "ふがく",
-            "meaning": "study / science of negative"
+            "compound": "不便",
+            "reading": "ふべん",
+            "meaning": "inconvenient"
           },
           {
-            "compound": "大不",
-            "reading": "だいふ",
-            "meaning": "great / major negative"
+            "compound": "不安",
+            "reading": "ふあん",
+            "meaning": "anxiety"
+          },
+          {
+            "compound": "不足",
+            "reading": "ふそく",
+            "meaning": "shortage"
           }
         ]
       },
@@ -6304,14 +6684,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Public\".",
         "vocabulary": [
           {
-            "compound": "公学",
-            "reading": "こうがく",
-            "meaning": "study / science of public"
+            "compound": "公園",
+            "reading": "こうえん",
+            "meaning": "park"
           },
           {
-            "compound": "大公",
-            "reading": "だいこう",
-            "meaning": "great / major public"
+            "compound": "公開",
+            "reading": "こうかい",
+            "meaning": "public release"
+          },
+          {
+            "compound": "公式",
+            "reading": "こうしき",
+            "meaning": "official, formula"
           }
         ]
       },
@@ -6343,14 +6728,19 @@
         "mnemonicReading": "On'yomi phonetic association [しん]: Picture someone chanting \"しん\" while remembering \"Heart\".",
         "vocabulary": [
           {
-            "compound": "心学",
-            "reading": "しんがく",
-            "meaning": "study / science of heart"
+            "compound": "安心",
+            "reading": "あんしん",
+            "meaning": "peace of mind"
           },
           {
-            "compound": "大心",
-            "reading": "だいしん",
-            "meaning": "great / major heart"
+            "compound": "中心",
+            "reading": "ちゅうしん",
+            "meaning": "center"
+          },
+          {
+            "compound": "関心",
+            "reading": "かんしん",
+            "meaning": "interest, concern"
           }
         ]
       },
@@ -6387,14 +6777,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぶん]: Picture someone chanting \"ぶん\" while remembering \"Sentence\".",
         "vocabulary": [
           {
-            "compound": "文学",
-            "reading": "ぶんがく",
-            "meaning": "study / science of sentence"
+            "compound": "文化",
+            "reading": "ぶんか",
+            "meaning": "culture"
           },
           {
-            "compound": "大文",
-            "reading": "だいぶん",
-            "meaning": "great / major sentence"
+            "compound": "作文",
+            "reading": "さくぶん",
+            "meaning": "essay"
+          },
+          {
+            "compound": "文法",
+            "reading": "ぶんぽう",
+            "meaning": "grammar"
           }
         ]
       },
@@ -6425,14 +6820,19 @@
         "mnemonicReading": "On'yomi phonetic association [げん]: Picture someone chanting \"げん\" while remembering \"Beginning\".",
         "vocabulary": [
           {
-            "compound": "元学",
-            "reading": "げんがく",
-            "meaning": "study / science of beginning"
+            "compound": "元気",
+            "reading": "げんき",
+            "meaning": "energetic, well"
           },
           {
-            "compound": "大元",
-            "reading": "だいげん",
-            "meaning": "great / major beginning"
+            "compound": "地元",
+            "reading": "じもと",
+            "meaning": "local area"
+          },
+          {
+            "compound": "元日",
+            "reading": "がんじつ",
+            "meaning": "New Year's Day"
           }
         ]
       },
@@ -6463,14 +6863,19 @@
         "mnemonicReading": "On'yomi phonetic association [しょう]: Picture someone chanting \"しょう\" while remembering \"Few\".",
         "vocabulary": [
           {
-            "compound": "少学",
-            "reading": "しょうがく",
-            "meaning": "study / science of few"
+            "compound": "少々",
+            "reading": "しょうしょう",
+            "meaning": "a little"
           },
           {
-            "compound": "大少",
-            "reading": "だいしょう",
-            "meaning": "great / major few"
+            "compound": "減少",
+            "reading": "げんしょう",
+            "meaning": "decrease"
+          },
+          {
+            "compound": "少年",
+            "reading": "しょうねん",
+            "meaning": "boy, youth"
           }
         ]
       },
@@ -6512,14 +6917,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Stop\".",
         "vocabulary": [
           {
-            "compound": "止学",
-            "reading": "しがく",
-            "meaning": "study / science of stop"
+            "compound": "中止",
+            "reading": "ちゅうし",
+            "meaning": "cancellation"
           },
           {
-            "compound": "大止",
-            "reading": "だいし",
-            "meaning": "great / major stop"
+            "compound": "禁止",
+            "reading": "きんし",
+            "meaning": "prohibition"
+          },
+          {
+            "compound": "停止",
+            "reading": "ていし",
+            "meaning": "stop, suspension"
           }
         ]
       },
@@ -6560,14 +6970,19 @@
         "mnemonicReading": "On'yomi phonetic association [せつ]: Picture someone chanting \"せつ\" while remembering \"Cut\".",
         "vocabulary": [
           {
-            "compound": "切学",
-            "reading": "せつがく",
-            "meaning": "study / science of cut"
+            "compound": "大切",
+            "reading": "たいせつ",
+            "meaning": "important"
           },
           {
-            "compound": "大切",
-            "reading": "だいせつ",
-            "meaning": "great / major cut"
+            "compound": "親切",
+            "reading": "しんせつ",
+            "meaning": "kind"
+          },
+          {
+            "compound": "切符",
+            "reading": "きっぷ",
+            "meaning": "ticket"
           }
         ]
       },
@@ -6595,14 +7010,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぎゅう]: Picture someone chanting \"ぎゅう\" while remembering \"Cow\".",
         "vocabulary": [
           {
-            "compound": "牛学",
-            "reading": "ぎゅうがく",
-            "meaning": "study / science of cow"
+            "compound": "牛肉",
+            "reading": "ぎゅうにく",
+            "meaning": "beef"
           },
           {
-            "compound": "大牛",
-            "reading": "だいぎゅう",
-            "meaning": "great / major cow"
+            "compound": "牛乳",
+            "reading": "ぎゅうにゅう",
+            "meaning": "milk"
+          },
+          {
+            "compound": "子牛",
+            "reading": "こうし",
+            "meaning": "calf"
           }
         ]
       },
@@ -6631,14 +7051,19 @@
         "mnemonicReading": "On'yomi phonetic association [けん]: Picture someone chanting \"けん\" while remembering \"Dog\".",
         "vocabulary": [
           {
-            "compound": "犬学",
-            "reading": "けんがく",
-            "meaning": "study / science of dog"
+            "compound": "子犬",
+            "reading": "こいぬ",
+            "meaning": "puppy"
           },
           {
-            "compound": "大犬",
-            "reading": "だいけん",
-            "meaning": "great / major dog"
+            "compound": "愛犬",
+            "reading": "あいけん",
+            "meaning": "pet dog"
+          },
+          {
+            "compound": "盲導犬",
+            "reading": "もうどうけん",
+            "meaning": "guide dog"
           }
         ]
       },
@@ -6680,14 +7105,19 @@
         "mnemonicReading": "On'yomi phonetic association [りつ]: Picture someone chanting \"りつ\" while remembering \"Stand Up\".",
         "vocabulary": [
           {
-            "compound": "立学",
-            "reading": "りつがく",
-            "meaning": "study / science of stand up"
+            "compound": "国立",
+            "reading": "こくりつ",
+            "meaning": "national"
           },
           {
-            "compound": "大立",
-            "reading": "だいりつ",
-            "meaning": "great / major stand up"
+            "compound": "独立",
+            "reading": "どくりつ",
+            "meaning": "independence"
+          },
+          {
+            "compound": "立場",
+            "reading": "たちば",
+            "meaning": "standpoint, position"
           }
         ]
       },
@@ -6735,14 +7165,19 @@
         "mnemonicReading": "On'yomi phonetic association [だい]: Picture someone chanting \"だい\" while remembering \"Substitute\".",
         "vocabulary": [
           {
-            "compound": "代学",
-            "reading": "だいがく",
-            "meaning": "study / science of substitute"
+            "compound": "時代",
+            "reading": "じだい",
+            "meaning": "era, period"
           },
           {
-            "compound": "大代",
-            "reading": "だいだい",
-            "meaning": "great / major substitute"
+            "compound": "現代",
+            "reading": "げんだい",
+            "meaning": "modern times"
+          },
+          {
+            "compound": "世代",
+            "reading": "せだい",
+            "meaning": "generation"
           }
         ]
       },
@@ -6779,14 +7214,19 @@
         "mnemonicReading": "On'yomi phonetic association [もく]: Picture someone chanting \"もく\" while remembering \"Eye\".",
         "vocabulary": [
           {
-            "compound": "目学",
-            "reading": "もくがく",
-            "meaning": "study / science of eye"
+            "compound": "目的",
+            "reading": "もくてき",
+            "meaning": "purpose"
           },
           {
-            "compound": "大目",
-            "reading": "だいもく",
-            "meaning": "great / major eye"
+            "compound": "真面目",
+            "reading": "まじめ",
+            "meaning": "serious, earnest"
+          },
+          {
+            "compound": "注目",
+            "reading": "ちゅうもく",
+            "meaning": "attention"
           }
         ]
       },
@@ -6815,14 +7255,19 @@
         "mnemonicReading": "On'yomi phonetic association [でん]: Picture someone chanting \"でん\" while remembering \"Rice Field\".",
         "vocabulary": [
           {
-            "compound": "田学",
-            "reading": "でんがく",
-            "meaning": "study / science of rice field"
+            "compound": "田舎",
+            "reading": "いなか",
+            "meaning": "countryside"
           },
           {
-            "compound": "大田",
-            "reading": "だいでん",
-            "meaning": "great / major rice field"
+            "compound": "水田",
+            "reading": "すいでん",
+            "meaning": "rice paddy"
+          },
+          {
+            "compound": "田中",
+            "reading": "たなか",
+            "meaning": "Tanaka (surname)"
           }
         ]
       },
@@ -6858,14 +7303,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゅ]: Picture someone chanting \"しゅ\" while remembering \"Lord\".",
         "vocabulary": [
           {
-            "compound": "主学",
-            "reading": "しゅがく",
-            "meaning": "study / science of lord"
+            "compound": "主人",
+            "reading": "しゅじん",
+            "meaning": "husband, host"
           },
           {
-            "compound": "大主",
-            "reading": "だいしゅ",
-            "meaning": "great / major lord"
+            "compound": "主要",
+            "reading": "しゅよう",
+            "meaning": "major, principal"
+          },
+          {
+            "compound": "民主",
+            "reading": "みんしゅ",
+            "meaning": "democracy"
           }
         ]
       },
@@ -6897,14 +7347,19 @@
         "mnemonicReading": "On'yomi phonetic association [よう]: Picture someone chanting \"よう\" while remembering \"Utilize\".",
         "vocabulary": [
           {
-            "compound": "用学",
-            "reading": "ようがく",
-            "meaning": "study / science of utilize"
+            "compound": "利用",
+            "reading": "りよう",
+            "meaning": "use, utilization"
           },
           {
-            "compound": "大用",
-            "reading": "だいよう",
-            "meaning": "great / major utilize"
+            "compound": "用意",
+            "reading": "ようい",
+            "meaning": "preparation"
+          },
+          {
+            "compound": "使用",
+            "reading": "しよう",
+            "meaning": "use, usage"
           }
         ]
       },
@@ -6937,14 +7392,19 @@
         "mnemonicReading": "On'yomi phonetic association [い]: Picture someone chanting \"い\" while remembering \"By Means Of\".",
         "vocabulary": [
           {
-            "compound": "以学",
-            "reading": "いがく",
-            "meaning": "study / science of by means of"
+            "compound": "以上",
+            "reading": "いじょう",
+            "meaning": "more than"
           },
           {
-            "compound": "大以",
-            "reading": "だいい",
-            "meaning": "great / major by means of"
+            "compound": "以下",
+            "reading": "いか",
+            "meaning": "less than"
+          },
+          {
+            "compound": "以外",
+            "reading": "いがい",
+            "meaning": "other than"
           }
         ]
       },
@@ -6977,14 +7437,19 @@
         "mnemonicReading": "On'yomi phonetic association [せい]: Picture someone chanting \"せい\" while remembering \"Generation\".",
         "vocabulary": [
           {
-            "compound": "世学",
-            "reading": "せいがく",
-            "meaning": "study / science of generation"
+            "compound": "世界",
+            "reading": "せかい",
+            "meaning": "world"
           },
           {
-            "compound": "大世",
-            "reading": "だいせい",
-            "meaning": "great / major generation"
+            "compound": "世話",
+            "reading": "せわ",
+            "meaning": "care, help"
+          },
+          {
+            "compound": "世代",
+            "reading": "せだい",
+            "meaning": "generation"
           }
         ]
       },
@@ -7020,14 +7485,19 @@
         "mnemonicReading": "On'yomi phonetic association [せい]: Picture someone chanting \"せい\" while remembering \"Correct\".",
         "vocabulary": [
           {
-            "compound": "正学",
-            "reading": "せいがく",
-            "meaning": "study / science of correct"
+            "compound": "正月",
+            "reading": "しょうがつ",
+            "meaning": "New Year"
           },
           {
-            "compound": "大正",
-            "reading": "だいせい",
-            "meaning": "great / major correct"
+            "compound": "正確",
+            "reading": "せいかく",
+            "meaning": "accurate"
+          },
+          {
+            "compound": "修正",
+            "reading": "しゅうせい",
+            "meaning": "correction, revision"
           }
         ]
       },
@@ -7061,14 +7531,19 @@
         "mnemonicReading": "On'yomi phonetic association [だい]: Picture someone chanting \"だい\" while remembering \"Pedestal\".",
         "vocabulary": [
           {
-            "compound": "台学",
-            "reading": "だいがく",
-            "meaning": "study / science of pedestal"
+            "compound": "台風",
+            "reading": "たいふう",
+            "meaning": "typhoon"
           },
           {
-            "compound": "大台",
-            "reading": "だいだい",
-            "meaning": "great / major pedestal"
+            "compound": "台所",
+            "reading": "だいどころ",
+            "meaning": "kitchen"
+          },
+          {
+            "compound": "舞台",
+            "reading": "ぶたい",
+            "meaning": "stage"
           }
         ]
       },
@@ -7103,14 +7578,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Wide\".",
         "vocabulary": [
           {
-            "compound": "広学",
-            "reading": "こうがく",
-            "meaning": "study / science of wide"
+            "compound": "広場",
+            "reading": "ひろば",
+            "meaning": "plaza, square"
           },
           {
-            "compound": "大広",
-            "reading": "だいこう",
-            "meaning": "great / major wide"
+            "compound": "広告",
+            "reading": "こうこく",
+            "meaning": "advertisement"
+          },
+          {
+            "compound": "広大",
+            "reading": "こうだい",
+            "meaning": "vast"
           }
         ]
       },
@@ -7143,14 +7623,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Attend\".",
         "vocabulary": [
           {
-            "compound": "仕学",
-            "reading": "しがく",
-            "meaning": "study / science of attend"
+            "compound": "仕事",
+            "reading": "しごと",
+            "meaning": "work, job"
           },
           {
-            "compound": "大仕",
-            "reading": "だいし",
-            "meaning": "great / major attend"
+            "compound": "仕方",
+            "reading": "しかた",
+            "meaning": "way, method"
+          },
+          {
+            "compound": "仕組み",
+            "reading": "しくみ",
+            "meaning": "mechanism, structure"
           }
         ]
       },
@@ -7187,14 +7672,19 @@
         "mnemonicReading": "On'yomi phonetic association [きょ]: Picture someone chanting \"きょ\" while remembering \"Gone\".",
         "vocabulary": [
           {
-            "compound": "去学",
-            "reading": "きょがく",
-            "meaning": "study / science of gone"
+            "compound": "去年",
+            "reading": "きょねん",
+            "meaning": "last year"
           },
           {
-            "compound": "大去",
-            "reading": "だいきょ",
-            "meaning": "great / major gone"
+            "compound": "過去",
+            "reading": "かこ",
+            "meaning": "past"
+          },
+          {
+            "compound": "退去",
+            "reading": "たいきょ",
+            "meaning": "vacating"
           }
         ]
       },
@@ -7230,14 +7720,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゃ]: Picture someone chanting \"しゃ\" while remembering \"Copy\".",
         "vocabulary": [
           {
-            "compound": "写学",
-            "reading": "しゃがく",
-            "meaning": "study / science of copy"
+            "compound": "写真",
+            "reading": "しゃしん",
+            "meaning": "photograph"
           },
           {
-            "compound": "大写",
-            "reading": "だいしゃ",
-            "meaning": "great / major copy"
+            "compound": "描写",
+            "reading": "びょうしゃ",
+            "meaning": "depiction"
+          },
+          {
+            "compound": "複写",
+            "reading": "ふくしゃ",
+            "meaning": "copy, duplication"
           }
         ]
       },
@@ -7267,14 +7762,19 @@
         "mnemonicReading": "On'yomi phonetic association [こ]: Picture someone chanting \"こ\" while remembering \"Old\".",
         "vocabulary": [
           {
-            "compound": "古学",
-            "reading": "こがく",
-            "meaning": "study / science of old"
+            "compound": "中古",
+            "reading": "ちゅうこ",
+            "meaning": "secondhand"
           },
           {
-            "compound": "大古",
-            "reading": "だいこ",
-            "meaning": "great / major old"
+            "compound": "古代",
+            "reading": "こだい",
+            "meaning": "ancient times"
+          },
+          {
+            "compound": "古典",
+            "reading": "こてん",
+            "meaning": "classics"
           }
         ]
       },
@@ -7303,14 +7803,19 @@
         "mnemonicReading": "On'yomi phonetic association [とう]: Picture someone chanting \"とう\" while remembering \"Winter\".",
         "vocabulary": [
           {
-            "compound": "冬学",
-            "reading": "とうがく",
-            "meaning": "study / science of winter"
+            "compound": "冬休み",
+            "reading": "ふゆやすみ",
+            "meaning": "winter vacation"
           },
           {
-            "compound": "大冬",
-            "reading": "だいとう",
-            "meaning": "great / major winter"
+            "compound": "真冬",
+            "reading": "まふゆ",
+            "meaning": "midwinter"
+          },
+          {
+            "compound": "冬至",
+            "reading": "とうじ",
+            "meaning": "winter solstice"
           }
         ]
       },
@@ -7341,14 +7846,19 @@
         "mnemonicReading": "On'yomi phonetic association [けい]: Picture someone chanting \"けい\" while remembering \"Elder Brother\".",
         "vocabulary": [
           {
-            "compound": "兄学",
-            "reading": "けいがく",
-            "meaning": "study / science of elder brother"
+            "compound": "兄弟",
+            "reading": "きょうだい",
+            "meaning": "siblings"
           },
           {
-            "compound": "大兄",
-            "reading": "だいけい",
-            "meaning": "great / major elder brother"
+            "compound": "お兄さん",
+            "reading": "おにいさん",
+            "meaning": "older brother"
+          },
+          {
+            "compound": "父兄",
+            "reading": "ふけい",
+            "meaning": "parents and guardians"
           }
         ]
       },
@@ -7427,14 +7937,19 @@
         "mnemonicReading": "On'yomi phonetic association [どう]: Picture someone chanting \"どう\" while remembering \"Same\".",
         "vocabulary": [
           {
-            "compound": "同学",
-            "reading": "どうがく",
-            "meaning": "study / science of same"
+            "compound": "同じ",
+            "reading": "おなじ",
+            "meaning": "same"
           },
           {
-            "compound": "大同",
-            "reading": "だいどう",
-            "meaning": "great / major same"
+            "compound": "同僚",
+            "reading": "どうりょう",
+            "meaning": "colleague"
+          },
+          {
+            "compound": "同時",
+            "reading": "どうじ",
+            "meaning": "simultaneous"
           }
         ]
       },
@@ -7465,14 +7980,19 @@
         "mnemonicReading": "On'yomi phonetic association [じ]: Picture someone chanting \"じ\" while remembering \"Oneself\".",
         "vocabulary": [
           {
-            "compound": "自学",
-            "reading": "じがく",
-            "meaning": "study / science of oneself"
+            "compound": "自分",
+            "reading": "じぶん",
+            "meaning": "oneself"
           },
           {
-            "compound": "大自",
-            "reading": "だいじ",
-            "meaning": "great / major oneself"
+            "compound": "自転車",
+            "reading": "じてんしゃ",
+            "meaning": "bicycle"
+          },
+          {
+            "compound": "自由",
+            "reading": "じゆう",
+            "meaning": "freedom"
           }
         ]
       },
@@ -7501,14 +8021,19 @@
         "mnemonicReading": "On'yomi phonetic association [ち]: Picture someone chanting \"ち\" while remembering \"Ground\".",
         "vocabulary": [
           {
-            "compound": "地学",
-            "reading": "ちがく",
-            "meaning": "study / science of ground"
+            "compound": "地図",
+            "reading": "ちず",
+            "meaning": "map"
           },
           {
-            "compound": "大地",
-            "reading": "だいち",
-            "meaning": "great / major ground"
+            "compound": "地下鉄",
+            "reading": "ちかてつ",
+            "meaning": "subway"
+          },
+          {
+            "compound": "地震",
+            "reading": "じしん",
+            "meaning": "earthquake"
           }
         ]
       },
@@ -7540,14 +8065,19 @@
         "mnemonicReading": "On'yomi phonetic association [た]: Picture someone chanting \"た\" while remembering \"Many\".",
         "vocabulary": [
           {
-            "compound": "多学",
-            "reading": "たがく",
-            "meaning": "study / science of many"
+            "compound": "多分",
+            "reading": "たぶん",
+            "meaning": "probably"
           },
           {
-            "compound": "大多",
-            "reading": "だいた",
-            "meaning": "great / major many"
+            "compound": "多少",
+            "reading": "たしょう",
+            "meaning": "more or less"
+          },
+          {
+            "compound": "多数",
+            "reading": "たすう",
+            "meaning": "large number"
           }
         ]
       },
@@ -7585,14 +8115,19 @@
         "mnemonicReading": "On'yomi phonetic association [あん]: Picture someone chanting \"あん\" while remembering \"Relax\".",
         "vocabulary": [
           {
-            "compound": "安学",
-            "reading": "あんがく",
-            "meaning": "study / science of relax"
+            "compound": "安心",
+            "reading": "あんしん",
+            "meaning": "relief, peace of mind"
           },
           {
-            "compound": "大安",
-            "reading": "だいあん",
-            "meaning": "great / major relax"
+            "compound": "安全",
+            "reading": "あんぜん",
+            "meaning": "safety"
+          },
+          {
+            "compound": "不安",
+            "reading": "ふあん",
+            "meaning": "unease, anxiety"
           }
         ]
       },
@@ -7623,14 +8158,19 @@
         "mnemonicReading": "On'yomi phonetic association [こう]: Picture someone chanting \"こう\" while remembering \"Consider\".",
         "vocabulary": [
           {
-            "compound": "考学",
-            "reading": "こうがく",
-            "meaning": "study / science of consider"
+            "compound": "参考",
+            "reading": "さんこう",
+            "meaning": "reference"
           },
           {
-            "compound": "大考",
-            "reading": "だいこう",
-            "meaning": "great / major consider"
+            "compound": "思考",
+            "reading": "しこう",
+            "meaning": "thought"
+          },
+          {
+            "compound": "考察",
+            "reading": "こうさつ",
+            "meaning": "consideration, study"
           }
         ]
       },
@@ -7661,14 +8201,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Death\".",
         "vocabulary": [
           {
-            "compound": "死学",
-            "reading": "しがく",
-            "meaning": "study / science of death"
+            "compound": "死亡",
+            "reading": "しぼう",
+            "meaning": "death"
           },
           {
-            "compound": "大死",
-            "reading": "だいし",
-            "meaning": "great / major death"
+            "compound": "必死",
+            "reading": "ひっし",
+            "meaning": "desperate, frantic"
+          },
+          {
+            "compound": "生死",
+            "reading": "せいし",
+            "meaning": "life and death"
           }
         ]
       },
@@ -7703,14 +8248,19 @@
         "mnemonicReading": "On'yomi phonetic association [ゆう]: Picture someone chanting \"ゆう\" while remembering \"Possess\".",
         "vocabulary": [
           {
-            "compound": "有学",
-            "reading": "ゆうがく",
-            "meaning": "study / science of possess"
+            "compound": "有名",
+            "reading": "ゆうめい",
+            "meaning": "famous"
           },
           {
-            "compound": "大有",
-            "reading": "だいゆう",
-            "meaning": "great / major possess"
+            "compound": "有料",
+            "reading": "ゆうりょう",
+            "meaning": "fee-charging"
+          },
+          {
+            "compound": "共有",
+            "reading": "きょうゆう",
+            "meaning": "sharing"
           }
         ]
       },
@@ -7746,14 +8296,19 @@
         "mnemonicReading": "On'yomi phonetic association [そう]: Picture someone chanting \"そう\" while remembering \"Early\".",
         "vocabulary": [
           {
-            "compound": "早学",
-            "reading": "そうがく",
-            "meaning": "study / science of early"
+            "compound": "早朝",
+            "reading": "そうちょう",
+            "meaning": "early morning"
           },
           {
-            "compound": "大早",
-            "reading": "だいそう",
-            "meaning": "great / major early"
+            "compound": "早速",
+            "reading": "さっそく",
+            "meaning": "at once"
+          },
+          {
+            "compound": "早起き",
+            "reading": "はやおき",
+            "meaning": "early rising"
           }
         ]
       },
@@ -7787,14 +8342,19 @@
         "mnemonicReading": "On'yomi phonetic association [じ]: Picture someone chanting \"じ\" while remembering \"Character\".",
         "vocabulary": [
           {
-            "compound": "字学",
-            "reading": "じがく",
-            "meaning": "study / science of character"
+            "compound": "漢字",
+            "reading": "かんじ",
+            "meaning": "kanji"
           },
           {
-            "compound": "大字",
-            "reading": "だいじ",
-            "meaning": "great / major character"
+            "compound": "文字",
+            "reading": "もじ",
+            "meaning": "character, letter"
+          },
+          {
+            "compound": "数字",
+            "reading": "すうじ",
+            "meaning": "numeral"
           }
         ]
       },
@@ -7823,14 +8383,19 @@
         "mnemonicReading": "On'yomi phonetic association [しょく]: Picture someone chanting \"しょく\" while remembering \"Color\".",
         "vocabulary": [
           {
-            "compound": "色学",
-            "reading": "しょくがく",
-            "meaning": "study / science of color"
+            "compound": "景色",
+            "reading": "けしき",
+            "meaning": "scenery"
           },
           {
-            "compound": "大色",
-            "reading": "だいしょく",
-            "meaning": "great / major color"
+            "compound": "特色",
+            "reading": "とくしょく",
+            "meaning": "distinctive feature"
+          },
+          {
+            "compound": "茶色",
+            "reading": "ちゃいろ",
+            "meaning": "brown"
           }
         ]
       },
@@ -7858,14 +8423,19 @@
         "mnemonicReading": "On'yomi phonetic association [にく]: Picture someone chanting \"にく\" while remembering \"Meat\".",
         "vocabulary": [
           {
-            "compound": "肉学",
-            "reading": "にくがく",
-            "meaning": "study / science of meat"
+            "compound": "牛肉",
+            "reading": "ぎゅうにく",
+            "meaning": "beef"
           },
           {
-            "compound": "大肉",
-            "reading": "だいにく",
-            "meaning": "great / major meat"
+            "compound": "豚肉",
+            "reading": "ぶたにく",
+            "meaning": "pork"
+          },
+          {
+            "compound": "筋肉",
+            "reading": "きんにく",
+            "meaning": "muscle"
           }
         ]
       },
@@ -7988,14 +8558,19 @@
         "mnemonicReading": "On'yomi phonetic association [たい]: Picture someone chanting \"たい\" while remembering \"Body\".",
         "vocabulary": [
           {
-            "compound": "体学",
-            "reading": "たいがく",
-            "meaning": "study / science of body"
+            "compound": "体験",
+            "reading": "たいけん",
+            "meaning": "personal experience"
           },
           {
-            "compound": "大体",
-            "reading": "だいたい",
-            "meaning": "great / major body"
+            "compound": "全体",
+            "reading": "ぜんたい",
+            "meaning": "whole, entire"
+          },
+          {
+            "compound": "体力",
+            "reading": "たいりょく",
+            "meaning": "physical strength"
           }
         ]
       },
@@ -8030,14 +8605,19 @@
         "mnemonicReading": "On'yomi phonetic association [さく]: Picture someone chanting \"さく\" while remembering \"Make\".",
         "vocabulary": [
           {
-            "compound": "作学",
-            "reading": "さくがく",
-            "meaning": "study / science of make"
+            "compound": "作文",
+            "reading": "さくぶん",
+            "meaning": "composition, essay"
           },
           {
-            "compound": "大作",
-            "reading": "だいさく",
-            "meaning": "great / major make"
+            "compound": "作品",
+            "reading": "さくひん",
+            "meaning": "work of art"
+          },
+          {
+            "compound": "動作",
+            "reading": "どうさ",
+            "meaning": "action, movement"
           }
         ]
       },
@@ -8070,14 +8650,19 @@
         "mnemonicReading": "On'yomi phonetic association [きん]: Picture someone chanting \"きん\" while remembering \"Near\".",
         "vocabulary": [
           {
-            "compound": "近学",
-            "reading": "きんがく",
-            "meaning": "study / science of near"
+            "compound": "最近",
+            "reading": "さいきん",
+            "meaning": "recently"
           },
           {
-            "compound": "大近",
-            "reading": "だいきん",
-            "meaning": "great / major near"
+            "compound": "近所",
+            "reading": "きんじょ",
+            "meaning": "neighborhood"
+          },
+          {
+            "compound": "接近",
+            "reading": "せっきん",
+            "meaning": "approach"
           }
         ]
       },
@@ -8108,14 +8693,19 @@
         "mnemonicReading": "On'yomi phonetic association [ばい]: Picture someone chanting \"ばい\" while remembering \"Sell\".",
         "vocabulary": [
           {
-            "compound": "売学",
-            "reading": "ばいがく",
-            "meaning": "study / science of sell"
+            "compound": "販売",
+            "reading": "はんばい",
+            "meaning": "sales"
           },
           {
-            "compound": "大売",
-            "reading": "だいばい",
-            "meaning": "great / major sell"
+            "compound": "売店",
+            "reading": "ばいてん",
+            "meaning": "kiosk, shop"
+          },
+          {
+            "compound": "発売",
+            "reading": "はつばい",
+            "meaning": "release for sale"
           }
         ]
       },
@@ -8152,14 +8742,19 @@
         "mnemonicReading": "On'yomi phonetic association [べつ]: Picture someone chanting \"べつ\" while remembering \"Separate\".",
         "vocabulary": [
           {
-            "compound": "別学",
-            "reading": "べつがく",
-            "meaning": "study / science of separate"
+            "compound": "特別",
+            "reading": "とくべつ",
+            "meaning": "special"
           },
           {
-            "compound": "大別",
-            "reading": "だいべつ",
-            "meaning": "great / major separate"
+            "compound": "区別",
+            "reading": "くべつ",
+            "meaning": "distinction"
+          },
+          {
+            "compound": "別々",
+            "reading": "べつべつ",
+            "meaning": "separately"
           }
         ]
       },
@@ -8191,14 +8786,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Private\".",
         "vocabulary": [
           {
-            "compound": "私学",
-            "reading": "しがく",
-            "meaning": "study / science of private"
+            "compound": "私立",
+            "reading": "しりつ",
+            "meaning": "private (institution)"
           },
           {
-            "compound": "大私",
-            "reading": "だいし",
-            "meaning": "great / major private"
+            "compound": "私鉄",
+            "reading": "してつ",
+            "meaning": "private railway"
+          },
+          {
+            "compound": "私生活",
+            "reading": "しせいかつ",
+            "meaning": "private life"
           }
         ]
       },
@@ -8234,14 +8834,19 @@
         "mnemonicReading": "On'yomi phonetic association [じゅう]: Picture someone chanting \"じゅう\" while remembering \"Dwell\".",
         "vocabulary": [
           {
-            "compound": "住学",
-            "reading": "じゅうがく",
-            "meaning": "study / science of dwell"
+            "compound": "住所",
+            "reading": "じゅうしょ",
+            "meaning": "address"
           },
           {
-            "compound": "大住",
-            "reading": "だいじゅう",
-            "meaning": "great / major dwell"
+            "compound": "住民",
+            "reading": "じゅうみん",
+            "meaning": "resident"
+          },
+          {
+            "compound": "住宅",
+            "reading": "じゅうたく",
+            "meaning": "housing"
           }
         ]
       },
@@ -8273,14 +8878,19 @@
         "mnemonicReading": "On'yomi phonetic association [ちょう]: Picture someone chanting \"ちょう\" while remembering \"Town\".",
         "vocabulary": [
           {
-            "compound": "町学",
-            "reading": "ちょうがく",
-            "meaning": "study / science of town"
+            "compound": "町並み",
+            "reading": "まちなみ",
+            "meaning": "townscape"
           },
           {
-            "compound": "大町",
-            "reading": "だいちょう",
-            "meaning": "great / major town"
+            "compound": "市町村",
+            "reading": "しちょうそん",
+            "meaning": "municipalities"
+          },
+          {
+            "compound": "下町",
+            "reading": "したまち",
+            "meaning": "downtown, old town"
           }
         ]
       },
@@ -8311,14 +8921,19 @@
         "mnemonicReading": "On'yomi phonetic association [しん]: Picture someone chanting \"しん\" while remembering \"Somebody\".",
         "vocabulary": [
           {
-            "compound": "身学",
-            "reading": "しんがく",
-            "meaning": "study / science of somebody"
+            "compound": "出身",
+            "reading": "しゅっしん",
+            "meaning": "hometown, alma mater"
           },
           {
-            "compound": "大身",
-            "reading": "だいしん",
-            "meaning": "great / major somebody"
+            "compound": "自身",
+            "reading": "じしん",
+            "meaning": "oneself"
+          },
+          {
+            "compound": "身体",
+            "reading": "しんたい",
+            "meaning": "body"
           }
         ]
       },
@@ -8352,14 +8967,19 @@
         "mnemonicReading": "On'yomi phonetic association [そく]: Picture someone chanting \"そく\" while remembering \"Leg\".",
         "vocabulary": [
           {
-            "compound": "足学",
-            "reading": "そくがく",
-            "meaning": "study / science of leg"
+            "compound": "不足",
+            "reading": "ふそく",
+            "meaning": "shortage"
           },
           {
-            "compound": "大足",
-            "reading": "だいそく",
-            "meaning": "great / major leg"
+            "compound": "遠足",
+            "reading": "えんそく",
+            "meaning": "excursion"
+          },
+          {
+            "compound": "満足",
+            "reading": "まんぞく",
+            "meaning": "satisfaction"
           }
         ]
       },
@@ -8390,14 +9010,19 @@
         "mnemonicReading": "On'yomi phonetic association [きゅう]: Picture someone chanting \"きゅう\" while remembering \"Research\".",
         "vocabulary": [
           {
-            "compound": "究学",
-            "reading": "きゅうがく",
-            "meaning": "study / science of research"
+            "compound": "研究",
+            "reading": "けんきゅう",
+            "meaning": "research"
           },
           {
-            "compound": "大究",
-            "reading": "だいきゅう",
-            "meaning": "great / major research"
+            "compound": "究極",
+            "reading": "きゅうきょく",
+            "meaning": "ultimate"
+          },
+          {
+            "compound": "探究",
+            "reading": "たんきゅう",
+            "meaning": "inquiry, quest"
           }
         ]
       },
@@ -8429,14 +9054,19 @@
         "mnemonicReading": "On'yomi phonetic association [い]: Picture someone chanting \"い\" while remembering \"Doctor\".",
         "vocabulary": [
           {
-            "compound": "医学",
-            "reading": "いがく",
-            "meaning": "study / science of doctor"
+            "compound": "医者",
+            "reading": "いしゃ",
+            "meaning": "doctor"
           },
           {
-            "compound": "大医",
-            "reading": "だいい",
-            "meaning": "great / major doctor"
+            "compound": "医学",
+            "reading": "いがく",
+            "meaning": "medical science"
+          },
+          {
+            "compound": "医院",
+            "reading": "いいん",
+            "meaning": "clinic"
           }
         ]
       },
@@ -8472,14 +9102,19 @@
         "mnemonicReading": "On'yomi phonetic association [ず]: Picture someone chanting \"ず\" while remembering \"Map\".",
         "vocabulary": [
           {
-            "compound": "図学",
-            "reading": "ずがく",
-            "meaning": "study / science of map"
+            "compound": "図書館",
+            "reading": "としょかん",
+            "meaning": "library"
           },
           {
-            "compound": "大図",
-            "reading": "だいず",
-            "meaning": "great / major map"
+            "compound": "地図",
+            "reading": "ちず",
+            "meaning": "map"
+          },
+          {
+            "compound": "合図",
+            "reading": "あいず",
+            "meaning": "signal"
           }
         ]
       },
@@ -8510,14 +9145,19 @@
         "mnemonicReading": "On'yomi phonetic association [か]: Picture someone chanting \"か\" while remembering \"Flower\".",
         "vocabulary": [
           {
-            "compound": "花学",
-            "reading": "かがく",
-            "meaning": "study / science of flower"
+            "compound": "花火",
+            "reading": "はなび",
+            "meaning": "fireworks"
           },
           {
-            "compound": "大花",
-            "reading": "だいか",
-            "meaning": "great / major flower"
+            "compound": "花見",
+            "reading": "はなみ",
+            "meaning": "cherry blossom viewing"
+          },
+          {
+            "compound": "生け花",
+            "reading": "いけばな",
+            "meaning": "flower arrangement"
           }
         ]
       },
@@ -8550,14 +9190,19 @@
         "mnemonicReading": "On'yomi phonetic association [せき]: Picture someone chanting \"せき\" while remembering \"Red\".",
         "vocabulary": [
           {
-            "compound": "赤学",
-            "reading": "せきがく",
-            "meaning": "study / science of red"
+            "compound": "赤ちゃん",
+            "reading": "あかちゃん",
+            "meaning": "baby"
           },
           {
-            "compound": "大赤",
-            "reading": "だいせき",
-            "meaning": "great / major red"
+            "compound": "赤道",
+            "reading": "せきどう",
+            "meaning": "equator"
+          },
+          {
+            "compound": "赤字",
+            "reading": "あかじ",
+            "meaning": "deficit"
           }
         ]
       },
@@ -8585,14 +9230,19 @@
         "mnemonicReading": "On'yomi phonetic association [そう]: Picture someone chanting \"そう\" while remembering \"Run\".",
         "vocabulary": [
           {
-            "compound": "走学",
-            "reading": "そうがく",
-            "meaning": "study / science of run"
+            "compound": "走行",
+            "reading": "そうこう",
+            "meaning": "running (vehicle)"
           },
           {
-            "compound": "大走",
-            "reading": "だいそう",
-            "meaning": "great / major run"
+            "compound": "競走",
+            "reading": "きょうそう",
+            "meaning": "race"
+          },
+          {
+            "compound": "脱走",
+            "reading": "だっそう",
+            "meaning": "escape"
           }
         ]
       },
@@ -8626,14 +9276,19 @@
         "mnemonicReading": "On'yomi phonetic association [てい]: Picture someone chanting \"てい\" while remembering \"Younger Brother\".",
         "vocabulary": [
           {
-            "compound": "弟学",
-            "reading": "ていがく",
-            "meaning": "study / science of younger brother"
+            "compound": "兄弟",
+            "reading": "きょうだい",
+            "meaning": "siblings"
           },
           {
-            "compound": "大弟",
-            "reading": "だいてい",
-            "meaning": "great / major younger brother"
+            "compound": "弟子",
+            "reading": "でし",
+            "meaning": "apprentice, disciple"
+          },
+          {
+            "compound": "子弟",
+            "reading": "してい",
+            "meaning": "children, followers"
           }
         ]
       },
@@ -8671,14 +9326,19 @@
         "mnemonicReading": "On'yomi phonetic association [じ]: Picture someone chanting \"じ\" while remembering \"Matter\".",
         "vocabulary": [
           {
-            "compound": "事学",
-            "reading": "じがく",
-            "meaning": "study / science of matter"
+            "compound": "仕事",
+            "reading": "しごと",
+            "meaning": "work, job"
+          },
+          {
+            "compound": "食事",
+            "reading": "しょくじ",
+            "meaning": "meal"
           },
           {
             "compound": "大事",
             "reading": "だいじ",
-            "meaning": "great / major matter"
+            "meaning": "important"
           }
         ]
       },
@@ -8708,14 +9368,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゃ]: Picture someone chanting \"しゃ\" while remembering \"Someone\".",
         "vocabulary": [
           {
-            "compound": "者学",
-            "reading": "しゃがく",
-            "meaning": "study / science of someone"
+            "compound": "医者",
+            "reading": "いしゃ",
+            "meaning": "doctor"
           },
           {
-            "compound": "大者",
-            "reading": "だいしゃ",
-            "meaning": "great / major someone"
+            "compound": "若者",
+            "reading": "わかもの",
+            "meaning": "young person"
+          },
+          {
+            "compound": "記者",
+            "reading": "きしゃ",
+            "meaning": "journalist"
           }
         ]
       },
@@ -8756,14 +9421,19 @@
         "mnemonicReading": "On'yomi phonetic association [めい]: Picture someone chanting \"めい\" while remembering \"Bright\".",
         "vocabulary": [
           {
-            "compound": "明学",
-            "reading": "めいがく",
-            "meaning": "study / science of bright"
+            "compound": "説明",
+            "reading": "せつめい",
+            "meaning": "explanation"
           },
           {
-            "compound": "大明",
-            "reading": "だいめい",
-            "meaning": "great / major bright"
+            "compound": "明日",
+            "reading": "あした",
+            "meaning": "tomorrow"
+          },
+          {
+            "compound": "発明",
+            "reading": "はつめい",
+            "meaning": "invention"
           }
         ]
       },
@@ -8796,14 +9466,19 @@
         "mnemonicReading": "On'yomi phonetic association [きょう]: Picture someone chanting \"きょう\" while remembering \"Capital\".",
         "vocabulary": [
           {
-            "compound": "京学",
-            "reading": "きょうがく",
-            "meaning": "study / science of capital"
+            "compound": "東京",
+            "reading": "とうきょう",
+            "meaning": "Tokyo"
           },
           {
-            "compound": "大京",
-            "reading": "だいきょう",
-            "meaning": "great / major capital"
+            "compound": "京都",
+            "reading": "きょうと",
+            "meaning": "Kyoto"
+          },
+          {
+            "compound": "上京",
+            "reading": "じょうきょう",
+            "meaning": "going to Tokyo"
           }
         ]
       },
@@ -8841,14 +9516,19 @@
         "mnemonicReading": "On'yomi phonetic association [が]: Picture someone chanting \"が\" while remembering \"Brush-stroke\".",
         "vocabulary": [
           {
-            "compound": "画学",
-            "reading": "ががく",
-            "meaning": "study / science of brush-stroke"
+            "compound": "映画",
+            "reading": "えいが",
+            "meaning": "movie"
           },
           {
-            "compound": "大画",
-            "reading": "だいが",
-            "meaning": "great / major brush-stroke"
+            "compound": "計画",
+            "reading": "けいかく",
+            "meaning": "plan"
+          },
+          {
+            "compound": "漫画",
+            "reading": "まんが",
+            "meaning": "manga, comics"
           }
         ]
       },
@@ -8879,14 +9559,19 @@
         "mnemonicReading": "On'yomi phonetic association [ち]: Picture someone chanting \"ち\" while remembering \"Know\".",
         "vocabulary": [
           {
-            "compound": "知学",
-            "reading": "ちがく",
-            "meaning": "study / science of know"
+            "compound": "知識",
+            "reading": "ちしき",
+            "meaning": "knowledge"
           },
           {
-            "compound": "大知",
-            "reading": "だいち",
-            "meaning": "great / major know"
+            "compound": "お知らせ",
+            "reading": "おしらせ",
+            "meaning": "notice"
+          },
+          {
+            "compound": "承知",
+            "reading": "しょうち",
+            "meaning": "consent, acknowledgment"
           }
         ]
       },
@@ -8919,14 +9604,19 @@
         "mnemonicReading": "On'yomi phonetic association [ぶつ]: Picture someone chanting \"ぶつ\" while remembering \"Thing\".",
         "vocabulary": [
           {
-            "compound": "物学",
-            "reading": "ぶつがく",
-            "meaning": "study / science of thing"
+            "compound": "建物",
+            "reading": "たてもの",
+            "meaning": "building"
           },
           {
-            "compound": "大物",
-            "reading": "だいぶつ",
-            "meaning": "great / major thing"
+            "compound": "動物",
+            "reading": "どうぶつ",
+            "meaning": "animal"
+          },
+          {
+            "compound": "荷物",
+            "reading": "にもつ",
+            "meaning": "luggage"
           }
         ]
       },
@@ -8965,14 +9655,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Use\".",
         "vocabulary": [
           {
-            "compound": "使学",
-            "reading": "しがく",
-            "meaning": "study / science of use"
+            "compound": "使用",
+            "reading": "しよう",
+            "meaning": "use"
           },
           {
-            "compound": "大使",
-            "reading": "だいし",
-            "meaning": "great / major use"
+            "compound": "大使館",
+            "reading": "たいしかん",
+            "meaning": "embassy"
+          },
+          {
+            "compound": "天使",
+            "reading": "てんし",
+            "meaning": "angel"
           }
         ]
       },
@@ -9004,14 +9699,19 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Commence\".",
         "vocabulary": [
           {
-            "compound": "始学",
-            "reading": "しがく",
-            "meaning": "study / science of commence"
+            "compound": "開始",
+            "reading": "かいし",
+            "meaning": "start"
           },
           {
-            "compound": "大始",
-            "reading": "だいし",
-            "meaning": "great / major commence"
+            "compound": "始発",
+            "reading": "しはつ",
+            "meaning": "first train"
+          },
+          {
+            "compound": "年始",
+            "reading": "ねんし",
+            "meaning": "beginning of the year"
           }
         ]
       },
@@ -9052,14 +9752,19 @@
         "mnemonicReading": "On'yomi phonetic association [くう]: Picture someone chanting \"くう\" while remembering \"Empty\".",
         "vocabulary": [
           {
-            "compound": "空学",
-            "reading": "くうがく",
-            "meaning": "study / science of empty"
+            "compound": "空港",
+            "reading": "くうこう",
+            "meaning": "airport"
           },
           {
-            "compound": "大空",
-            "reading": "だいくう",
-            "meaning": "great / major empty"
+            "compound": "空気",
+            "reading": "くうき",
+            "meaning": "air, atmosphere"
+          },
+          {
+            "compound": "青空",
+            "reading": "あおぞら",
+            "meaning": "blue sky"
           }
         ]
       },
@@ -9135,14 +9840,19 @@
         "mnemonicReading": "On'yomi phonetic association [えい]: Picture someone chanting \"えい\" while remembering \"England\".",
         "vocabulary": [
           {
-            "compound": "英学",
-            "reading": "えいがく",
-            "meaning": "study / science of england"
+            "compound": "英語",
+            "reading": "えいご",
+            "meaning": "English"
           },
           {
-            "compound": "大英",
-            "reading": "だいえい",
-            "meaning": "great / major england"
+            "compound": "英会話",
+            "reading": "えいかいわ",
+            "meaning": "English conversation"
+          },
+          {
+            "compound": "英国",
+            "reading": "えいこく",
+            "meaning": "United Kingdom"
           }
         ]
       },
@@ -9173,14 +9883,19 @@
         "mnemonicReading": "On'yomi phonetic association [み]: Picture someone chanting \"み\" while remembering \"Flavor\".",
         "vocabulary": [
           {
-            "compound": "味学",
-            "reading": "みがく",
-            "meaning": "study / science of flavor"
+            "compound": "意味",
+            "reading": "いみ",
+            "meaning": "meaning"
           },
           {
-            "compound": "大味",
-            "reading": "だいみ",
-            "meaning": "great / major flavor"
+            "compound": "興味",
+            "reading": "きょうみ",
+            "meaning": "interest"
+          },
+          {
+            "compound": "調味料",
+            "reading": "ちょうみりょう",
+            "meaning": "seasoning"
           }
         ]
       },
@@ -9213,14 +9928,19 @@
         "mnemonicReading": "On'yomi phonetic association [や]: Picture someone chanting \"や\" while remembering \"Night\".",
         "vocabulary": [
           {
-            "compound": "夜学",
-            "reading": "やがく",
-            "meaning": "study / science of night"
+            "compound": "今夜",
+            "reading": "こんや",
+            "meaning": "tonight"
           },
           {
-            "compound": "大夜",
-            "reading": "だいや",
-            "meaning": "great / major night"
+            "compound": "夜間",
+            "reading": "やかん",
+            "meaning": "nighttime"
+          },
+          {
+            "compound": "深夜",
+            "reading": "しんや",
+            "meaning": "late night"
           }
         ]
       },
@@ -9258,14 +9978,19 @@
         "mnemonicReading": "On'yomi phonetic association [ちゅう]: Picture someone chanting \"ちゅう\" while remembering \"Pour\".",
         "vocabulary": [
           {
-            "compound": "注学",
-            "reading": "ちゅうがく",
-            "meaning": "study / science of pour"
+            "compound": "注意",
+            "reading": "ちゅうい",
+            "meaning": "attention, caution"
           },
           {
-            "compound": "大注",
-            "reading": "だいちゅう",
-            "meaning": "great / major pour"
+            "compound": "注文",
+            "reading": "ちゅうもん",
+            "meaning": "order"
+          },
+          {
+            "compound": "注目",
+            "reading": "ちゅうもく",
+            "meaning": "notice, attention"
           }
         ]
       },
@@ -9299,14 +10024,19 @@
         "mnemonicReading": "On'yomi phonetic association [ほ]: Picture someone chanting \"ほ\" while remembering \"Walk\".",
         "vocabulary": [
           {
-            "compound": "歩学",
-            "reading": "ほがく",
-            "meaning": "study / science of walk"
+            "compound": "散歩",
+            "reading": "さんぽ",
+            "meaning": "walk, stroll"
           },
           {
-            "compound": "大歩",
-            "reading": "だいほ",
-            "meaning": "great / major walk"
+            "compound": "進歩",
+            "reading": "しんぽ",
+            "meaning": "progress"
+          },
+          {
+            "compound": "歩道",
+            "reading": "ほどう",
+            "meaning": "sidewalk"
           }
         ]
       },
@@ -9338,14 +10068,19 @@
         "mnemonicReading": "On'yomi phonetic association [せい]: Picture someone chanting \"せい\" while remembering \"Blue\".",
         "vocabulary": [
           {
-            "compound": "青学",
-            "reading": "せいがく",
-            "meaning": "study / science of blue"
+            "compound": "青年",
+            "reading": "せいねん",
+            "meaning": "youth"
           },
           {
-            "compound": "大青",
-            "reading": "だいせい",
-            "meaning": "great / major blue"
+            "compound": "青空",
+            "reading": "あおぞら",
+            "meaning": "blue sky"
+          },
+          {
+            "compound": "信号",
+            "reading": "しんごう",
+            "meaning": "traffic light"
           }
         ]
       },
@@ -9376,14 +10111,19 @@
         "mnemonicReading": "On'yomi phonetic association [ふく]: Picture someone chanting \"ふく\" while remembering \"Clothing\".",
         "vocabulary": [
           {
-            "compound": "服学",
-            "reading": "ふくがく",
-            "meaning": "study / science of clothing"
+            "compound": "洋服",
+            "reading": "ようふく",
+            "meaning": "Western clothes"
           },
           {
-            "compound": "大服",
-            "reading": "だいふく",
-            "meaning": "great / major clothing"
+            "compound": "制服",
+            "reading": "せいふく",
+            "meaning": "uniform"
+          },
+          {
+            "compound": "和服",
+            "reading": "わふく",
+            "meaning": "Japanese clothes"
           }
         ]
       },
@@ -9412,14 +10152,14 @@
         "mnemonicReading": "On'yomi phonetic association [まい]: Picture someone chanting \"まい\" while remembering \"Younger Sister\".",
         "vocabulary": [
           {
-            "compound": "妹学",
-            "reading": "まいがく",
-            "meaning": "study / science of younger sister"
+            "compound": "姉妹",
+            "reading": "しまい",
+            "meaning": "sisters"
           },
           {
-            "compound": "大妹",
-            "reading": "だいまい",
-            "meaning": "great / major younger sister"
+            "compound": "妹さん",
+            "reading": "いもうとさん",
+            "meaning": "younger sister"
           }
         ]
       },
@@ -9449,14 +10189,14 @@
         "mnemonicReading": "On'yomi phonetic association [し]: Picture someone chanting \"し\" while remembering \"Elder Sister\".",
         "vocabulary": [
           {
-            "compound": "姉学",
-            "reading": "しがく",
-            "meaning": "study / science of elder sister"
+            "compound": "姉妹",
+            "reading": "しまい",
+            "meaning": "sisters"
           },
           {
-            "compound": "大姉",
-            "reading": "だいし",
-            "meaning": "great / major elder sister"
+            "compound": "お姉さん",
+            "reading": "おねえさん",
+            "meaning": "older sister"
           }
         ]
       },
@@ -9496,14 +10236,19 @@
         "mnemonicReading": "On'yomi phonetic association [はつ]: Picture someone chanting \"はつ\" while remembering \"Departure\".",
         "vocabulary": [
           {
-            "compound": "発学",
-            "reading": "はつがく",
-            "meaning": "study / science of departure"
+            "compound": "出発",
+            "reading": "しゅっぱつ",
+            "meaning": "departure"
           },
           {
-            "compound": "大発",
-            "reading": "だいはつ",
-            "meaning": "great / major departure"
+            "compound": "発表",
+            "reading": "はっぴょう",
+            "meaning": "presentation"
+          },
+          {
+            "compound": "発見",
+            "reading": "はっけん",
+            "meaning": "discovery"
           }
         ]
       },
@@ -9540,14 +10285,19 @@
         "mnemonicReading": "On'yomi phonetic association [ど]: Picture someone chanting \"ど\" while remembering \"Degrees\".",
         "vocabulary": [
           {
-            "compound": "度学",
-            "reading": "どがく",
-            "meaning": "study / science of degrees"
+            "compound": "今度",
+            "reading": "こんど",
+            "meaning": "this time, next time"
           },
           {
-            "compound": "大度",
-            "reading": "だいど",
-            "meaning": "great / major degrees"
+            "compound": "温度",
+            "reading": "おんど",
+            "meaning": "temperature"
+          },
+          {
+            "compound": "制度",
+            "reading": "せいど",
+            "meaning": "system, institution"
           }
         ]
       },
@@ -9579,14 +10329,19 @@
         "mnemonicReading": "On'yomi phonetic association [じ]: Picture someone chanting \"じ\" while remembering \"Hold\".",
         "vocabulary": [
           {
-            "compound": "持学",
-            "reading": "じがく",
-            "meaning": "study / science of hold"
+            "compound": "気持ち",
+            "reading": "きもち",
+            "meaning": "feeling"
           },
           {
-            "compound": "大持",
-            "reading": "だいじ",
-            "meaning": "great / major hold"
+            "compound": "維持",
+            "reading": "いじ",
+            "meaning": "maintenance"
+          },
+          {
+            "compound": "所持",
+            "reading": "しょじ",
+            "meaning": "possession"
           }
         ]
       },
@@ -9657,14 +10412,19 @@
         "mnemonicReading": "On'yomi phonetic association [かい]: Picture someone chanting \"かい\" while remembering \"World\".",
         "vocabulary": [
           {
-            "compound": "界学",
-            "reading": "かいがく",
-            "meaning": "study / science of world"
+            "compound": "世界",
+            "reading": "せかい",
+            "meaning": "world"
           },
           {
-            "compound": "大界",
-            "reading": "だいかい",
-            "meaning": "great / major world"
+            "compound": "業界",
+            "reading": "ぎょうかい",
+            "meaning": "industry world"
+          },
+          {
+            "compound": "境界",
+            "reading": "きょうかい",
+            "meaning": "boundary"
           }
         ]
       },
@@ -9706,14 +10466,19 @@
         "mnemonicReading": "On'yomi phonetic association [じゅう]: Picture someone chanting \"じゅう\" while remembering \"Heavy\".",
         "vocabulary": [
           {
-            "compound": "重学",
-            "reading": "じゅうがく",
-            "meaning": "study / science of heavy"
+            "compound": "重要",
+            "reading": "じゅうよう",
+            "meaning": "important"
           },
           {
-            "compound": "大重",
-            "reading": "だいじゅう",
-            "meaning": "great / major heavy"
+            "compound": "体重",
+            "reading": "たいじゅう",
+            "meaning": "body weight"
+          },
+          {
+            "compound": "慎重",
+            "reading": "しんちょう",
+            "meaning": "cautious"
           }
         ]
       },
@@ -9744,14 +10509,19 @@
         "mnemonicReading": "On'yomi phonetic association [かい]: Picture someone chanting \"かい\" while remembering \"Sea\".",
         "vocabulary": [
           {
-            "compound": "海学",
-            "reading": "かいがく",
-            "meaning": "study / science of sea"
+            "compound": "海外",
+            "reading": "かいがい",
+            "meaning": "overseas"
           },
           {
-            "compound": "大海",
-            "reading": "だいかい",
-            "meaning": "great / major sea"
+            "compound": "海岸",
+            "reading": "かいがん",
+            "meaning": "coast, beach"
+          },
+          {
+            "compound": "日本海",
+            "reading": "にほんかい",
+            "meaning": "Sea of Japan"
           }
         ]
       },
@@ -9784,14 +10554,19 @@
         "mnemonicReading": "On'yomi phonetic association [ひん]: Picture someone chanting \"ひん\" while remembering \"Goods\".",
         "vocabulary": [
           {
-            "compound": "品学",
-            "reading": "ひんがく",
-            "meaning": "study / science of goods"
+            "compound": "商品",
+            "reading": "しょうひん",
+            "meaning": "product, merchandise"
           },
           {
-            "compound": "大品",
-            "reading": "だいひん",
-            "meaning": "great / major goods"
+            "compound": "品物",
+            "reading": "しなもの",
+            "meaning": "goods"
+          },
+          {
+            "compound": "作品",
+            "reading": "さくひん",
+            "meaning": "work, piece"
           }
         ]
       },
@@ -9824,14 +10599,19 @@
         "mnemonicReading": "On'yomi phonetic association [けい]: Picture someone chanting \"けい\" while remembering \"Plot\".",
         "vocabulary": [
           {
-            "compound": "計学",
-            "reading": "けいがく",
-            "meaning": "study / science of plot"
+            "compound": "計画",
+            "reading": "けいかく",
+            "meaning": "plan"
           },
           {
-            "compound": "大計",
-            "reading": "だいけい",
-            "meaning": "great / major plot"
+            "compound": "時計",
+            "reading": "とけい",
+            "meaning": "clock, watch"
+          },
+          {
+            "compound": "計算",
+            "reading": "けいさん",
+            "meaning": "calculation"
           }
         ]
       },
@@ -9864,14 +10644,19 @@
         "mnemonicReading": "On'yomi phonetic association [けん]: Picture someone chanting \"けん\" while remembering \"Build\".",
         "vocabulary": [
           {
-            "compound": "建学",
-            "reading": "けんがく",
-            "meaning": "study / science of build"
+            "compound": "建物",
+            "reading": "たてもの",
+            "meaning": "building"
           },
           {
-            "compound": "大建",
-            "reading": "だいけん",
-            "meaning": "great / major build"
+            "compound": "建築",
+            "reading": "けんちく",
+            "meaning": "architecture"
+          },
+          {
+            "compound": "建設",
+            "reading": "けんせつ",
+            "meaning": "construction"
           }
         ]
       },
@@ -9906,14 +10691,19 @@
         "mnemonicReading": "On'yomi phonetic association [きゅう]: Picture someone chanting \"きゅう\" while remembering \"Hurry\".",
         "vocabulary": [
           {
-            "compound": "急学",
-            "reading": "きゅうがく",
-            "meaning": "study / science of hurry"
+            "compound": "特急",
+            "reading": "とっきゅう",
+            "meaning": "limited express"
           },
           {
-            "compound": "大急",
-            "reading": "だいきゅう",
-            "meaning": "great / major hurry"
+            "compound": "急行",
+            "reading": "きゅうこう",
+            "meaning": "express train"
+          },
+          {
+            "compound": "緊急",
+            "reading": "きんきゅう",
+            "meaning": "emergency"
           }
         ]
       },
@@ -9944,14 +10734,19 @@
         "mnemonicReading": "On'yomi phonetic association [そう]: Picture someone chanting \"そう\" while remembering \"Escort\".",
         "vocabulary": [
           {
-            "compound": "送学",
-            "reading": "そうがく",
-            "meaning": "study / science of escort"
+            "compound": "放送",
+            "reading": "ほうそう",
+            "meaning": "broadcast"
           },
           {
-            "compound": "大送",
-            "reading": "だいそう",
-            "meaning": "great / major escort"
+            "compound": "見送り",
+            "reading": "みおくり",
+            "meaning": "seeing off"
+          },
+          {
+            "compound": "発送",
+            "reading": "はっそう",
+            "meaning": "shipping, dispatch"
           }
         ]
       },
@@ -9982,14 +10777,19 @@
         "mnemonicReading": "On'yomi phonetic association [けん]: Picture someone chanting \"けん\" while remembering \"Polish\".",
         "vocabulary": [
           {
-            "compound": "研学",
-            "reading": "けんがく",
-            "meaning": "study / science of polish"
+            "compound": "研究",
+            "reading": "けんきゅう",
+            "meaning": "research"
           },
           {
-            "compound": "大研",
-            "reading": "だいけん",
-            "meaning": "great / major polish"
+            "compound": "研修",
+            "reading": "けんしゅう",
+            "meaning": "training"
+          },
+          {
+            "compound": "研究室",
+            "reading": "けんきゅうしつ",
+            "meaning": "research lab"
           }
         ]
       },
@@ -10020,14 +10820,19 @@
         "mnemonicReading": "On'yomi phonetic association [たい]: Picture someone chanting \"たい\" while remembering \"Wait\".",
         "vocabulary": [
           {
-            "compound": "待学",
-            "reading": "たいがく",
-            "meaning": "study / science of wait"
+            "compound": "招待",
+            "reading": "しょうたい",
+            "meaning": "invitation"
           },
           {
-            "compound": "大待",
-            "reading": "だいたい",
-            "meaning": "great / major wait"
+            "compound": "期待",
+            "reading": "きたい",
+            "meaning": "expectation"
+          },
+          {
+            "compound": "待合室",
+            "reading": "まちあいしつ",
+            "meaning": "waiting room"
           }
         ]
       },
@@ -10061,14 +10866,19 @@
         "mnemonicReading": "On'yomi phonetic association [えい]: Picture someone chanting \"えい\" while remembering \"Reflect\".",
         "vocabulary": [
           {
-            "compound": "映学",
-            "reading": "えいがく",
-            "meaning": "study / science of reflect"
+            "compound": "映画",
+            "reading": "えいが",
+            "meaning": "movie"
           },
           {
-            "compound": "大映",
-            "reading": "だいえい",
-            "meaning": "great / major reflect"
+            "compound": "映像",
+            "reading": "えいぞう",
+            "meaning": "video, image"
+          },
+          {
+            "compound": "反映",
+            "reading": "はんえい",
+            "meaning": "reflection"
           }
         ]
       },
@@ -10101,14 +10911,19 @@
         "mnemonicReading": "On'yomi phonetic association [おん]: Picture someone chanting \"おん\" while remembering \"Sound\".",
         "vocabulary": [
           {
-            "compound": "音学",
+            "compound": "音楽",
             "reading": "おんがく",
-            "meaning": "study / science of sound"
+            "meaning": "music"
           },
           {
-            "compound": "大音",
-            "reading": "だいおん",
-            "meaning": "great / major sound"
+            "compound": "発音",
+            "reading": "はつおん",
+            "meaning": "pronunciation"
+          },
+          {
+            "compound": "音声",
+            "reading": "おんせい",
+            "meaning": "voice, audio"
           }
         ]
       },
@@ -10143,14 +10958,19 @@
         "mnemonicReading": "On'yomi phonetic association [しつ]: Picture someone chanting \"しつ\" while remembering \"Room\".",
         "vocabulary": [
           {
-            "compound": "室学",
-            "reading": "しつがく",
-            "meaning": "study / science of room"
+            "compound": "教室",
+            "reading": "きょうしつ",
+            "meaning": "classroom"
           },
           {
-            "compound": "大室",
-            "reading": "だいしつ",
-            "meaning": "great / major room"
+            "compound": "会議室",
+            "reading": "かいぎしつ",
+            "meaning": "meeting room"
+          },
+          {
+            "compound": "研究室",
+            "reading": "けんきゅうしつ",
+            "meaning": "laboratory"
           }
         ]
       },
@@ -10186,14 +11006,19 @@
         "mnemonicReading": "On'yomi phonetic association [ふう]: Picture someone chanting \"ふう\" while remembering \"Wind\".",
         "vocabulary": [
           {
-            "compound": "風学",
-            "reading": "ふうがく",
-            "meaning": "study / science of wind"
+            "compound": "台風",
+            "reading": "たいふう",
+            "meaning": "typhoon"
           },
           {
-            "compound": "大風",
-            "reading": "だいふう",
-            "meaning": "great / major wind"
+            "compound": "風邪",
+            "reading": "かぜ",
+            "meaning": "cold (illness)"
+          },
+          {
+            "compound": "風景",
+            "reading": "ふうけい",
+            "meaning": "scenery"
           }
         ]
       },
@@ -10223,14 +11048,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゅん]: Picture someone chanting \"しゅん\" while remembering \"Springtime\".",
         "vocabulary": [
           {
-            "compound": "春学",
-            "reading": "しゅんがく",
-            "meaning": "study / science of springtime"
+            "compound": "春休み",
+            "reading": "はるやすみ",
+            "meaning": "spring break"
           },
           {
-            "compound": "大春",
-            "reading": "だいしゅん",
-            "meaning": "great / major springtime"
+            "compound": "青春",
+            "reading": "せいしゅん",
+            "meaning": "youth"
+          },
+          {
+            "compound": "立春",
+            "reading": "りっしゅん",
+            "meaning": "first day of spring"
           }
         ]
       },
@@ -10265,14 +11095,19 @@
         "mnemonicReading": "On'yomi phonetic association [おく]: Picture someone chanting \"おく\" while remembering \"Roof\".",
         "vocabulary": [
           {
-            "compound": "屋学",
-            "reading": "おくがく",
-            "meaning": "study / science of roof"
+            "compound": "部屋",
+            "reading": "へや",
+            "meaning": "room"
           },
           {
-            "compound": "大屋",
-            "reading": "だいおく",
-            "meaning": "great / major roof"
+            "compound": "本屋",
+            "reading": "ほんや",
+            "meaning": "bookstore"
+          },
+          {
+            "compound": "屋上",
+            "reading": "おくじょう",
+            "meaning": "rooftop"
           }
         ]
       },
@@ -10302,14 +11137,19 @@
         "mnemonicReading": "On'yomi phonetic association [しゅう]: Picture someone chanting \"しゅう\" while remembering \"Autumn\".",
         "vocabulary": [
           {
-            "compound": "秋学",
-            "reading": "しゅうがく",
-            "meaning": "study / science of autumn"
+            "compound": "秋分",
+            "reading": "しゅうぶん",
+            "meaning": "autumnal equinox"
           },
           {
-            "compound": "大秋",
-            "reading": "だいしゅう",
-            "meaning": "great / major autumn"
+            "compound": "秋風",
+            "reading": "あきかぜ",
+            "meaning": "autumn breeze"
+          },
+          {
+            "compound": "春秋",
+            "reading": "しゅんじゅう",
+            "meaning": "spring and autumn"
           }
         ]
       },
@@ -10339,14 +11179,19 @@
         "mnemonicReading": "On'yomi phonetic association [よう]: Picture someone chanting \"よう\" while remembering \"Ocean\".",
         "vocabulary": [
           {
-            "compound": "洋学",
-            "reading": "ようがく",
-            "meaning": "study / science of ocean"
+            "compound": "洋服",
+            "reading": "ようふく",
+            "meaning": "Western clothes"
           },
           {
-            "compound": "大洋",
-            "reading": "だいよう",
-            "meaning": "great / major ocean"
+            "compound": "東洋",
+            "reading": "とうよう",
+            "meaning": "the East"
+          },
+          {
+            "compound": "太平洋",
+            "reading": "たいへいよう",
+            "meaning": "Pacific Ocean"
           }
         ]
       },
@@ -10377,14 +11222,19 @@
         "mnemonicReading": "On'yomi phonetic association [ちゅう]: Picture someone chanting \"ちゅう\" while remembering \"Daytime\".",
         "vocabulary": [
           {
-            "compound": "昼学",
-            "reading": "ちゅうがく",
-            "meaning": "study / science of daytime"
+            "compound": "昼休み",
+            "reading": "ひるやすみ",
+            "meaning": "lunch break"
           },
           {
-            "compound": "大昼",
-            "reading": "だいちゅう",
-            "meaning": "great / major daytime"
+            "compound": "昼食",
+            "reading": "ちゅうしょく",
+            "meaning": "lunch"
+          },
+          {
+            "compound": "昼間",
+            "reading": "ひるま",
+            "meaning": "daytime"
           }
         ]
       },
@@ -10413,14 +11263,19 @@
         "mnemonicReading": "On'yomi phonetic association [ちゃ]: Picture someone chanting \"ちゃ\" while remembering \"Tea\".",
         "vocabulary": [
           {
-            "compound": "茶学",
-            "reading": "ちゃがく",
-            "meaning": "study / science of tea"
+            "compound": "お茶",
+            "reading": "おちゃ",
+            "meaning": "tea"
           },
           {
-            "compound": "大茶",
-            "reading": "だいちゃ",
-            "meaning": "great / major tea"
+            "compound": "茶色",
+            "reading": "ちゃいろ",
+            "meaning": "brown"
+          },
+          {
+            "compound": "喫茶店",
+            "reading": "きっさてん",
+            "meaning": "coffee shop"
           }
         ]
       },
@@ -10485,14 +11340,19 @@
         "mnemonicReading": "On'yomi phonetic association [いん]: Picture someone chanting \"いん\" while remembering \"Employee\".",
         "vocabulary": [
           {
-            "compound": "員学",
-            "reading": "いんがく",
-            "meaning": "study / science of employee"
+            "compound": "会社員",
+            "reading": "かいしゃいん",
+            "meaning": "company employee"
           },
           {
-            "compound": "大員",
-            "reading": "だいいん",
-            "meaning": "great / major employee"
+            "compound": "店員",
+            "reading": "てんいん",
+            "meaning": "store clerk"
+          },
+          {
+            "compound": "駅員",
+            "reading": "えきいん",
+            "meaning": "station attendant"
           }
         ]
       },
@@ -10534,14 +11394,19 @@
         "mnemonicReading": "On'yomi phonetic association [つう]: Picture someone chanting \"つう\" while remembering \"Traffic\".",
         "vocabulary": [
           {
-            "compound": "通学",
-            "reading": "つうがく",
-            "meaning": "study / science of traffic"
+            "compound": "交通",
+            "reading": "こうつう",
+            "meaning": "traffic, transport"
           },
           {
-            "compound": "大通",
-            "reading": "だいつう",
-            "meaning": "great / major traffic"
+            "compound": "普通",
+            "reading": "ふつう",
+            "meaning": "normal, local train"
+          },
+          {
+            "compound": "通勤",
+            "reading": "つうきん",
+            "meaning": "commuting"
           }
         ]
       },
@@ -10578,14 +11443,19 @@
         "mnemonicReading": "On'yomi phonetic association [か]: Picture someone chanting \"か\" while remembering \"House\".",
         "vocabulary": [
           {
-            "compound": "家学",
-            "reading": "かがく",
-            "meaning": "study / science of house"
+            "compound": "家族",
+            "reading": "かぞく",
+            "meaning": "family"
           },
           {
-            "compound": "大家",
-            "reading": "だいか",
-            "meaning": "great / major house"
+            "compound": "作家",
+            "reading": "さっか",
+            "meaning": "author, writer"
+          },
+          {
+            "compound": "家庭",
+            "reading": "かてい",
+            "meaning": "household"
           }
         ]
       },
@@ -10617,14 +11487,19 @@
         "mnemonicReading": "On'yomi phonetic association [いん]: Picture someone chanting \"いん\" while remembering \"Inst.\".",
         "vocabulary": [
           {
-            "compound": "院学",
-            "reading": "いんがく",
-            "meaning": "study / science of inst."
+            "compound": "病院",
+            "reading": "びょういん",
+            "meaning": "hospital"
           },
           {
-            "compound": "大院",
-            "reading": "だいいん",
-            "meaning": "great / major inst."
+            "compound": "大学院",
+            "reading": "だいがくいん",
+            "meaning": "graduate school"
+          },
+          {
+            "compound": "入院",
+            "reading": "にゅういん",
+            "meaning": "hospitalization"
           }
         ]
       },
@@ -10651,14 +11526,19 @@
         "mnemonicReading": "On'yomi phonetic association [とく]: Picture someone chanting \"とく\" while remembering \"Special\".",
         "vocabulary": [
           {
-            "compound": "特学",
-            "reading": "とくがく",
-            "meaning": "study / science of special"
+            "compound": "特別",
+            "reading": "とくべつ",
+            "meaning": "special"
           },
           {
-            "compound": "大特",
-            "reading": "だいとく",
-            "meaning": "great / major special"
+            "compound": "特に",
+            "reading": "とくに",
+            "meaning": "especially"
+          },
+          {
+            "compound": "特徴",
+            "reading": "とくちょう",
+            "meaning": "characteristic"
           }
         ]
       },
@@ -10692,14 +11572,19 @@
         "mnemonicReading": "On'yomi phonetic association [しん]: Picture someone chanting \"しん\" while remembering \"True\".",
         "vocabulary": [
           {
-            "compound": "真学",
-            "reading": "しんがく",
-            "meaning": "study / science of true"
+            "compound": "写真",
+            "reading": "しゃしん",
+            "meaning": "photograph"
           },
           {
-            "compound": "大真",
-            "reading": "だいしん",
-            "meaning": "great / major true"
+            "compound": "真ん中",
+            "reading": "まんなか",
+            "meaning": "middle, center"
+          },
+          {
+            "compound": "真面目",
+            "reading": "まじめ",
+            "meaning": "serious, earnest"
           }
         ]
       },
@@ -10727,14 +11612,19 @@
         "mnemonicReading": "On'yomi phonetic association [りょう]: Picture someone chanting \"りょう\" while remembering \"Fee\".",
         "vocabulary": [
           {
-            "compound": "料学",
-            "reading": "りょうがく",
-            "meaning": "study / science of fee"
+            "compound": "料理",
+            "reading": "りょうり",
+            "meaning": "cooking"
           },
           {
-            "compound": "大料",
-            "reading": "だいりょう",
-            "meaning": "great / major fee"
+            "compound": "無料",
+            "reading": "むりょう",
+            "meaning": "free of charge"
+          },
+          {
+            "compound": "資料",
+            "reading": "しりょう",
+            "meaning": "materials, data"
           }
         ]
       },
@@ -10769,14 +11659,19 @@
         "mnemonicReading": "On'yomi phonetic association [き]: Picture someone chanting \"き\" while remembering \"Rouse\".",
         "vocabulary": [
           {
-            "compound": "起学",
-            "reading": "きがく",
-            "meaning": "study / science of rouse"
+            "compound": "起床",
+            "reading": "きしょう",
+            "meaning": "waking up"
           },
           {
-            "compound": "大起",
-            "reading": "だいき",
-            "meaning": "great / major rouse"
+            "compound": "起立",
+            "reading": "きりつ",
+            "meaning": "standing up"
+          },
+          {
+            "compound": "早起き",
+            "reading": "はやおき",
+            "meaning": "early rising"
           }
         ]
       },
@@ -10809,14 +11704,19 @@
         "mnemonicReading": "On'yomi phonetic association [びょう]: Picture someone chanting \"びょう\" while remembering \"Ill\".",
         "vocabulary": [
           {
-            "compound": "病学",
-            "reading": "びょうがく",
-            "meaning": "study / science of ill"
+            "compound": "病院",
+            "reading": "びょういん",
+            "meaning": "hospital"
           },
           {
-            "compound": "大病",
-            "reading": "だいびょう",
-            "meaning": "great / major ill"
+            "compound": "病気",
+            "reading": "びょうき",
+            "meaning": "illness"
+          },
+          {
+            "compound": "看病",
+            "reading": "かんびょう",
+            "meaning": "nursing a patient"
           }
         ]
       }
