@@ -562,9 +562,40 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
   
   const handleNextCharacter = () => {
     stopDemonstration();
-    if (!kanjiList.length) return;
-    const currentIndex = kanjiList.findIndex(k => k.id === currentKanjiId);
-    const nextItem = kanjiList[(currentIndex + 1) % kanjiList.length];
+    const isItemMastered = (item: any) =>
+      masteredCharacters.has(item.character) || masteredCharacters.has(item.id);
+
+    const pickNextItem = (list: any[], currentIndex: number) => {
+      if (!list.length) return null;
+      if (currentIndex === -1) {
+        return list.find(item => !isItemMastered(item)) || list[0];
+      }
+      for (let offset = 1; offset < list.length; offset++) {
+        const candidate = list[(currentIndex + offset) % list.length];
+        if (!isItemMastered(candidate)) {
+          return candidate;
+        }
+      }
+      return list[(currentIndex + 1) % list.length];
+    };
+
+    if (category === 'KANJI') {
+      if (!joyoCatalog.length) return;
+      const currentChar = kanjiData?.character || joyoDetail?.character;
+      const currentIndex = joyoCatalog.findIndex(
+        item => item.id === currentKanjiId || (currentChar && item.character === currentChar)
+      );
+      const nextItem = pickNextItem(joyoCatalog, currentIndex);
+      if (nextItem) {
+        handleSelectJoyoKanji(nextItem);
+      }
+      return;
+    }
+
+    const scriptList = kanjiList.filter(k => k.jlpt_level === category);
+    if (!scriptList.length) return;
+    const currentIndex = scriptList.findIndex(k => k.id === currentKanjiId);
+    const nextItem = pickNextItem(scriptList, currentIndex);
     if (nextItem) {
       setCurrentKanjiId(nextItem.id);
     }
