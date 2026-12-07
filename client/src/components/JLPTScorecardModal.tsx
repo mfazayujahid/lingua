@@ -27,7 +27,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
   onRetake
 }) => {
   const { t, language } = useLanguage();
-  const { renderFurigana } = useFurigana();
+  const { renderFurigana, stripFurigana } = useFurigana();
   const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'correct'>('all');
 
   const filteredQuestions = result.questionEvaluations.filter(q => {
@@ -185,7 +185,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                   : 'border-vermilion-600 bg-vermilion-600 text-white'
               }`}
             >
-              {result.verdictJp}
+              {stripFurigana(result.verdictJp)}
             </div>
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
@@ -206,8 +206,8 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               <div className="text-sm font-extrabold text-red-700 dark:text-red-300">
                 {renderFurigana(
                   language === 'id'
-                    ? '不合格 (TIDAK LULUS) — Nilai di bawah ambang batas minimum seksi (19/60)'
-                    : '不合格 (FAILED) — Sectional Score Below 19/60 Minimum Cutoff'
+                    ? '{不合格|ふごうかく} (TIDAK LULUS) — Nilai di bawah ambang batas minimum seksi (19/60)'
+                    : '{不合格|ふごうかく} (FAILED) — Sectional Score Below 19/60 Minimum Cutoff'
                 )}
               </div>
               <p className="text-xs text-red-700/90 dark:text-red-300/90 leading-relaxed">
@@ -271,7 +271,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               {result.isLowerTier && result.sectionalScores.combinedLangRead ? (
                 <>
                   {renderSectionBar(
-                    '言語知識（文字・語彙・文法）・読解',
+                    '{言語知識|げんごちしき}（{文字|もじ}・{語彙|ごい}・{文法|ぶんぽう}）・{読解|どっかい}',
                     language === 'id' ? 'Pengetahuan Bahasa & Membaca' : 'Language Knowledge & Reading',
                     result.sectionalScores.combinedLangRead.scaled,
                     120,
@@ -281,7 +281,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     result.sectionalScores.combinedLangRead.total
                   )}
                   {renderSectionBar(
-                    '聴解（ちょうかい）',
+                    '{聴解|ちょうかい}',
                     language === 'id' ? 'Pemahaman Menyimak (Chokai)' : 'Listening Comprehension',
                     result.sectionalScores.listening.scaled,
                     60,
@@ -294,7 +294,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               ) : (
                 <>
                   {renderSectionBar(
-                    '言語知識（文字・語彙・文法）',
+                    '{言語知識|げんごちしき}（{文字|もじ}・{語彙|ごい}・{文法|ぶんぽう}）',
                     language === 'id' ? 'Pengetahuan Bahasa' : 'Language Knowledge',
                     result.sectionalScores.languageKnowledge.scaled,
                     60,
@@ -304,7 +304,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     result.sectionalScores.languageKnowledge.total
                   )}
                   {renderSectionBar(
-                    '読解（どっかい）',
+                    '{読解|どっかい}',
                     language === 'id' ? 'Pemahaman Membaca (Dokkai)' : 'Reading Comprehension',
                     result.sectionalScores.reading.scaled,
                     60,
@@ -314,7 +314,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     result.sectionalScores.reading.total
                   )}
                   {renderSectionBar(
-                    '聴解（ちょうかい）',
+                    '{聴解|ちょうかい}',
                     language === 'id' ? 'Pemahaman Menyimak (Chokai)' : 'Listening Comprehension',
                     result.sectionalScores.listening.scaled,
                     60,
@@ -477,7 +477,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               </div>
 
               <p className="font-jp text-sm font-medium text-stone-900 dark:text-stone-100 whitespace-pre-line">
-                {q.prompt}
+                {renderFurigana(q.prompt)}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -486,7 +486,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     {language === 'id' ? 'Jawaban Anda:' : 'Your Answer:'}
                   </span>
                   <span className={`font-jp font-bold ${q.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                    {q.userAnswer || (language === 'id' ? '(Tidak dijawab)' : '(Unanswered)')}
+                    {q.userAnswer ? renderFurigana(q.userAnswer) : (language === 'id' ? '(Tidak dijawab)' : '(Unanswered)')}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-lg bg-white/80 dark:bg-sumi-850 border border-washi-200 dark:border-sumi-800">
@@ -494,7 +494,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     {language === 'id' ? 'Kunci Jawaban Acuan:' : 'Answer Key:'}
                   </span>
                   <span className="font-jp font-bold text-emerald-700 dark:text-emerald-300">
-                    {q.correctAnswer}
+                    {renderFurigana(q.correctAnswer)}
                   </span>
                 </div>
               </div>
@@ -507,18 +507,21 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                     <span>{language === 'id' ? 'Rekonstruksi Kalimat Bintang (★):' : 'Star Sentence Reconstruction (★):'}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 text-xs font-jp">
-                    {q.scrambledChunks.map((chunk, i) => (
-                      <span
-                        key={i}
-                        className={`px-2 py-0.5 rounded border ${
-                          chunk === q.correctAnswer
-                            ? 'bg-amber-400/30 border-amber-500 font-bold text-amber-900 dark:text-amber-200'
-                            : 'bg-white dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-700 dark:text-stone-300'
-                        }`}
-                      >
-                        {chunk === q.correctAnswer ? `★ ${chunk}` : chunk}
-                      </span>
-                    ))}
+                    {q.scrambledChunks.map((chunk, i) => {
+                      const isKeyChunk = stripFurigana(chunk) === stripFurigana(q.correctAnswer);
+                      return (
+                        <span
+                          key={i}
+                          className={`px-2 py-0.5 rounded border ${
+                            isKeyChunk
+                              ? 'bg-amber-400/30 border-amber-500 font-bold text-amber-900 dark:text-amber-200'
+                              : 'bg-white dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-700 dark:text-stone-300'
+                          }`}
+                        >
+                          {isKeyChunk ? <>★ {renderFurigana(chunk)}</> : renderFurigana(chunk)}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -529,11 +532,11 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                   {language === 'id' ? 'Pembahasan Linguistik:' : 'Linguistic Explanation:'}
                 </div>
                 <p className="leading-relaxed">
-                  {language === 'id' ? q.explanationId || q.explanation : q.explanation}
+                  {renderFurigana(language === 'id' ? q.explanationId || q.explanation : q.explanation)}
                 </p>
                 {(q.trapNoteId || q.trapNoteEn) && (
                   <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium pt-1">
-                    {language === 'id' ? `Catatan Jebakan: ${q.trapNoteId}` : `Distractor Trap: ${q.trapNoteEn}`}
+                    {renderFurigana(language === 'id' ? `Catatan Jebakan: ${q.trapNoteId}` : `Distractor Trap: ${q.trapNoteEn}`)}
                   </p>
                 )}
               </div>

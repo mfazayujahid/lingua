@@ -29,54 +29,54 @@ const LOCALIZED_STUDIO_PROMPTS: Record<string, {
     promptId: '【Tugas Menulis】Tulis karangan singkat untuk memperkenalkan diri: sebutkan nama, asal negara, pekerjaan/jurusan kuliah, dan bagaimana Anda menghabiskan hari biasa (waktu bangun tidur, aktivitas di kampus atau tempat kerja, dan kegiatan malam hari). Gunakan partikel kasus dasar yang telah dipelajari (は, が, を, に, で) dan bentuk sopan (〜です, 〜ます).',
     guidelinesId: 'Panjang: 150–250 karakter • Waktu Disarankan: 20 menit • Partikel Wajib: は, が, を, に, で',
     rubricLabelsId: {
-      c1: 'Tata Bahasa & Partikel Kasus (助詞と文法)',
-      c2: 'Tingkat Kesopanan & Huruf (です・ます調と文字)',
-      c3: 'Kosakata & Kolokasi Alami (語彙とコロケーション)',
-      c4: 'Koherensi & Alur Logis (構成と一貫性)'
+      c1: 'Tata Bahasa & Partikel Kasus ({助詞|じょし}と{文法|ぶんぽう})',
+      c2: 'Tingkat Kesopanan & Huruf (です・ます{調|ちょう}と{文字|もじ})',
+      c3: 'Kosakata & Kolokasi Alami ({語彙|ごい}とコロケーション)',
+      c4: 'Koherensi & Alur Logis ({構成|こうせい}と{一貫性|いっかんせい})'
     },
     modelRationaleId: 'Partikel waktu に, tempat kegiatan で, arah tujuan へ, dan objek langsung を digunakan dengan tepat. Gaya bahasa konsisten sopan です/ます dengan urutan kalimat yang logis.'
   },
   jlpt_n4: {
-    promptId: '【Tugas Menulis】Tulis email atau surat singkat kepada guru atau senior (先輩). Jelaskan pengalaman menarik yang Anda alami akhir pekan lalu dan rencana untuk minggu depan. Masukkan bentuk kata kerja potensial (書ける, 行くことができる) dan ungkapan budi baik (〜てもらう, 〜てくれる).',
+    promptId: '【Tugas Menulis】Tulis email atau surat singkat kepada guru atau senior ({先輩|せんぱい}). Jelaskan pengalaman menarik yang Anda alami akhir pekan lalu dan rencana untuk minggu depan. Masukkan bentuk kata kerja potensial ({書|か}ける, {行|い}くことができる) dan ungkapan budi baik (〜てもらう, 〜てくれる).',
     guidelinesId: 'Panjang: 200–350 karakter • Waktu Disarankan: 25 menit • Wajib: Kata kerja potensial & ungkapan budi baik',
     rubricLabelsId: {
-      c1: 'Tata Bahasa Kompleks & Ungkapan Budi Baik (複文と授受表現)',
-      c2: 'Ragam Bahasa Sopan & Kesantunan Sosial (待遇表現・敬意伝達)',
-      c3: 'Ketepatan Kanji & Pemilihan Kosakata (漢字と語彙選定)',
-      c4: 'Koherensi Tugas & Tujuan Komunikasi (段落展開と伝達明確性)'
+      c1: 'Tata Bahasa Kompleks & Ungkapan Budi Baik ({複文|ふくぶん}と{授受表現|じゅじゅひょうげん})',
+      c2: 'Ragam Bahasa Sopan & Kesantunan Sosial ({待遇表現|たいぐうひょうげん}・{敬意伝達|けいいでんたつ})',
+      c3: 'Ketepatan Kanji & Pemilihan Kosakata ({漢字|かんじ}と{語彙選定|ごいせんてい})',
+      c4: 'Koherensi Tugas & Tujuan Komunikasi ({段落展開|だんらくてんかい}と{伝達明確性|でんたつめいかくせい})'
     },
-    modelRationaleId: 'Ungkapan budi baik sopan (〜てくださる, 〜ていただく) dan kemampuan potensial (行くことができない) terintegrasi secara alami dalam konteks sosial yang santun.'
+    modelRationaleId: 'Ungkapan budi baik sopan (〜てくださる, 〜ていただく) dan kemampuan potensial ({行|い}くことができない) terintegrasi secara alami dalam konteks sosial yang santun.'
   },
   jlpt_n3: {
-    promptId: '【Tugas Menulis】Tulis esai opini analitis yang membandingkan kerja jarak jauh (telework) dan kerja di kantor. Bandingkan kelebihan dan kekurangan masing-masing menggunakan pola tata bahasa kontras (〜に対して, 〜反面, 〜一方で), lalu sampaikan kesimpulan logis Anda sendiri.',
+    promptId: '【Tugas Menulis】Tulis esai opini analitis yang membandingkan kerja jarak jauh (telework) dan kerja di kantor. Bandingkan kelebihan dan kekurangan masing-masing menggunakan pola tata bahasa kontras (〜に{対|たい}して, 〜{反面|はんめん}, 〜{一方|いっぽう}で), lalu sampaikan kesimpulan logis Anda sendiri.',
     guidelinesId: 'Panjang: 300–450 karakter • Waktu Disarankan: 30 menit • Wajib: Pola tata bahasa perbandingan kontras',
     rubricLabelsId: {
-      c1: 'Penghubung Kontras Logis (対比・接続表現の運用)',
-      c2: 'Koherensi & Argumentasi (論理的一貫性と根拠)',
-      c3: 'Kosakata Menengah & Kanji Majemuk (中級語彙と漢字熟語)',
-      c4: 'Ragam Bahasa Objektif Formal (客観的常体表現の維持)'
+      c1: 'Penghubung Kontras Logis ({対比|たいひ}・{接続表現|せつぞくひょうげん}の{運用|うんよう})',
+      c2: 'Koherensi & Argumentasi ({論理的|ろんりてき}{一貫性|いっかんせい}と{根拠|こんきょ})',
+      c3: 'Kosakata Menengah & Kanji Majemuk ({中級|ちゅうきゅう}{語彙|ごい}と{漢字|かんじ}{熟語|じゅくご})',
+      c4: 'Ragam Bahasa Objektif Formal ({客観的|きゃっかんてき}{常体表現|じょうたいひょうげん}の{維持|いじ})'
     },
-    modelRationaleId: 'Kata hubung kontras logis (反面, これに対して, 一方で) diterapkan dengan presisi struktural menuju rekomendasi objektif yang jelas dalam ragam formal Da/Dewa.'
+    modelRationaleId: 'Kata hubung kontras logis ({反面|はんめん}, これに{対|たい}して, {一方|いっぽう}で) diterapkan dengan presisi struktural menuju rekomendasi objektif yang jelas dalam ragam formal Da/Dewa.'
   },
   jlpt_n2: {
-    promptId: '【Tugas Menulis】Tulis esai bisnis formal yang menganalisis bagaimana perusahaan dapat melestarikan pengetahuan tak berwujud (暗黙知) di tengah pesatnya digitalisasi tempat kerja. Masukkan pola modalitas tingkat lanjut (〜にほかならない, 〜を余儀なくされる) dan uraikan solusi strategis organisasi.',
+    promptId: '【Tugas Menulis】Tulis esai bisnis formal yang menganalisis bagaimana perusahaan dapat melestarikan pengetahuan tak berwujud ({暗黙知|あんもくち}) di tengah pesatnya digitalisasi tempat kerja. Masukkan pola modalitas tingkat lanjut (〜にほかならない, 〜を{余儀|よぎ}なくされる) dan uraikan solusi strategis organisasi.',
     guidelinesId: 'Panjang: 400–600 karakter • Waktu Disarankan: 35 menit • Wajib: Penanda modalitas tingkat lanjut',
     rubricLabelsId: {
-      c1: 'Modalitas & Sintaksis Tingkat Lanjut (上級モダリティと構文)',
-      c2: 'Penalaran Konseptual Kritis (概念展開と批判的論理力)',
-      c3: 'Kosakata Praktik Bisnis & Abstrak (実務・抽象語彙の網羅度)',
-      c4: 'Ragam Bahasa Ilmiah Formal (論文体文末・格調の統制)'
+      c1: 'Modalitas & Sintaksis Tingkat Lanjut ({上級|じょうきゅう}モダリティと{構文|こうぶん})',
+      c2: 'Penalaran Konseptual Kritis ({概念|がいねん}{展開|てんかい}と{批判的|ひはんてき}{論理力|ろんりりょく})',
+      c3: 'Kosakata Praktik Bisnis & Abstrak ({実務|じつむ}・{抽象|ちゅうしょう}{語彙|ごい}の{網羅度|もうらど})',
+      c4: 'Ragam Bahasa Ilmiah Formal ({論文体|ろんぶんたい}{文末|ぶんまつ}・{格調|かくちょう}の{統制|とうせい})'
     },
-    modelRationaleId: 'Penegasan modalitas tinggi (にほかならない, 余儀なくされる) dipadukan dengan wacana strategis korporat dan terminologi organisasi yang mendalam.'
+    modelRationaleId: 'Penegasan modalitas tinggi (にほかならない, {余儀|よぎ}なくされる) dipadukan dengan wacana strategis korporat dan terminologi organisasi yang mendalam.'
   },
   jlpt_n1: {
     promptId: '【Tugas Menulis】Tulis esai filosofis tingkat tinggi dengan tema "Munculnya Sistem AI Otonom dan Krisis Epistemik Subjek Manusia". Analisis bagaimana optimalisasi algoritmik memengaruhi pengambilan keputusan mandiri dan pemikiran kritis dari sudut pandang filsafat.',
     guidelinesId: 'Panjang: 500–800 karakter • Waktu Disarankan: 40 menit • Wajib: Wacana akademis ragam formal tinggi',
     rubricLabelsId: {
-      c1: 'Wacana Epistemologis Ilmiah (学術・認識論的言説の洗練度)',
-      c2: 'Kritik Konseptual Dialektis (弁証法的批判と概念操作力)',
-      c3: 'Ragam Bahasa Formal Puncak (最高度論文体・文末格調の統制)',
-      c4: 'Ketelitian Filosofis & Orisinalitas Pemikiran (哲学的論証の厳密性と独自性)'
+      c1: 'Wacana Epistemologis Ilmiah ({学術|がくじゅつ}・{認識論的|にんしきろんてき}{言説|げんせつ}の{洗練度|せんれんど})',
+      c2: 'Kritik Konseptual Dialektis ({弁証法的|べんしょうほうてき}{批判|ひはん}と{概念|がいねん}{操作力|そうさりょく})',
+      c3: 'Ragam Bahasa Formal Puncak ({最高度|さいこうど}{論文体|ろんぶんたい}・{文末|ぶんまつ}{格調|かくちょう}の{統制|とうせい})',
+      c4: 'Ketelitian Filosofis & Orisinalitas Pemikiran ({哲学的|てつがくてき}{論証|ろんしょう}の{厳密性|げんみつせい}と{独自性|どくじせい})'
     },
     modelRationaleId: 'Kritik filosofis yang terintegrasi mendalam berdasarkan semiotika dan epistemologi, dengan eksekusi sempurna penanda ragam bahasa puncak.'
   },
@@ -127,7 +127,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
 const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
   activeTrack
 }) => {
-  const { renderFurigana } = useFurigana();
+  const { renderFurigana, stripFurigana } = useFurigana();
   const { t, language } = useLanguage();
 
   const [promptConfig, setPromptConfig] = useState<any>(null);
@@ -177,10 +177,10 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
   const promptText = language === 'id' && localizedInfo ? localizedInfo.promptId : promptConfig?.prompt || '';
   const guidelinesText = language === 'id' && localizedInfo ? localizedInfo.guidelinesId : promptConfig?.guidelines || '';
   const rubricLabels = language === 'id' && localizedInfo ? localizedInfo.rubricLabelsId : promptConfig?.rubricLabels || {
-    c1: 'Grammar & Case Particles (助詞と文法)',
-    c2: 'Polite Register & Kana Accuracy (です・ます調と文字)',
-    c3: 'Vocabulary & Natural Collocations (語彙とコロケーション)',
-    c4: 'Coherence & Logical Flow (構成と一貫性)'
+    c1: 'Grammar & Case Particles ({助詞|じょし}と{文法|ぶんぽう})',
+    c2: 'Polite Register & Kana Accuracy (です・ます{調|ちょう}と{文字|もじ})',
+    c3: 'Vocabulary & Natural Collocations ({語彙|ごい}とコロケーション)',
+    c4: 'Coherence & Logical Flow ({構成|こうせい}と{一貫性|いっかんせい})'
   };
   const unitLabel = isJapanese ? (language === 'id' ? 'huruf' : '文字') : (language === 'id' ? 'kata' : 'words');
 
@@ -207,7 +207,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
 
   const insertSampleDraft = () => {
     if (promptConfig?.sampleStudent) {
-      setEssayText(promptConfig.sampleStudent);
+      setEssayText(stripFurigana(promptConfig.sampleStudent));
     }
   };
 
@@ -476,9 +476,9 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
                       {evaluation.annotatedCorrections.map((corr, i) => (
                         <div key={i} className="text-xs bg-washi-100 dark:bg-sumi-950 p-2.5 rounded border border-washi-200 dark:border-sumi-800 space-y-1">
                           <div className="flex items-center gap-1.5 text-rose-500 font-mono text-[11px]">
-                            <span className="line-through">{corr.originalText}</span>
+                            <span className="line-through">{renderFurigana(corr.originalText)}</span>
                             <span>→</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">{corr.suggestion}</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">{renderFurigana(corr.suggestion)}</span>
                           </div>
                           <p className="text-[11px] text-stone-600 dark:text-stone-400">{renderFurigana(corr.reason)}</p>
                         </div>

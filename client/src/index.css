@@ -36,3 +36,13 @@
 .safe-bottom {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* Semantic Ruby Furigana Typography */
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+ruby > rt {
+  line-height: 1;
+  user-select: none;
+}

@@ -463,7 +463,7 @@ export async function fetchModelAnswer(level = 'jlpt_n5'): Promise<any> {
     if (res.ok) return await res.json();
   } catch (err) {}
   return {
-    modelAnswer: '私は毎日日本語を勉強しています。将来、日本の大学で学びたいからです。',
+    modelAnswer: '{私|わたし}は{毎日|まいにち}{日本語|にほんご}を{勉強|べんきょう}しています。{将来|しょうらい}、{日本|にほん}の{大学|だいがく}で{学|まな}びたいからです。',
     explanation: 'Contoh jawaban model menggunakan tata bahasa ~kara desu untuk menyatakan alasan.'
   };
 }
@@ -474,7 +474,7 @@ export async function fetchWritingPrompt(level = 'jlpt_n5'): Promise<any> {
     if (res.ok) return await res.json();
   } catch (err) {}
   return {
-    title: '私の目標 (Target Saya)',
+    title: '{私|わたし}の{目標|もくひょう} (Target Saya)',
     instructions: 'Tuliskan esai pendek 100-150 kata tentang target belajar Anda.',
     minWords: 80,
     maxWords: 200

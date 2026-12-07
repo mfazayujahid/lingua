@@ -22,6 +22,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useFurigana } from '../context/FuriganaContext';
 
 interface JLPTExamHubViewProps {
   activeTrack: LevelCode;
@@ -37,6 +38,7 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
   onOpenLessonDrill
 }) => {
   const { t, language } = useLanguage();
+  const { renderFurigana, stripFurigana } = useFurigana();
 
   const extractTier = (track: LevelCode): JLPTLevelTier => {
     const lower = String(track).toLowerCase();
@@ -123,7 +125,7 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
             questionNumber: q.questionNumber || idx + 1,
             sessionNumber: q.sessionNumber || (idx < 6 ? 1 : currentSpec.sessions.length),
             mondaiNumber: q.mondaiNumber || 1,
-            mondaiTitleJp: q.mondaiTitleJp || `問題${idx + 1}`,
+            mondaiTitleJp: q.mondaiTitleJp || `{問題|もんだい}${idx + 1}`,
             mondaiTitleId: q.mondaiTitleId || `Soal ${idx + 1}`,
             mondaiTitleEn: q.mondaiTitleEn || `Question ${idx + 1}`,
             sectionCategory:
@@ -205,7 +207,7 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
               <span>{t('jlpt_exam.hub_badge')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight flex flex-wrap items-center gap-2">
-              <span className="font-jp text-vermilion-500">日本語能力試験</span>
+              <span className="font-jp text-vermilion-500">{renderFurigana('{日本語能力試験|にほんごのうりょくしけん}')}</span>
               <span>{t('jlpt_exam.hub_title')}</span>
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -358,7 +360,11 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
                     </span>
                     <span className="px-1.5 py-0.5 rounded bg-vermilion-500/10">{sess.durationMinutes}m</span>
                   </div>
-                  <div className="font-jp text-xs font-bold text-stone-900 dark:text-stone-100">{sess.titleJp}</div>
+                  <div className="font-jp text-xs font-bold text-stone-900 dark:text-stone-100">
+                    {currentSpec.furiganaPolicy === 'none'
+                      ? stripFurigana(sess.titleJp)
+                      : renderFurigana(sess.titleJp)}
+                  </div>
                   <div className="text-[11px] text-stone-500 dark:text-stone-400">
                     {language === 'id' ? sess.titleId : sess.titleEn}
                   </div>

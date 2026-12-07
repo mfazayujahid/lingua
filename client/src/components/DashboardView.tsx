@@ -97,7 +97,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   userGoal,
   onboardingCompleted = true,
 }) => {
-  const { renderFurigana } = useFurigana();
+  const { renderFurigana, stripFurigana } = useFurigana();
   const { language } = useLanguage();
   const isId = language === 'id';
 
@@ -397,7 +397,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               id="next-step-heading"
               className="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100 text-balance leading-snug"
             >
-              {isJLPT ? renderFurigana(heroTitleText) : heroTitleText}
+              {isJLPT ? renderFurigana(heroTitleText) : stripFurigana(heroTitleText)}
             </h1>
 
             <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed max-w-2xl">
@@ -639,7 +639,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </span>
                         </div>
                         <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                          {isJLPT ? renderFurigana(titleText) : titleText}
+                          {isJLPT ? renderFurigana(titleText) : stripFurigana(titleText)}
                         </div>
                       </button>
                     );

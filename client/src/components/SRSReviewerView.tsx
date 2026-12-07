@@ -24,12 +24,13 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
   onNavigate
 }) => {
   const isJapaneseTrack = activeTrack.startsWith('jlpt_');
-  const { furiganaEnabled, toggleFurigana, renderFurigana } = useFurigana();
+  const { furiganaEnabled, toggleFurigana, renderFurigana, stripFurigana } = useFurigana();
   const { t, language } = useLanguage();
 
   const [items, setItems] = useState<SRSItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
+  const [showFrontReadingHint, setShowFrontReadingHint] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [completed, setCompleted] = useState<boolean>(false);
   const [reviewedCount, setReviewedCount] = useState<number>(0);
@@ -45,6 +46,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       setItems(data.items || []);
       setCurrentIndex(0);
       setIsFlipped(false);
+      setShowFrontReadingHint(false);
       setCompleted(!data.items || data.items.length === 0);
     } catch (err) {
       console.error('Failed to load SRS queue', err);
@@ -65,6 +67,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       if (currentIndex + 1 < items.length) {
         setCurrentIndex(prev => prev + 1);
         setIsFlipped(false);
+        setShowFrontReadingHint(false);
       } else {
         setCompleted(true);
         if (onSessionComplete) onSessionComplete();
@@ -78,8 +81,9 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        const ut = new SpeechSynthesisUtterance(text);
-        const hasJapanese = /[\u3040-\u30ff\u4e00-\u9faf]/.test(text);
+        const cleanText = stripFurigana(text);
+        const ut = new SpeechSynthesisUtterance(cleanText);
+        const hasJapanese = /[\u3040-\u30ff\u4e00-\u9faf]/.test(cleanText);
         const isJp = hasJapanese || items[currentIndex]?.itemType === 'kanji';
         ut.lang = isJp ? 'ja-JP' : 'en-US';
         if (isJp) {
@@ -229,29 +233,59 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
           {current.itemType === 'kanji' ? (
             <div className="space-y-2">
               <span className="font-jp text-7xl font-bold text-stone-900 dark:text-stone-100 tracking-wide block">
-                {renderFurigana(current.prompt)}
+                {isFlipped || showFrontReadingHint
+                  ? renderFurigana(current.prompt)
+                  : stripFurigana(current.prompt)}
               </span>
-              {furiganaEnabled && back.furigana && (
+              {(isFlipped ? furiganaEnabled && back.furigana : showFrontReadingHint && back.furigana) && (
                 <span className="text-sm font-jp text-vermilion-600 dark:text-vermilion-500 font-medium">
-                  【{back.furigana}】
+                  【{stripFurigana(back.furigana || '')}】
                 </span>
               )}
             </div>
           ) : (
             <div className="space-y-2">
               <span className="text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight block">
-                {isJapaneseTrack ? renderFurigana(current.prompt) : current.prompt}
+                {isJapaneseTrack
+                  ? isFlipped || showFrontReadingHint
+                    ? renderFurigana(current.prompt)
+                    : stripFurigana(current.prompt)
+                  : stripFurigana(current.prompt)}
               </span>
-              {back.reading && (
+              {back.reading && (!isJapaneseTrack || isFlipped || showFrontReadingHint) && (
                 <span className="text-xs text-stone-500 dark:text-stone-400 font-mono">
-                  {back.reading}
+                  {stripFurigana(back.reading)}
                 </span>
               )}
             </div>
           )}
 
+          {!isFlipped && isJapaneseTrack && (back.furigana || back.reading) && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowFrontReadingHint(prev => !prev);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border border-washi-300 dark:border-sumi-700 bg-white/70 dark:bg-sumi-900/70 text-stone-600 dark:text-stone-300 hover:border-vermilion-500 hover:text-vermilion-600 transition-colors"
+              >
+                {showFrontReadingHint ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                <span>
+                  {showFrontReadingHint
+                    ? language === 'id'
+                      ? 'Sembunyikan Petunjuk Bacaan'
+                      : 'Hide Reading Hint'
+                    : language === 'id'
+                      ? 'Tampilkan Petunjuk Bacaan'
+                      : 'Show Reading Hint'}
+                </span>
+              </button>
+            </div>
+          )}
+
           {!isFlipped && (
-            <p className="text-xs text-stone-400 dark:text-stone-500 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors pt-4">
+            <p className="text-xs text-stone-400 dark:text-stone-500 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors pt-2">
               {language === 'id'
                 ? 'Ketuk kartu atau tekan Spasi untuk melihat arti'
                 : 'Tap card or press Space to reveal meaning'}
@@ -264,8 +298,8 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
           <div className="space-y-4 pt-6 border-t border-stone-200 dark:border-stone-800 animate-fadeIn text-left">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-base font-bold text-stone-900 dark:text-stone-100">{back.englishMeaning}</h4>
-                {back.reading && <span className="text-xs text-stone-500 dark:text-stone-400 font-jp">{back.reading}</span>}
+                <h4 className="text-base font-bold text-stone-900 dark:text-stone-100">{stripFurigana(back.englishMeaning || '')}</h4>
+                {back.reading && <span className="text-xs text-stone-500 dark:text-stone-400 font-jp">{stripFurigana(back.reading)}</span>}
               </div>
               <button
                 type="button"

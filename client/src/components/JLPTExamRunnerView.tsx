@@ -30,6 +30,7 @@ import {
   Lock
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
+import { stripFurigana, maskBracketTargetFurigana } from '../../../shared/furigana';
 import { useLanguage } from '../context/LanguageContext';
 
 interface JLPTExamRunnerViewProps {
@@ -137,10 +138,37 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   };
 
-  const renderText = (txt: string) => {
+  const policyAllowsFurigana = examPackage.furiganaPolicy !== 'none';
+  const effectiveFuriganaEnabled = policyAllowsFurigana && furiganaEnabled;
+
+  const renderText = (txt: string): React.ReactNode => {
     if (!txt) return '';
-    // Apply Furigana if global furigana toggle is active
-    return furiganaEnabled ? renderFurigana(txt) : txt;
+    // Respect examPackage.furiganaPolicy ('none' always strips ruby regardless of global toggle)
+    return effectiveFuriganaEnabled ? renderFurigana(txt) : stripFurigana(txt);
+  };
+
+  const isKanjiReadingQuestion = (q: JLPTQuestionItem): boolean => {
+    const jpTitle = stripFurigana(q.mondaiTitleJp || '');
+    return (
+      jpTitle.includes('漢字読み') ||
+      /kanji reading|cara baca kanji/i.test(`${q.mondaiTitleEn || ''} ${q.mondaiTitleId || ''}`)
+    );
+  };
+
+  const renderQuestionPrompt = (q: JLPTQuestionItem): React.ReactNode => {
+    if (!q.prompt) return '';
+    if (!isKanjiReadingQuestion(q)) {
+      return renderText(q.prompt);
+    }
+    // CRITICAL: Mask 【...】 target furigana and prevent compound-map re-annotation inside 【...】
+    const masked = maskBracketTargetFurigana(q.prompt);
+    const parts = masked.split(/(【[^】]*】)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('【') && part.endsWith('】')) {
+        return <React.Fragment key={`m-${idx}`}>{stripFurigana(part)}</React.Fragment>;
+      }
+      return <React.Fragment key={`t-${idx}`}>{renderText(part)}</React.Fragment>;
+    });
   };
 
   const handleSelectOption = (qNum: number, optionValue: string) => {
@@ -270,7 +298,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
       setChokaiStatus(prev => ({ ...prev, [q.questionNumber]: 'playing' }));
 
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(q.audioScriptJp || q.prompt);
+        const utter = new SpeechSynthesisUtterance(stripFurigana(q.audioScriptJp || q.prompt));
         utter.lang = 'ja-JP';
         utter.rate = 0.92;
         const voices = window.speechSynthesis.getVoices();
@@ -519,14 +547,23 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
             {/* Furigana Toggle */}
             <button
               onClick={toggleFurigana}
+              disabled={!policyAllowsFurigana}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors ${
-                furiganaEnabled
+                !policyAllowsFurigana
+                  ? 'bg-washi-100 dark:bg-sumi-850 border-washi-300 dark:border-sumi-700 text-stone-400 opacity-60 cursor-not-allowed'
+                  : effectiveFuriganaEnabled
                   ? 'bg-vermilion-500/10 border-vermilion-500/40 text-vermilion-600 dark:text-vermilion-400'
                   : 'bg-washi-100 dark:bg-sumi-850 border-washi-300 dark:border-sumi-700 text-stone-500'
               }`}
-              title={t('topbar.furigana_tooltip')}
+              title={
+                !policyAllowsFurigana
+                  ? language === 'id'
+                    ? 'Furigana dinonaktifkan sesuai kebijakan resmi JLPT N2/N1'
+                    : 'Furigana disabled per official JLPT N2/N1 policy'
+                  : t('topbar.furigana_tooltip')
+              }
             >
-              ふりがな
+              {policyAllowsFurigana ? 'ふりがな' : 'ふりがな OFF'}
             </button>
 
             {/* Timer Display */}
@@ -607,7 +644,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-vermilion-500">
-                      {renderText('読解')} • {language === 'id' ? 'Naskah Bacaan' : 'Reading Passage'}
+                      {renderText('{読解|どっかい}')} • {language === 'id' ? 'Naskah Bacaan' : 'Reading Passage'}
                     </span>
                     <h3 className="font-jp text-base font-bold text-stone-900 dark:text-stone-100">
                       {renderText(currentPassage.titleJp)}
@@ -810,7 +847,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                     {language === 'id' ? `No. ${currentQuestion.questionNumber}` : `Q${currentQuestion.questionNumber}`}
                   </span>
                   <div className="font-jp text-base sm:text-lg font-semibold leading-[1.9] text-stone-900 dark:text-stone-100 whitespace-pre-line">
-                    {renderText(currentQuestion.prompt)}
+                    {renderQuestionPrompt(currentQuestion)}
                   </div>
                 </div>
               </div>
@@ -961,12 +998,14 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                     <div className="mt-2.5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800/50 text-xs space-y-1.5">
                       <div className="font-bold text-emerald-800 dark:text-emerald-300">
                         {language === 'id' ? 'Kunci Resmi:' : 'Answer Key:'}{' '}
-                        <span className="font-jp">{currentQuestion.correctAnswer}</span>
+                        <span className="font-jp">{renderText(currentQuestion.correctAnswer)}</span>
                       </div>
                       <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
-                        {language === 'id'
-                          ? currentQuestion.explanationId || currentQuestion.explanation
-                          : currentQuestion.explanation}
+                        {renderText(
+                          language === 'id'
+                            ? currentQuestion.explanationId || currentQuestion.explanation
+                            : currentQuestion.explanation
+                        )}
                       </p>
                     </div>
                   )}
@@ -1089,7 +1128,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                                 ? 'bg-stone-900 dark:bg-stone-100 border-stone-900 dark:border-stone-100 text-white dark:text-stone-900 shadow-xs'
                                 : 'border-stone-400 dark:border-sumi-600 text-stone-500 hover:border-vermilion-500'
                             }`}
-                            title={opt}
+                            title={stripFurigana(opt)}
                           >
                             {bIdx + 1}
                           </button>

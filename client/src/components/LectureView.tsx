@@ -518,25 +518,25 @@ const LECTURE_MODULES: LectureModule[] = [
           titleEn: 'Topic Particle は vs Specific Subject Particle が',
           desc: 'Partikel は memperkenalkan topik umum pembicaraan ("Mengenai saya..."). Partikel が menegaskan pelaku spesifik yang melakukan aksi atau menjawab pertanyaan "siapa/apa".',
           descEn: 'Particle は frames the general topic ("As for me..."). Particle が pinpoints the specific actor performing an action or answering "who/what".',
-          tip: 'Dalam kalimat tanya dengan kata tanya di awal (だれが来ますか), jawabannya selalu menggunakan が (田中さんが来ます).',
-          tipEn: 'When a question word opens the clause (だれが来ますか), both question and answer take が (田中さんが来ます).'
+          tip: 'Dalam kalimat tanya dengan kata tanya di awal (だれが{来|き}ますか), jawabannya selalu menggunakan が ({田中|たなか}さんが{来|き}ます).',
+          tipEn: 'When a question word opens the clause (だれが{来|き}ますか), both question and answer take が ({田中|たなか}さんが{来|き}ます).'
         },
         {
           title: 'Lokasi: で (Tempat Melakukan Aksi) vs に (Tempat Keberadaan / Tujuan)',
           titleEn: 'Location: で (Action Site) vs に (Existence / Destination)',
-          desc: 'Gunakan で saat ada aktivitas fisik yang dilakukan (図書館で勉強する - belajar di perpustakaan). Gunakan に untuk keberadaan pasif (部屋にいる - ada di kamar) atau titik waktu pasti.',
-          descEn: 'Use で where an active event takes place (図書館で勉強する — study at the library). Use に for static existence (部屋にいる) or exact time points.',
+          desc: 'Gunakan で saat ada aktivitas fisik yang dilakukan ({図書館|としょかん}で{勉強|べんきょう}する - belajar di perpustakaan). Gunakan に untuk keberadaan pasif ({部屋|へや}にいる - ada di kamar) atau titik waktu pasti.',
+          descEn: 'Use で where an active event takes place ({図書館|としょかん}で{勉強|べんきょう}する — study at the library). Use に for static existence ({部屋|へや}にいる) or exact time points.',
           tip: 'Waktu yang tidak menggunakan angka (besok/hari ini/minggu depan) TIDAK memakai partikel に.',
-          tipEn: 'Relative time words without numbers (今日 today, あした tomorrow, 来週 next week) do NOT take particle に.'
+          tipEn: 'Relative time words without numbers ({今日|きょう} today, あした tomorrow, {来週|らいしゅう} next week) do NOT take particle に.'
         }
       ],
       commonPitfalls: [
         'Menempatkan kata kerja di tengah kalimat seperti bahasa Indonesia atau Inggris (Bahasa Jepang WAJIB meletakkan kata kerja di paling akhir kalimat).',
-        'Menambahkan partikel に setelah kata waktu relatif seperti 今日 (kyou - hari ini) atau あした (ashita - besok).'
+        'Menambahkan partikel に setelah kata waktu relatif seperti {今日|きょう} (kyou - hari ini) atau あした (ashita - besok).'
       ],
       commonPitfallsEn: [
         'Placing verbs mid-sentence like English SVO order (Japanese predicates MUST come at the very end of the clause).',
-        'Attaching particle に after relative time words such as 今日 (kyō — today) or あした (ashita — tomorrow).'
+        'Attaching particle に after relative time words such as {今日|きょう} (kyō — today) or あした (ashita — tomorrow).'
       ]
     },
     grammarSpotlight: [
@@ -549,11 +549,11 @@ const LECTURE_MODULES: LectureModule[] = [
         explanationEn: 'The predicate (verb, adjective, or copula) always closes a Japanese sentence.',
         examples: [
           {
-            englishOrJp: 'わたしは 日本語を 勉強します (Watashi wa nihongo o benkyou shimasu).',
+            englishOrJp: 'わたしは {日本語|にほんご}を {勉強|べんきょう}します (Watashi wa nihongo o benkyou shimasu).',
             indonesian: 'Saya belajar bahasa Jepang.',
             english: 'I study Japanese.',
-            breakdown: 'わたし (Saya) + は (Topik) + 日本語 (Bahasa Jepang) + を (Penanda Objek) + 勉強します (Belajar).',
-            breakdownEn: 'わたし (I) + は (Topic) + 日本語 (Japanese) + を (Direct Object) + 勉強します (study).'
+            breakdown: 'わたし (Saya) + は (Topik) + {日本語|にほんご} (Bahasa Jepang) + を (Penanda Objek) + {勉強|べんきょう}します (Belajar).',
+            breakdownEn: 'わたし (I) + は (Topic) + {日本語|にほんご} (Japanese) + を (Direct Object) + {勉強|べんきょう}します (study).'
           }
         ],
         pitfallNote: 'Objek selalu ditandai dengan partikel を (dibaca "o").',
@@ -562,17 +562,17 @@ const LECTURE_MODULES: LectureModule[] = [
       {
         topic: '2. Permintaan Sopan (〜てください)',
         topicEn: '2. Polite Requests (〜てください)',
-        pattern: 'Kata Kerja Bentuk-Te (て形) + ください',
-        patternEn: 'Te-Form Verb (て形) + ください',
+        pattern: 'Kata Kerja Bentuk-Te (て{形|けい}) + ください',
+        patternEn: 'Te-Form Verb (て{形|けい}) + ください',
         explanationId: 'Pola standar untuk meminta seseorang melakukan sesuatu secara sopan dalam situasi sehari-hari.',
         explanationEn: 'Standard polite formula for asking someone to perform an action in everyday life.',
         examples: [
           {
-            englishOrJp: 'ここに 名前を 書いてください (Koko ni namae o kaite kudasai).',
+            englishOrJp: 'ここに {名前|なまえ}を {書|か}いてください (Koko ni namae o kaite kudasai).',
             indonesian: 'Tolong tulis nama di sini.',
             english: 'Please write your name here.',
-            breakdown: '書いて (bentuk Te dari 書く/kaku = menulis) + ください (tolong/silakan).',
-            breakdownEn: '書いて (Te-form of 書く/kaku = write) + ください (please).'
+            breakdown: '{書|か}いて (bentuk Te dari {書|か}く/kaku = menulis) + ください (tolong/silakan).',
+            breakdownEn: '{書|か}いて (Te-form of {書|か}く/kaku = write) + ください (please).'
           }
         ],
         pitfallNote: 'Jangan gunakan pola ini kepada atasan atau dosen karena masih bernuansa instruksi halus; untuk atasan gunakan keigo.',
@@ -581,26 +581,26 @@ const LECTURE_MODULES: LectureModule[] = [
     ],
     vocabularyBank: [
       {
-        term: '勉強 (べんきょう - Benkyou)',
+        term: '{勉強|べんきょう}',
         phonetic: 'ben-kyou',
         partOfSpeech: 'Noun / Suru Verb',
         definitionId: 'Belajar, menuntut ilmu, studi.',
         definitionEn: 'Study, learning, academic practice.',
-        collocation: '勉強する (belajar), 一生懸命勉強する (belajar sungguh-sungguh)',
-        collocationEn: '勉強する (to study), 一生懸命勉強する (to study diligently)',
-        exampleSentence: '毎晩、日本語を2時間勉強します。',
+        collocation: '{勉強|べんきょう}する (belajar), {一生懸命|いっしょうけんめい}{勉強|べんきょう}する (belajar sungguh-sungguh)',
+        collocationEn: '{勉強|べんきょう}する (to study), {一生懸命|いっしょうけんめい}{勉強|べんきょう}する (to study diligently)',
+        exampleSentence: '{毎晩|まいばん}、{日本語|にほんご}を2{時間|じかん}{勉強|べんきょう}します。',
         translationId: 'Setiap malam, saya belajar bahasa Jepang selama 2 jam.',
         translationEn: 'Every evening, I study Japanese for 2 hours.'
       },
       {
-        term: '図書館 (としょかん - Toshokan)',
+        term: '{図書館|としょかん}',
         phonetic: 'to-sho-kan',
         partOfSpeech: 'Noun',
         definitionId: 'Perpustakaan tempat membaca dan meminjam buku.',
         definitionEn: 'Library where books are read and borrowed.',
-        collocation: '図書館で本を借りる (meminjam buku di perpustakaan)',
-        collocationEn: '図書館で本を借りる (to borrow a book at the library)',
-        exampleSentence: '放課後、大学の図書館でレポートを書きます。',
+        collocation: '{図書館|としょかん}で{本|ほん}を{借|か}りる (meminjam buku di perpustakaan)',
+        collocationEn: '{図書館|としょかん}で{本|ほん}を{借|か}りる (to borrow a book at the library)',
+        exampleSentence: '{放課後|ほうかご}、{大学|だいがく}の{図書館|としょかん}でレポートを{書|か}きます。',
         translationId: 'Setelah kelas selesai, saya menulis laporan di perpustakaan universitas.',
         translationEn: 'After class, I write my report at the university library.'
       }
@@ -614,7 +614,7 @@ const LECTURE_MODULES: LectureModule[] = [
     trackType: 'japanese',
     level: 'jlpt_n4',
     skill: 'grammar',
-    title: 'JLPT N4: Potential Form (可能形) & Benefactives (〜てあげる・もらう・くれる)',
+    title: 'JLPT N4: Potential Form ({可能形|かのうけい}) & Benefactives (〜てあげる・もらう・くれる)',
     titleId: 'Pusat Tata Bahasa N4: Bentuk Kemampuan & Ekspresi Kebaikan',
     subtitle: 'Perubahan Partikel を Menjadi が Pada Kata Kerja Potensial & Nuansa Psikologis Memberi/Menerima',
     subtitleEn: 'Object Particle Shift (を ➔ が) in Potential Verbs & Social Directionality of Giving/Receiving',
@@ -629,8 +629,8 @@ const LECTURE_MODULES: LectureModule[] = [
           titleEn: 'Potential Form Particle Rule',
           desc: 'Saat kata kerja diubah ke bentuk potensial (bisa/dapat), partikel objek を biasanya berubah menjadi が.',
           descEn: 'When a transitive verb shifts to potential form, its direct object particle を typically changes to が.',
-          tip: 'Contoh: 漢字を書く (menulis kanji) ➔ 漢字が書ける (bisa menulis kanji).',
-          tipEn: 'Example: 漢字を書く (write kanji) ➔ 漢字が書ける (can write kanji).'
+          tip: 'Contoh: {漢字|かんじ}を{書|か}く (menulis kanji) ➔ {漢字|かんじ}が{書|か}ける (bisa menulis kanji).',
+          tipEn: 'Example: {漢字|かんじ}を{書|か}く (write kanji) ➔ {漢字|かんじ}が{書|か}ける (can write kanji).'
         },
         {
           title: 'Tiga Dimensi Kebaikan (Benefactives)',
@@ -642,7 +642,7 @@ const LECTURE_MODULES: LectureModule[] = [
         }
       ],
       commonPitfalls: [
-        'Menggunakan あげる kepada atasan atau orang yang lebih tua (dianggap sombong; gunakan 差し上げる).',
+        'Menggunakan あげる kepada atasan atau orang yang lebih tua (dianggap sombong; gunakan {差|さ}し{上|あ}げる).',
         'Lupa mengubah vokal akhir Golongan I ke baris -e saat membentuk potensial (Ik-u ➔ Ik-eru).'
       ],
       commonPitfallsEn: [
@@ -654,17 +654,17 @@ const LECTURE_MODULES: LectureModule[] = [
       {
         topic: '1. Konjugasi Bentuk Potensial (Bisa/Mampu)',
         topicEn: '1. Potential Form Conjugation (Can / Able To)',
-        pattern: 'Gol. I: -u ➔ -eru | Gol. II: -ru ➔ -rareru | Gol. III: する ➔ できる, 来る ➔ こられる',
-        patternEn: 'Group I: -u ➔ -eru | Group II: -ru ➔ -rareru | Group III: する ➔ できる, 来る ➔ こられる',
+        pattern: 'Gol. I: -u ➔ -eru | Gol. II: -ru ➔ -rareru | Gol. III: する ➔ できる, {来|く}る ➔ こられる',
+        patternEn: 'Group I: -u ➔ -eru | Group II: -ru ➔ -rareru | Group III: する ➔ できる, {来|く}る ➔ こられる',
         explanationId: 'Menyatakan kemampuan internal seseorang atau kemungkinan situasi eksternal.',
         explanationEn: 'Expresses either personal capability or circumstantial possibility.',
         examples: [
           {
-            englishOrJp: '日本語の新聞が読めますか (Nihongo no shinbun ga yomemasu ka).',
+            englishOrJp: '{日本語|にほんご}の{新聞|しんぶん}が{読|よ}めますか (Nihongo no shinbun ga yomemasu ka).',
             indonesian: 'Apakah Anda bisa membaca koran bahasa Jepang?',
             english: 'Can you read Japanese newspapers?',
-            breakdown: '読む (yomu) berubah menjadi 読める (yomeru) dengan partikel が.',
-            breakdownEn: '読む (yomu) conjugates to 読める (yomeru) and takes subject particle が.'
+            breakdown: '{読|よ}む (yomu) berubah menjadi {読|よ}める (yomeru) dengan partikel が.',
+            breakdownEn: '{読|よ}む (yomu) conjugates to {読|よ}める (yomeru) and takes subject particle が.'
           }
         ],
         pitfallNote: 'Kata kerja できる sudah bermakna bisa, jangan ditambahkan bentuk potensial lagi.',
@@ -673,14 +673,14 @@ const LECTURE_MODULES: LectureModule[] = [
     ],
     vocabularyBank: [
       {
-        term: '案内する (あんないする - Annai suru)',
+        term: '{案内|あんない}する',
         phonetic: 'an-nai-su-ru',
         partOfSpeech: 'Suru Verb',
         definitionId: 'Memandu, mengantar, menunjukkan jalan atau informasi.',
         definitionEn: 'To guide, escort, or show someone around.',
-        collocation: '街を案内してくれる (memandu jalan di kota untuk saya)',
-        collocationEn: '街を案内してくれる (to show me around the city)',
-        exampleSentence: '友達が東京の街を案内してくれました。',
+        collocation: '{街|まち}を{案内|あんない}してくれる (memandu jalan di kota untuk saya)',
+        collocationEn: '{街|まち}を{案内|あんない}してくれる (to show me around the city)',
+        exampleSentence: '{友達|ともだち}が{東京|とうきょう}の{街|まち}を{案内|あんない}してくれました。',
         translationId: 'Teman saya berbaik hati memandu saya berkeliling kota Tokyo.',
         translationEn: 'My friend kindly showed me around Tokyo.'
       }
@@ -903,7 +903,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
               {isId ? 'Tujuan Pembelajaran Modul' : 'Module Learning Outcomes'}
             </h2>
             <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-              {isId ? activeModule.strategyOverview.coreObjective : activeModule.strategyOverview.coreObjectiveEn}
+              {renderFurigana(isId ? activeModule.strategyOverview.coreObjective : activeModule.strategyOverview.coreObjectiveEn)}
             </p>
           </div>
 

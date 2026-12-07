@@ -13,7 +13,7 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N5',
     format: 'chat_casual',
     targetRegister: 'CASUAL',
-    titleJp: '友だちからのラーメンの誘いに返信する',
+    titleJp: '{友|とも}だちからのラーメンの{誘|さそ}いに{返信|へんしん}する',
     titleId: 'Membalas Ajakan Makan Ramen dari Teman',
     titleEn: 'Replying to a Friend’s Ramen Invitation',
     contextSender: {
@@ -25,16 +25,16 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     incomingMessages: [
       {
         sender: 'partner',
-        textJp: '土曜日の午後、渋谷でラーメン食べない？ひま？',
+        textJp: '{土曜日|どようび}の{午後|ごご}、{渋谷|しぶや}でラーメン{食|た}べない？ひま？',
         meaningId: 'Sabtu siang mau makan ramen di Shibuya? Lagi luang?',
         meaningEn: 'Want to grab ramen in Shibuya Saturday afternoon? Are you free?',
         timestamp: '14:18'
       }
     ],
     promptId:
-      'Balas pesan Kenji dalam ragam kasual akrab (普通体). Tolak ajakan Sabtu siang karena ada kerja paruh waktu, lalu usulkan bertemu pada Minggu pagi jam 11 di Stasiun Shibuya.',
+      'Balas pesan Kenji dalam ragam kasual akrab ({普通体|ふつうたい}). Tolak ajakan Sabtu siang karena ada kerja paruh waktu, lalu usulkan bertemu pada Minggu pagi jam 11 di Stasiun Shibuya.',
     promptEn:
-      'Reply to Kenji in casual register (普通体). Decline Saturday afternoon due to your part-time job, and suggest meeting Sunday at 11:00 AM at Shibuya Station.',
+      'Reply to Kenji in casual register ({普通体|ふつうたい}). Decline Saturday afternoon due to your part-time job, and suggest meeting Sunday at 11:00 AM at Shibuya Station.',
     minChars: 25,
     maxChars: 90,
     requiresEpistolaryStructure: false,
@@ -111,9 +111,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Sorry, Kenji! I have a part-time job Saturday afternoon. How about Sunday morning? Let’s meet at Shibuya Station at 11!',
     modelRationaleId:
-      'Menggunakan ragam kasual alami (ごめん, あるんだ, どう？, 会おう) tanpa kata ganti kaku 私/あなた, sesuai jarak sosial antar teman sekelas.',
+      'Menggunakan ragam kasual alami (ごめん, あるんだ, どう？, {会|あ}おう) tanpa kata ganti kaku {私|わたし}/あなた, sesuai jarak sosial antar teman sekelas.',
     modelRationaleEn:
-      'Uses natural casual forms (ごめん, あるんだ, どう？, 会おう) without stiff pronouns 私/あなた, matching close classmate rapport.',
+      'Uses natural casual forms (ごめん, あるんだ, どう？, {会|あ}おう) without stiff pronouns {私|わたし}/あなた, matching close classmate rapport.',
     wordGloss: [
       { surface: 'ごめん', reading: 'ごめん', meaningId: 'maaf (akrab)', meaningEn: 'sorry (casual)' },
       { surface: '土曜日', reading: 'どようび', meaningId: 'hari Sabtu', meaningEn: 'Saturday' },
@@ -132,11 +132,11 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N5',
     format: 'diary_nikki',
     targetRegister: 'POLITE',
-    titleJp: '今日の日記を書く',
+    titleJp: '{今日|きょう}の{日記|にっき}を{書|か}く',
     titleId: 'Menulis Catatan Harian Singkat (Nikki)',
     titleEn: 'Writing a Short Daily Diary (Nikki)',
     contextSender: {
-      nameJp: '日記ノート',
+      nameJp: '{日記|にっき}ノート',
       roleId: 'Buku Harian Malam (です・ます体)',
       roleEn: 'Evening Journal (Desu/Masu)',
       avatarChar: '日'
@@ -221,9 +221,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Today had very nice weather. In the morning, I studied Japanese with a friend at a cafe. At night, I ate curry at home. It was delicious.',
     modelRationaleId:
-      'Semua kalimat konsisten memakai bentuk lampau sopan (でした・しました・かったです) dengan penanda waktu kronologis yang rapi (朝 → 夜) dan partikel lokasi aktivitas で.',
+      'Semua kalimat konsisten memakai bentuk lampau sopan (でした・しました・かったです) dengan penanda waktu kronologis yang rapi ({朝|あさ} → {夜|よる}) dan partikel lokasi aktivitas で.',
     modelRationaleEn:
-      'Every sentence maintains consistent polite past tense (でした・しました・かったです) with chronological time markers (朝 → 夜) and the action-location particle で.',
+      'Every sentence maintains consistent polite past tense (でした・しました・かったです) with chronological time markers ({朝|あさ} → {夜|よる}) and the action-location particle で.',
     wordGloss: [
       { surface: '今日', reading: 'きょう', meaningId: 'hari ini', meaningEn: 'today' },
       { surface: '天気', reading: 'てんき', meaningId: 'cuaca', meaningEn: 'weather' },
@@ -246,11 +246,11 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N4',
     format: 'chat_polite',
     targetRegister: 'POLITE',
-    titleJp: 'アルバイトの先輩に遅刻の連絡をする',
+    titleJp: 'アルバイトの{先輩|せんぱい}に{遅刻|ちこく}の{連絡|れんらく}をする',
     titleId: 'Memberi Kabar Keterlambatan ke Senior Kerja',
     titleEn: 'Notifying a Workplace Senior About Arriving Late',
     contextSender: {
-      nameJp: '高橋先輩',
+      nameJp: '{高橋先輩|たかはしせんぱい}',
       roleId: 'Senior Kerja Paruh Waktu',
       roleEn: 'Part-Time Shift Senior',
       avatarChar: '高'
@@ -258,7 +258,7 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     incomingMessages: [
       {
         sender: 'partner',
-        textJp: '今日の夕方、五時からシフトに入れる？人が足りなくて困っているんだ。',
+        textJp: '{今日|きょう}の{夕方|ゆうがた}、{五時|ごじ}からシフトに{入|はい}れる？{人|ひと}が{足|た}りなくて{困|こま}っているんだ。',
         meaningId: 'Sore ini bisa masuk shift jam 5? Kami lagi kekurangan orang nih.',
         meaningEn: 'Can you cover the 5 PM shift this evening? We are short-staffed.',
         timestamp: '13:40'
@@ -359,9 +359,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Takahashi-senpai, thank you for your hard work. I’m sorry, but Friday’s class runs long so I will be fifteen minutes late. I can stay until closing, so thank you for understanding.',
     modelRationaleId:
-      'Memadukan sapaan kerja お疲れ様です, peredam すみませんが, bentuk penyesalan 〜てしまいます, dan potensi sopan 残ることができます dengan konsistensi penuh です・ます体.',
+      'Memadukan sapaan kerja お{疲|つか}れ{様|さま}です, peredam すみませんが, bentuk penyesalan 〜てしまいます, dan potensi sopan {残|のこ}ることができます dengan konsistensi penuh です・ます{体|たい}.',
     modelRationaleEn:
-      'Combines the workplace greeting お疲れ様です, cushion すみませんが, regrettable 〜てしまいます, and polite potential 残ることができます consistently in です・ます体.',
+      'Combines the workplace greeting お{疲|つか}れ{様|さま}です, cushion すみませんが, regrettable 〜てしまいます, and polite potential {残|のこ}ることができます consistently in です・ます{体|たい}.',
     wordGloss: [
       { surface: '先輩', reading: 'せんぱい', meaningId: 'senior', meaningEn: 'senior colleague' },
       { surface: 'お疲れ様です', reading: 'おつかれさまです', meaningId: 'salam kerja / terima kasih atas kerja kerasnya', meaningEn: 'workplace greeting' },
@@ -378,19 +378,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N4',
     format: 'email_semiformal',
     targetRegister: 'POLITE',
-    titleJp: '先生に欠席連絡のメールを送る',
+    titleJp: '{先生|せんせい}に{欠席|けっせき}{連絡|れんらく}のメールを{送|おく}る',
     titleId: 'Surel Izin Tidak Masuk Kelas ke Guru',
     titleEn: 'Semi-Formal Absence Email to Your Teacher',
     contextSender: {
-      nameJp: '佐藤先生',
+      nameJp: '{佐藤先生|さとうせんせい}',
       roleId: 'Dosen Bahasa Jepang',
       roleEn: 'Japanese Language Instructor',
       avatarChar: '佐'
     },
     promptId:
-      'Tulis surel kepada Satō-sensei (佐藤先生) dengan struktur pembuka, isi, dan penutup. Jelaskan Anda demam sejak kemarin, mohon izin tidak masuk kelas hari ini, dan sampaikan bahwa tugas akan dikirim besok lewat surel.',
+      'Tulis surel kepada Satō-sensei ({佐藤先生|さとうせんせい}) dengan struktur pembuka, isi, dan penutup. Jelaskan Anda demam sejak kemarin, mohon izin tidak masuk kelas hari ini, dan sampaikan bahwa tugas akan dikirim besok lewat surel.',
     promptEn:
-      'Write a structured email (opening, body, closing) to Satō-sensei (佐藤先生). Explain you have had a fever since yesterday, ask permission to miss today’s class, and promise to email the assignment by tomorrow.',
+      'Write a structured email (opening, body, closing) to Satō-sensei ({佐藤先生|さとうせんせい}). Explain you have had a fever since yesterday, ask permission to miss today’s class, and promise to email the assignment by tomorrow.',
     minChars: 55,
     maxChars: 140,
     requiresEpistolaryStructure: true,
@@ -473,9 +473,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Prof. Sato, thank you always for your guidance. I apologize, but I have had a fever since yesterday—may I be excused from today’s class? I will send the assignment by email by tomorrow. Thank you kindly.',
     modelRationaleId:
-      'Struktur surel akademik Jepang lengkap: sapaan baku いつもお世話になっております, permohonan kausatif sopan 休ませていただけませんか, batas waktu jelas 明日までに, dan penutup よろしくお願いいたします.',
+      'Struktur surel akademik Jepang lengkap: sapaan baku いつもお{世話|せわ}になっております, permohonan kausatif sopan {休|やす}ませていただけませんか, batas waktu jelas {明日|あした}までに, dan penutup よろしくお{願|ねが}いいたします.',
     modelRationaleEn:
-      'Complete Japanese academic email frame: standard opening いつもお世話になっております, polite causative request 休ませていただけませんか, clear deadline 明日までに, and closing よろしくお願いいたします.',
+      'Complete Japanese academic email frame: standard opening いつもお{世話|せわ}になっております, polite causative request {休|やす}ませていただけませんか, clear deadline {明日|あした}までに, and closing よろしくお{願|ねが}いいたします.',
     wordGloss: [
       { surface: 'お世話になっております', reading: 'おせわになっております', meaningId: 'terima kasih atas bantuannya selama ini', meaningEn: 'thank you for your continued support' },
       { surface: '昨日', reading: 'きのう', meaningId: 'kemarin', meaningEn: 'yesterday' },
@@ -495,7 +495,7 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N3',
     format: 'chat_casual',
     targetRegister: 'CASUAL',
-    titleJp: 'インターンで悩む友だちに助言する',
+    titleJp: 'インターンで{悩|なや}む{友|とも}だちに{助言|じょげん}する',
     titleId: 'Memberi Saran ke Sahabat Soal Tawaran Magang',
     titleEn: 'Advising a Close Friend on an Internship Offer',
     contextSender: {
@@ -507,16 +507,16 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     incomingMessages: [
       {
         sender: 'partner',
-        textJp: '実は東京の会社からインターンの内定をもらったんだけど、家から遠くて卒論と両立できるか不安なんだよね…。どう思う？',
+        textJp: '{実|じつ}は{東京|とうきょう}の{会社|かいしゃ}からインターンの{内定|ないてい}をもらったんだけど、{家|いえ}から{遠|とお}くて{卒論|そつろん}と{両立|りょうりつ}できるか{不安|ふあん}なんだよね…。どう{思|おも}う？',
         meaningId: 'Sebenarnya aku dapat tawaran magang di Tokyo, tapi jauh dari rumah dan takut tidak seimbang sama skripsi... Menurutmu gimana?',
         meaningEn: 'I actually got an internship offer from a Tokyo company, but it’s far from home and I’m worried about balancing it with my thesis... What do you think?',
         timestamp: '20:05'
       }
     ],
     promptId:
-      'Balas pesan Mika dalam ragam kasual hangat (普通体). Ucapkan selamat atas penerimaannya, dorong dia untuk mencoba jika itu pekerjaan impiannya, dan sarankan berkonsultasi untuk mulai beberapa hari seminggu tanpa memaksakan diri.',
+      'Balas pesan Mika dalam ragam kasual hangat ({普通体|ふつうたい}). Ucapkan selamat atas penerimaannya, dorong dia untuk mencoba jika itu pekerjaan impiannya, dan sarankan berkonsultasi untuk mulai beberapa hari seminggu tanpa memaksakan diri.',
     promptEn:
-      'Reply to Mika in warm casual register (普通体). Congratulate her on the offer, encourage trying it if it’s her desired field, and suggest asking whether she can start part-time a few days a week.',
+      'Reply to Mika in warm casual register ({普通体|ふつうたい}). Congratulate her on the offer, encourage trying it if it’s her desired field, and suggest asking whether she can start part-time a few days a week.',
     minChars: 50,
     maxChars: 130,
     requiresEpistolaryStructure: false,
@@ -612,19 +612,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N3',
     format: 'diary_nikki',
     targetRegister: 'CASUAL',
-    titleJp: '自転車通勤についての振り返り日記',
+    titleJp: '{自転車通勤|じてんしゃつうきん}についての{振|ふ}り{返|かえ}り{日記|にっき}',
     titleId: 'Catatan Refleksi Bersepeda ke Kampus/Kantor',
     titleEn: 'Reflective Journal on Commuting by Bicycle',
     contextSender: {
-      nameJp: '振り返り日記',
-      roleId: 'Jurnal Pribadi (だ・である体)',
+      nameJp: '{振|ふ}り{返|かえ}り{日記|にっき}',
+      roleId: 'Jurnal Pribadi (だ・である{体|たい})',
       roleEn: 'Personal Journal (Plain Style)',
       avatarChar: '記'
     },
     promptId:
-      'Tulis catatan refleksi (nikki) dalam ragam biasa (普通体 / だ・である体) tentang keputusan berhenti naik kereta dan beralih ke sepeda, sisi berat saat hari hujan, serta hal menyenangkan kecil yang Anda temukan di sepanjang jalan.',
+      'Tulis catatan refleksi (nikki) dalam ragam biasa ({普通体|ふつうたい} / だ・である{体|たい}) tentang keputusan berhenti naik kereta dan beralih ke sepeda, sisi berat saat hari hujan, serta hal menyenangkan kecil yang Anda temukan di sepanjang jalan.',
     promptEn:
-      'Write a reflective diary entry (nikki) in plain style (普通体) about deciding to commute by bicycle instead of train, the challenge on rainy days, and a pleasant discovery along the route.',
+      'Write a reflective diary entry (nikki) in plain style ({普通体|ふつうたい}) about deciding to commute by bicycle instead of train, the challenge on rainy days, and a pleasant discovery along the route.',
     minChars: 45,
     maxChars: 120,
     requiresEpistolaryStructure: false,
@@ -701,9 +701,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Starting this month, I stopped taking the train and decided to commute by bicycle. Rainy days are a bit tough, but thanks to finding a quiet bakery along the river, I have more to look forward to each morning.',
     modelRationaleId:
-      'Gaya jurnal reflektif autentik Jepang (普通体) dengan tata bahasa N3 〜ことにした (keputusan pribadi), kontras singkat 〜だが, dan sebab bernuansa syukur 〜おかげで.',
+      'Gaya jurnal reflektif autentik Jepang ({普通体|ふつうたい}) dengan tata bahasa N3 〜ことにした (keputusan pribadi), kontras singkat 〜だが, dan sebab bernuansa syukur 〜おかげで.',
     modelRationaleEn:
-      'Authentic Japanese reflective journal register (普通体) featuring N3 〜ことにした (personal decision), crisp contrast 〜だが, and grateful causation 〜おかげで.',
+      'Authentic Japanese reflective journal register ({普通体|ふつうたい}) featuring N3 〜ことにした (personal decision), crisp contrast 〜だが, and grateful causation 〜おかげで.',
     wordGloss: [
       { surface: '今月から', reading: 'こんげつから', meaningId: 'mulai bulan ini', meaningEn: 'from this month' },
       { surface: '自転車', reading: 'じてんしゃ', meaningId: 'sepeda', meaningEn: 'bicycle' },
@@ -724,19 +724,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N2',
     format: 'email_semiformal',
     targetRegister: 'FORMAL_KEIGO',
-    titleJp: '上司に会議日程の変更をお願いするメール',
+    titleJp: '{上司|じょうし}に{会議|かいぎ}{日程|にってい}の{変更|へんこう}をお{願|ねが}いするメール',
     titleId: 'Surel Perubahan Jadwal Rapat kepada Atasan',
     titleEn: 'Workplace Email Requesting a Meeting Reschedule',
     contextSender: {
-      nameJp: '田中部長',
+      nameJp: '{田中部長|たなかぶちょう}',
       roleId: 'Kepala Bagian (Atasan Langsung)',
       roleEn: 'Department Manager',
       avatarChar: '田'
     },
     promptId:
-      'Tulis surel kerja berstruktur (Pembuka, Isi, Penutup) kepada Tanaka-buchō (田中部長) dalam bahasa Keigo. Minta penjadwalan ulang rapat besok ke Kamis siang karena revisi dokumen masih memakan waktu, dan tutup dengan permintaan maaf resmi.',
+      'Tulis surel kerja berstruktur (Pembuka, Isi, Penutup) kepada Tanaka-buchō ({田中部長|たなかぶちょう}) dalam bahasa Keigo. Minta penjadwalan ulang rapat besok ke Kamis siang karena revisi dokumen masih memakan waktu, dan tutup dengan permintaan maaf resmi.',
     promptEn:
-      'Write a structured workplace email (Opening, Body, Closing) to Tanaka-buchō (田中部長) in Keigo. Request rescheduling tomorrow’s meeting to Thursday afternoon as document revisions are taking time, and close with a formal apology.',
+      'Write a structured workplace email (Opening, Body, Closing) to Tanaka-buchō ({田中部長|たなかぶちょう}) in Keigo. Request rescheduling tomorrow’s meeting to Thursday afternoon as document revisions are taking time, and close with a formal apology.',
     minChars: 60,
     maxChars: 150,
     requiresEpistolaryStructure: true,
@@ -819,9 +819,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Manager Tanaka, thank you for your hard work. Regarding tomorrow’s scheduled meeting, document revisions are taking longer than expected; would it be possible to reschedule to Thursday afternoon? I sincerely apologize for the inconvenience.',
     modelRationaleId:
-      'Menggunakan Keigo bisnis internal yang presisi: sambungan halus かかっており (kenjōgo おり), permohonan bertingkat 〜していただけないでしょうか, dan permintaan maaf baku ご迷惑をおかけし申し訳ございません.',
+      'Menggunakan Keigo bisnis internal yang presisi: sambungan halus かかっており (kenjōgo おり), permohonan bertingkat 〜していただけないでしょうか, dan permintaan maaf baku ご{迷惑|めいわく}をおかけし{申|もう}し{訳|わけ}ございません.',
     modelRationaleEn:
-      'Applies precise internal business Keigo: formal continuative かかっており, elevated request 〜していただけないでしょうか, and standard apology ご迷惑をおかけし申し訳ございません.',
+      'Applies precise internal business Keigo: formal continuative かかっており, elevated request 〜していただけないでしょうか, and standard apology ご{迷惑|めいわく}をおかけし{申|もう}し{訳|わけ}ございません.',
     wordGloss: [
       { surface: '部長', reading: 'ぶちょう', meaningId: 'kepala bagian / manajer departemen', meaningEn: 'department manager' },
       { surface: '予定していた', reading: 'よていしていた', meaningId: 'yang telah dijadwalkan', meaningEn: 'scheduled' },
@@ -839,19 +839,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N2',
     format: 'letter_formal',
     targetRegister: 'FORMAL_KEIGO',
-    titleJp: 'お世話になった方へのお礼状',
+    titleJp: 'お{世話|せわ}になった{方|かた}へのお{礼状|れいじょう}',
     titleId: 'Surat Terima Kasih Resmi (Oreijō)',
     titleEn: 'Formal Thank-You Letter (Oreijō)',
     contextSender: {
-      nameJp: '山田様',
+      nameJp: '{山田様|やまださま}',
       roleId: 'Mentor / Keluarga Angkat',
       roleEn: 'Host Family / Mentor',
       avatarChar: '山'
     },
     promptId:
-      'Tulis surat terima kasih resmi (oreijō) kepada Yamada-sama (山田様) menggunakan format tradisional Jepang: pembuka 拝啓 + salam musim (新緑の候), doa kesehatan, ungkapan terima kasih atas jamuan hangat, doa agar selalu sehat, dan penutup 敬具.',
+      'Tulis surat terima kasih resmi (oreijō) kepada Yamada-sama ({山田様|やまださま}) menggunakan format tradisional Jepang: pembuka {拝啓|はいけい} + salam musim ({新緑|しんりょく}の{候|こう}), doa kesehatan, ungkapan terima kasih atas jamuan hangat, doa agar selalu sehat, dan penutup {敬具|けいぐ}.',
     promptEn:
-      'Write a formal Japanese thank-you letter (oreijō) to Yamada-sama (山田様) with traditional epistolary structure: 拝啓 + seasonal greeting (新緑の候), health inquiry, gratitude for warm hospitality, well-being wish, and 敬具.',
+      'Write a formal Japanese thank-you letter (oreijō) to Yamada-sama ({山田様|やまださま}) with traditional epistolary structure: {拝啓|はいけい} + seasonal greeting ({新緑|しんりょく}の{候|こう}), health inquiry, gratitude for warm hospitality, well-being wish, and {敬具|けいぐ}.',
     minChars: 65,
     maxChars: 160,
     requiresEpistolaryStructure: true,
@@ -934,9 +934,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Dear Mr./Ms. Yamada, in this season of fresh greenery, I rejoice that you remain in excellent health. I am deeply grateful for your warm hospitality the other day. Please take good care of yourself. Sincerely,',
     modelRationaleId:
-      'Memenuhi kaidah surat resmi Jepang (頭語 拝啓 ↔ 結語 敬具), salam musim 新緑の候, pola hormat におかれましては, serta penutup perhatian kesehatan お体に気をつけてお過ごしください.',
+      'Memenuhi kaidah surat resmi Jepang ({頭語|とうご} {拝啓|はいけい} ↔ {結語|けつご} {敬具|けいぐ}), salam musim {新緑|しんりょく}の{候|こう}, pola hormat におかれましては, serta penutup perhatian kesehatan お{体|からだ}に{気|き}をつけてお{過|す}ごしください.',
     modelRationaleEn:
-      'Follows orthodox Japanese epistolary etiquette: paired opener/closer (拝啓 ↔ 敬具), seasonal greeting 新緑の候, honorific framing におかれましては, and health closing お体に気をつけてお過ごしください.',
+      'Follows orthodox Japanese epistolary etiquette: paired opener/closer ({拝啓|はいけい} ↔ {敬具|けいぐ}), seasonal greeting {新緑|しんりょく}の{候|こう}, honorific framing におかれましては, and health closing お{体|からだ}に{気|き}をつけてお{過|す}ごしください.',
     wordGloss: [
       { surface: '拝啓', reading: 'はいけい', meaningId: 'dengan hormat (pembuka surat)', meaningEn: 'Dear... (formal opener)' },
       { surface: '新緑の候', reading: 'しんりょくのこう', meaningId: 'di musim dedaunan hijau segar (Mei)', meaningEn: 'in this season of fresh green leaves' },
@@ -957,19 +957,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N1',
     format: 'email_semiformal',
     targetRegister: 'FORMAL_KEIGO',
-    titleJp: '提携提案を丁重に辞退するビジネスメール',
+    titleJp: '{提携|ていけい}{提案|ていあん}を{丁重|ていちょう}に{辞退|じたい}するビジネスメール',
     titleId: 'Surel Eksekutif Penolakan Diplomatis Kemitraan',
     titleEn: 'Executive Email Politely Declining a Partnership',
     contextSender: {
-      nameJp: '取引先ご担当者様',
+      nameJp: '{取引先|とりひきさき}ご{担当者様|たんとうしゃさま}',
       roleId: 'Mitra Bisnis Eksternal',
       roleEn: 'External Corporate Partner',
       avatarChar: '社'
     },
     promptId:
-      'Tulis surel bisnis tingkat eksekutif (tanpa 拝啓/敬具) untuk menolak proposal kemitraan secara diplomatis setelah peninjauan internal yang cermat, sambil memelihara hubungan jangka panjang dengan Keigo tingkat N1.',
+      'Tulis surel bisnis tingkat eksekutif (tanpa {拝啓|はいけい}/{敬具|けいぐ}) untuk menolak proposal kemitraan secara diplomatis setelah peninjauan internal yang cermat, sambil memelihara hubungan jangka panjang dengan Keigo tingkat N1.',
     promptEn:
-      'Write an executive business email (without 拝啓/敬具) diplomatically declining a partnership proposal after careful internal review while preserving long-term goodwill using N1-level Keigo.',
+      'Write an executive business email (without {拝啓|はいけい}/{敬具|けいぐ}) diplomatically declining a partnership proposal after careful internal review while preserving long-term goodwill using N1-level Keigo.',
     minChars: 75,
     maxChars: 180,
     requiresEpistolaryStructure: true,
@@ -1052,9 +1052,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'We extend our sincere gratitude for your continued exceptional support. Regarding the partnership proposal you recently submitted, we gave it careful internal consideration, but regrettably we are unable to meet your expectations on this occasion. We humbly ask for your kind understanding.',
     modelRationaleId:
-      'Menampilkan tata bahasa dan leksikon eksekutif N1: 〜を賜り, ご期待に添いかねる (pola 〜かねる untuk penolakan halus tanpa menyudutkan), 次第です, dan 何卒ご理解賜りますようお願い申し上げます.',
+      'Menampilkan tata bahasa dan leksikon eksekutif N1: 〜を{賜|たまわ}り, ご{期待|きたい}に{添|そ}いかねる (pola 〜かねる untuk penolakan halus tanpa menyudutkan), {次第|しだい}です, dan {何卒|なにとぞ}ご{理解|りかい}{賜|たまわ}りますようお{願|ねが}い{申|もう}し{上|あ}げます.',
     modelRationaleEn:
-      'Showcases executive N1 grammar and lexis: 〜を賜り, diplomatic refusal 〜かねる (ご期待に添いかねる), formal nominalizer 次第です, and closing formula 何卒ご理解賜りますようお願い申し上げます.',
+      'Showcases executive N1 grammar and lexis: 〜を{賜|たまわ}り, diplomatic refusal 〜かねる (ご{期待|きたい}に{添|そ}いかねる), formal nominalizer {次第|しだい}です, and closing formula {何卒|なにとぞ}ご{理解|りかい}{賜|たまわ}りますようお{願|ねが}い{申|もう}し{上|あ}げます.',
     wordGloss: [
       { surface: '平素は格別の', reading: 'へいそはかくべつの', meaningId: 'selama ini sangat istimewa', meaningEn: 'continued exceptional' },
       { surface: 'ご高配を賜り', reading: 'ごこうはいをたまわり', meaningId: 'menerima perhatian/dukungan luhur', meaningEn: 'receiving gracious favor' },
@@ -1072,19 +1072,19 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     jlptLevel: 'N1',
     format: 'letter_formal',
     targetRegister: 'FORMAL_KEIGO',
-    titleJp: '恩師への季節の挨拶と近況報告の手紙',
+    titleJp: '{恩師|おんし}への{季節|きせつ}の{挨拶|あいさつ}と{近況報告|きんきょうほうこく}の{手紙|てがみ}',
     titleId: 'Surat Resmi Musiman & Laporan Publikasi ke Profesor',
     titleEn: 'Formal Seasonal Letter to a Retired Professor',
     contextSender: {
-      nameJp: '山本教授',
+      nameJp: '{山本教授|やまもときょうじゅ}',
       roleId: 'Profesor Pembimbing (Purnabakti)',
       roleEn: 'Professor Emeritus / Advisor',
       avatarChar: '山'
     },
     promptId:
-      'Tulis surat resmi (tegami) kepada Yamamoto-kyōju (山本教授) di akhir musim gugur: buka dengan 拝啓 dan salam musim (深秋の候), doakan kesejahteraan beliau, laporkan terbitnya makalah Anda bulan lalu berkat bimbingan beliau, mohon izin berkunjung untuk bersilaturahmi, dan tutup dengan 敬具.',
+      'Tulis surat resmi (tegami) kepada Yamamoto-kyōju ({山本教授|やまもときょうじゅ}) di akhir musim gugur: buka dengan {拝啓|はいけい} dan salam musim ({深秋|しんしゅう}の{候|こう}), doakan kesejahteraan beliau, laporkan terbitnya makalah Anda bulan lalu berkat bimbingan beliau, mohon izin berkunjung untuk bersilaturahmi, dan tutup dengan {敬具|けいぐ}.',
     promptEn:
-      'Write a formal letter (tegami) to Prof. Yamamoto (山本教授) in late autumn: open with 拝啓 and seasonal greeting (深秋の候), wish for his prosperity, report your paper’s publication last month thanks to his guidance, request to visit in person, and close with 敬具.',
+      'Write a formal letter (tegami) to Prof. Yamamoto ({山本教授|やまもときょうじゅ}) in late autumn: open with {拝啓|はいけい} and seasonal greeting ({深秋|しんしゅう}の{候|こう}), wish for his prosperity, report your paper’s publication last month thanks to his guidance, request to visit in person, and close with {敬具|けいぐ}.',
     minChars: 70,
     maxChars: 170,
     requiresEpistolaryStructure: true,
@@ -1167,9 +1167,9 @@ export const JAPANESE_FULLTEXT_SCENARIOS: JapaneseWritingScenario[] = [
     modelMeaningEn:
       'Dear Professor Yamamoto, in this late autumn season, I am delighted that you continue in prosperity and health. Thanks to your guidance, my paper was safely published last month. I hope I may call on you to pay my respects soon. Respectfully yours,',
     modelRationaleId:
-      'Surat kehormatan akademis tingkat N1: salam musim gugur mendalam 深秋の候, kata hormat ご清栄, pengakuan jasa guru おかげさまで, dan penutup kenjōgo ganda 伺えればと存じます.',
+      'Surat kehormatan akademis tingkat N1: salam musim gugur mendalam {深秋|しんしゅう}の{候|こう}, kata hormat ご{清栄|せいえい}, pengakuan jasa guru おかげさまで, dan penutup kenjōgo ganda {伺|うかが}えればと{存|ぞん}じます.',
     modelRationaleEn:
-      'N1 academic honorific letter: late-autumn seasonal greeting 深秋の候, honorific prosperity ご清栄, credit to mentor おかげさまで, and double humble closing 伺えればと存じます.',
+      'N1 academic honorific letter: late-autumn seasonal greeting {深秋|しんしゅう}の{候|こう}, honorific prosperity ご{清栄|せいえい}, credit to mentor おかげさまで, and double humble closing {伺|うかが}えればと{存|ぞん}じます.',
     wordGloss: [
       { surface: '深秋の候', reading: 'しんしゅうのこう', meaningId: 'di penghujung musim gugur (November)', meaningEn: 'season of late autumn' },
       { surface: '教授', reading: 'きょうじゅ', meaningId: 'profesor', meaningEn: 'professor' },

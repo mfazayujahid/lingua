@@ -181,7 +181,7 @@ export function generateJlptN5PackItems(packNumber: number): MockExamPackItem[] 
       itemType: isStar ? 'grammar_star' : 'grammar_choice',
       passagePart: 1,
       passageTitle: title,
-      passageText: '大学のキャンパスで留学生の田中さんと鈴木さんが話しています。毎日日本語の授業があります。',
+      passageText: '{大学|だいがく}のキャンパスで{留学|りゅうがく}{生|せい}の{田中|たなか}さんと{鈴木|すずき}さんが{話|はな}しています。{毎日|まいにち}{日本語|にほんご}の{授業|じゅぎょう}があります。',
       prompt: isStar
         ? `Susun kembali kata-kata bernomor untuk membentuk kalimat yang benar, lalu pilihlah kata yang menempati posisi ★:`
         : `Pilihlah partikel atau bentuk kata kerja yang paling tepat untuk mengisi tanda kurung (　):`,

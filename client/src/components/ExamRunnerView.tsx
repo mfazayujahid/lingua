@@ -97,8 +97,8 @@ const BILINGUAL_EXAM_PRESETS: Record<string, ExamPresetItem[]> = {
       id: 'les_n3_gram_1',
       titleEn: 'N3 Star Exam: Nuanced Discourse & Contrastive Patterns',
       titleId: 'Ujian Bintang N3: Wacana Bernuansa & Pola Kontras',
-      subEn: 'Nuanced grammar contrasts (〜に対して vs 〜反面)',
-      subId: 'Perbandingan tata bahasa bernuansa (〜に対して vs 〜反面)',
+      subEn: 'Nuanced grammar contrasts (〜に{対|たい}して vs 〜{反面|はんめん})',
+      subId: 'Perbandingan tata bahasa bernuansa (〜に{対|たい}して vs 〜{反面|はんめん})',
       estMin: 30,
       itemsCount: 1
     },
@@ -242,10 +242,10 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   onNavigateBack,
   onSelectExam
 }) => {
-  const { renderFurigana } = useFurigana();
+  const { renderFurigana, stripFurigana } = useFurigana();
   const { t, language } = useLanguage();
   const isJapaneseTrack = (activeTrack || 'jlpt_n5').startsWith('jlpt_');
-  const renderWithFuriganaIfJapanese = (txt: string) => isJapaneseTrack ? renderFurigana(txt) : txt;
+  const renderWithFuriganaIfJapanese = (txt: string) => (isJapaneseTrack ? renderFurigana(txt) : stripFurigana(txt));
 
   const trackKey = activeTrack || 'jlpt_n5';
   const presetsForLevel = BILINGUAL_EXAM_PRESETS[trackKey] || BILINGUAL_EXAM_PRESETS.ielts_academic;
@@ -508,7 +508,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
       // Local fallback calculation if server failed or offline
       if (!submissionResult) {
-        const correctCount = items.filter(it => answers[it.id] === it.correctAnswer).length;
+        const correctCount = items.filter(
+          it => stripFurigana(String(answers[it.id] || '')) === stripFurigana(String(it.correctAnswer || ''))
+        ).length;
         const totalCount = items.length || 40;
         const pct = Math.round((correctCount / totalCount) * 100);
         let band = 0;
@@ -540,7 +542,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             itemId: it.id,
             userAnswer: answers[it.id] || '',
             correctAnswer: it.correctAnswer,
-            isCorrect: answers[it.id] === it.correctAnswer,
+            isCorrect: stripFurigana(String(answers[it.id] || '')) === stripFurigana(String(it.correctAnswer || '')),
             explanation: it.explanation
           }))
         };
@@ -1058,7 +1060,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 <div className="flex items-center justify-between border-b border-washi-200 dark:border-sumi-800 pb-2.5 shrink-0">
                   <div className="flex items-center gap-2 text-stone-600 dark:text-stone-400 text-xs font-bold uppercase tracking-wider">
                     <BookOpen className="w-4 h-4 text-vermilion-500" />
-                    <span>{currentItem.passageTitle || t('exam.reference_title')}</span>
+                    <span>{currentItem.passageTitle ? renderWithFuriganaIfJapanese(currentItem.passageTitle) : t('exam.reference_title')}</span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-washi-100 dark:bg-sumi-800 text-stone-500">
                     {language === 'id' ? `Bagian ${currentPart} dari 3` : `Part ${currentPart} of 3`}
@@ -1100,7 +1102,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
                 {/* Question Prompt */}
                 <p className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 leading-relaxed whitespace-pre-line">
-                  {renderFurigana(localizePromptText(currentItem.prompt, language))}
+                  {renderWithFuriganaIfJapanese(localizePromptText(currentItem.prompt, language))}
                 </p>
 
                 {/* Input Fields: Multi-choice, Dropdown, or Sentence Completion */}
@@ -1141,9 +1143,10 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         : 'bg-washi-50 dark:bg-sumi-850 border-washi-200 dark:border-sumi-800 text-stone-800 dark:text-stone-200 hover:bg-washi-100 dark:hover:bg-sumi-800';
 
                       if (result) {
-                        const isCorrect = currentItem.correct_answer_json
-                          ? JSON.parse(currentItem.correct_answer_json) === opt
-                          : currentItem.correctAnswer === opt;
+                        const rawKey = currentItem.correct_answer_json
+                          ? JSON.parse(currentItem.correct_answer_json)
+                          : currentItem.correctAnswer;
+                        const isCorrect = stripFurigana(String(rawKey || '')) === stripFurigana(opt);
                         if (isCorrect) {
                           optStyle = 'bg-emerald-500/10 border-emerald-500 text-emerald-700 dark:text-emerald-400 font-bold';
                         } else if (isSelected) {
@@ -1160,7 +1163,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                           <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px] shrink-0 font-mono">
                             {String.fromCharCode(65 + oIdx)}
                           </span>
-                          <span className="flex-1">{renderFurigana(opt)}</span>
+                          <span className="flex-1">{renderWithFuriganaIfJapanese(opt)}</span>
                           {isSelected && <Check className="w-4 h-4 shrink-0 text-vermilion-600" />}
                         </button>
                       );

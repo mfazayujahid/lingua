@@ -31,6 +31,12 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useFurigana } from '../context/FuriganaContext';
 import { useTheme } from '../context/ThemeContext';
+import { stripFurigana } from '../../../shared/furigana';
+import {
+  alignPhraseWithReading,
+  buildModelTextCellGlossMap,
+  annotateTextWithScenarioGloss
+} from '../lib/japaneseRubyAlignment';
 import {
   PenTool,
   MessageSquare,
@@ -78,7 +84,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
   activeTrack
 }) => {
   const { t, language } = useLanguage();
-  const { renderFurigana } = useFurigana();
+  const { furiganaEnabled, renderFurigana } = useFurigana();
   const { theme } = useTheme();
   const isId = language === 'id';
 
@@ -101,6 +107,12 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
   const scenario: JapaneseWritingScenario = useMemo(
     () => levelScenarios.find(s => s.id === selectedScenarioId) || levelScenarios[0],
     [levelScenarios, selectedScenarioId]
+  );
+
+  // Per-cell contextual readings derived directly from scenario wordGloss + phraseBank
+  const cellGlossMap = useMemo(
+    () => buildModelTextCellGlossMap(scenario.modelText, scenario.wordGloss, scenario.phraseBank),
+    [scenario]
   );
 
   // Load persisted attempts (SQLite + localStorage fallback)
@@ -737,7 +749,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
       return;
     }
 
-    const text = scenario.modelText;
+    const text = stripFurigana(scenario.modelText);
     const totalChars = Array.from(text).length;
     setTtsPlaying(true);
     setTtsActiveCharIdx(0);
@@ -1241,9 +1253,27 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                               : 'text-stone-400 dark:text-stone-500'
                           }`}
                         >
-                          {cell.resolved.kind === 'writable' && cell.resolved.scriptKind === 'kanji'
-                            ? renderFurigana(displayChar)
-                            : displayChar}
+                          {(() => {
+                            const cellGloss = cellGlossMap[cell.index];
+                            if (
+                              furiganaEnabled &&
+                              cell.resolved.kind === 'writable' &&
+                              cell.resolved.scriptKind === 'kanji' &&
+                              cellGloss?.charReading
+                            ) {
+                              return (
+                                <ruby className="font-jp">
+                                  {displayChar}
+                                  <rp>(</rp>
+                                  <rt className="text-[clamp(9px,0.5em,11px)] text-vermilion-600 dark:text-vermilion-400 font-jp font-semibold tracking-tight leading-none select-none">
+                                    {cellGloss.charReading}
+                                  </rt>
+                                  <rp>)</rp>
+                                </ruby>
+                              );
+                            }
+                            return displayChar;
+                          })()}
                         </span>
                       )}
 
@@ -1270,12 +1300,35 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
               {activeCell && !sequenceCompleted && (
                 <div className="w-full flex flex-wrap items-center justify-between gap-2 border-b border-washi-300/70 dark:border-sumi-800 pb-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-2xl font-jp font-bold text-stone-900 dark:text-stone-100 leading-[2.1]">
-                      {activeCell.resolved.kind === 'writable' &&
-                      activeCell.resolved.scriptKind === 'kanji'
-                        ? renderFurigana(activeCell.resolved.char)
-                        : activeCell.resolved.char}
-                    </span>
+                    {(() => {
+                      const activeGloss = cellGlossMap[activeCell.index];
+                      return (
+                        <>
+                          <span className="text-2xl font-jp font-bold text-stone-900 dark:text-stone-100 leading-[2.1]">
+                            {furiganaEnabled &&
+                            activeCell.resolved.kind === 'writable' &&
+                            activeCell.resolved.scriptKind === 'kanji' &&
+                            activeGloss?.charReading ? (
+                              <ruby className="font-jp">
+                                {activeCell.resolved.char}
+                                <rp>(</rp>
+                                <rt className="text-[11px] text-vermilion-600 dark:text-vermilion-400 font-jp font-semibold tracking-tight leading-none select-none">
+                                  {activeGloss.charReading}
+                                </rt>
+                                <rp>)</rp>
+                              </ruby>
+                            ) : (
+                              activeCell.resolved.char
+                            )}
+                          </span>
+                          {activeGloss && (
+                            <span className="px-2 py-0.5 rounded bg-washi-100 dark:bg-sumi-850 border border-washi-300 dark:border-sumi-700 text-[11px] font-jp text-stone-700 dark:text-stone-300">
+                              {activeGloss.wordSurface}【{activeGloss.wordReading}】
+                            </span>
+                          )}
+                        </>
+                      );
+                    })()}
                     <div className="text-xs">
                       {activeCell.resolved.kind === 'writable' && (
                         <div className="font-semibold text-stone-800 dark:text-stone-200">
@@ -1641,7 +1694,21 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                     {scenario.wordGloss.map((wg, idx) => (
                       <div key={idx} className="py-1.5 flex items-baseline justify-between gap-2 text-xs">
                         <span className="font-jp font-semibold text-stone-900 dark:text-stone-100 leading-[2.1]">
-                          {renderFurigana(wg.surface)}
+                          {furiganaEnabled &&
+                          wg.reading &&
+                          wg.reading !== wg.surface &&
+                          /[\u4e00-\u9faf\u3400-\u4dbf々]/.test(wg.surface) ? (
+                            <ruby className="font-jp">
+                              {wg.surface}
+                              <rp>(</rp>
+                              <rt className="text-[clamp(9.5px,0.55em,12px)] text-vermilion-600 dark:text-vermilion-400 font-jp font-semibold tracking-tight leading-none select-none">
+                                {wg.reading}
+                              </rt>
+                              <rp>)</rp>
+                            </ruby>
+                          ) : (
+                            wg.surface
+                          )}
                         </span>
                         <span className="text-stone-600 dark:text-stone-400 text-right">
                           {isId ? wg.meaningId : wg.meaningEn}
@@ -1754,7 +1821,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
               <div className="w-full max-w-2xl max-h-[82vh] overflow-y-auto bg-[#FBF9F5] dark:bg-[#181614] border-2 border-vermilion-600/40 p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-vermilion-600/25 pb-2.5">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-jp">
-                    原稿用紙 — {t('jp_ft.toggle_genkoyoshi')}
+                    {renderFurigana('{原稿用紙|げんこうようし}')} — {t('jp_ft.toggle_genkoyoshi')}
                   </h3>
                   <button
                     type="button"
@@ -1876,12 +1943,14 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                 {liveCharCount > 0 && (
                   <div className="flex items-end justify-end gap-2">
                     <div className="text-right text-[10px] text-stone-500 dark:text-stone-400 shrink-0">
-                      {modeBResult && <div className="font-jp font-semibold">既読</div>}
+                      {modeBResult && <div className="font-jp font-semibold">{renderFurigana('{既読|きどく}')}</div>}
                       <div>{liveCharCount}字</div>
                     </div>
                     <div className="max-w-[85%] bg-[#D9EED2] dark:bg-[#233829] border border-emerald-700/25 rounded-2xl rounded-tr-sm px-3.5 py-2">
                       <p className="text-sm text-stone-900 dark:text-stone-100 font-jp leading-[2.1] whitespace-pre-wrap py-0.5">
-                        {renderFurigana(composedText)}
+                        {renderFurigana(
+                          annotateTextWithScenarioGloss(composedText, scenario.wordGloss, scenario.phraseBank)
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1890,7 +1959,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
 
               {/* Task Prompt Strip */}
               <div className="px-4 py-2.5 bg-washi-50/90 dark:bg-sumi-900/90 border-t border-stone-300/70 dark:border-sumi-800 text-xs text-stone-700 dark:text-stone-300">
-                {isId ? scenario.promptId : scenario.promptEn}
+                {renderFurigana(isId ? scenario.promptId : scenario.promptEn)}
               </div>
             </div>
           ) : (
@@ -1918,7 +1987,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-stone-800 dark:text-stone-200 leading-relaxed">
-                {isId ? scenario.promptId : scenario.promptEn}
+                {renderFurigana(isId ? scenario.promptId : scenario.promptEn)}
               </p>
             </div>
           )}
@@ -1947,7 +2016,22 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                       {categoryLabel(phrase.category)}
                     </span>
                     <span className="text-xs sm:text-sm font-jp font-semibold text-stone-900 dark:text-stone-100 leading-[2.1]">
-                      {renderFurigana(phrase.japanese)}
+                      {furiganaEnabled
+                        ? alignPhraseWithReading(phrase.japanese, phrase.reading).map((seg, sIdx) =>
+                            seg.reading ? (
+                              <ruby key={sIdx} className="font-jp mx-[0.5px]">
+                                {seg.text}
+                                <rp>(</rp>
+                                <rt className="text-[clamp(9.5px,0.55em,12px)] text-vermilion-600 dark:text-vermilion-400 font-jp font-semibold tracking-tight leading-none select-none">
+                                  {seg.reading}
+                                </rt>
+                                <rp>)</rp>
+                              </ruby>
+                            ) : (
+                              <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
+                            )
+                          )
+                        : phrase.japanese}
                     </span>
                   </div>
                   <span className="text-[11px] text-stone-500 dark:text-stone-400">
@@ -2228,7 +2312,14 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-jp text-sm text-stone-900 dark:text-stone-100 leading-[2.1]">
-                            {diag.clauseIndex}. {renderFurigana(diag.clauseText)}
+                            {diag.clauseIndex}.{' '}
+                            {renderFurigana(
+                              annotateTextWithScenarioGloss(
+                                diag.clauseText,
+                                scenario.wordGloss,
+                                scenario.phraseBank
+                              )
+                            )}
                           </span>
                           <span className="text-[10px] font-mono px-1.5 py-0.5 border border-stone-300 dark:border-sumi-700 text-stone-600 dark:text-stone-300">
                             {diag.detectedRegister === 'CASUAL'
@@ -2283,12 +2374,18 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                   {t('jp_ft.show_model_btn')}
                 </h4>
                 <span className="text-[11px] font-mono text-stone-500">
-                  {scenario.modelText.replace(/[\s\u3000]+/g, '').length}字
+                  {stripFurigana(scenario.modelText).replace(/[\s\u3000]+/g, '').length}字
                 </span>
               </div>
 
               <div className="bg-white dark:bg-sumi-950 border border-washi-200 dark:border-sumi-800 p-3.5 font-jp text-sm sm:text-base text-stone-900 dark:text-stone-100 leading-[2.1] py-2">
-                {renderFurigana(scenario.modelText)}
+                {renderFurigana(
+                  annotateTextWithScenarioGloss(
+                    scenario.modelText,
+                    scenario.wordGloss,
+                    scenario.phraseBank
+                  )
+                )}
               </div>
 
               <p className="text-xs text-stone-600 dark:text-stone-400">
@@ -2299,7 +2396,7 @@ export const JapaneseFulltextStudioView: React.FC<JapaneseFulltextStudioViewProp
                 <div className="font-bold text-vermilion-700 dark:text-vermilion-400">
                   {t('jp_ft.model_rationale_title')}
                 </div>
-                <p>{isId ? scenario.modelRationaleId : scenario.modelRationaleEn}</p>
+                <p>{renderFurigana(isId ? scenario.modelRationaleId : scenario.modelRationaleEn)}</p>
               </div>
 
               <button
