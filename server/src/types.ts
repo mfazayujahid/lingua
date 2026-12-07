@@ -86,7 +86,7 @@ export type RecallGrade = 1 | 2 | 3 | 4; // 1: Again, 2: Hard, 3: Good, 4: Easy
 export interface SRSItem {
   id: string;
   userId: string;
-  itemType: 'kanji' | 'vocab' | 'grammar';
+  itemType: 'kanji' | 'vocab' | 'grammar' | 'radical' | 'phonetic_family';
   referenceId?: string;
   prompt: string;
   backContent: {
@@ -98,6 +98,14 @@ export interface SRSItem {
     nuanceNotes?: string;
     collocations?: string[];
     jlptLevel?: string;
+    patternHint?: {
+      semanticGlyph: string;
+      semanticMeaningId: string;
+      semanticMeaningEn: string;
+      phoneticGlyph?: string;
+      phoneticReading?: string;
+      ruleCode?: ReadingRuleCode;
+    };
   };
   state: SRSState;
   step: number;
@@ -1089,4 +1097,233 @@ export interface JapaneseFulltextScenarioCompletion {
   bestModeBScore: number | null;
   attemptsCount: number;
   lastCompletedAt: string | null;
+}
+
+// ==========================================
+// Stage 3A: Comprehensive Pattern-Based Kanji Course (Jigen Katsuji-dai)
+// ==========================================
+
+export type RikushoCategory = 'SHOKEI' | 'SHIJI' | 'KAII' | 'KEISEI' | 'OTHER';
+export type BushuPosition =
+  | 'HEN'
+  | 'TSUKURI'
+  | 'KANMURI'
+  | 'ASHI'
+  | 'TARE'
+  | 'NYOU'
+  | 'KAMAE'
+  | 'ISOLATED';
+
+export type PhoneticReliability = 'EXACT' | 'SHIFTED' | 'KANYO_MULTI';
+export type StrokeHabitCode =
+  | 'H1_TOP_BOTTOM'
+  | 'H2_LEFT_RIGHT'
+  | 'H3_H_BEFORE_V'
+  | 'H4_OUTSIDE_CLOSE'
+  | 'H5_CENTER_OR_NYOU_LAST';
+export type ReadingRuleCode =
+  | 'R1_OKURIGANA_KUN'
+  | 'R2_STANDALONE_KUN'
+  | 'R3_JUKUGO_ON'
+  | 'R4_AFFIX_COUNTER_ON'
+  | 'R5_EXCEPTION';
+
+export interface KanjiComponentPrimitive {
+  id: string;
+  glyph: string;
+  baseFormGlyph?: string;
+  kangxiNumber?: number;
+  japaneseName: string;
+  band: 'BAND_A' | 'BAND_B' | 'BAND_C' | 'BAND_D';
+  typicalPositions: BushuPosition[];
+  strokeCount: number;
+  strokeHabit: StrokeHabitCode;
+  isMotorTemplate: boolean;
+  meaningEn: string;
+  meaningId: string;
+  mnemonicEn: string;
+  mnemonicId: string;
+}
+
+export interface PhoneticFamilyMember {
+  character: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  semanticComponentId: string;
+  semanticPosition: BushuPosition;
+  expectedOnYomi: string[];
+  reliability: PhoneticReliability;
+  reliabilityNoteEn?: string;
+  reliabilityNoteId?: string;
+  anchorWords: {
+    word: string;
+    reading: string;
+    readingRule: ReadingRuleCode;
+    meaningEn: string;
+    meaningId: string;
+  }[];
+}
+
+export interface PhoneticFamilyGroup {
+  id: string;
+  phoneticGlyph: string;
+  canonicalOnYomi: string;
+  componentId: string;
+  coreMeaningEn: string;
+  coreMeaningId: string;
+  members: PhoneticFamilyMember[];
+}
+
+export interface PatternKanjiMeta {
+  character: string;
+  jlptLevel?: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  rikusho: RikushoCategory;
+  spatialLayout: string;
+  semanticComponentId: string;
+  phoneticFamilyId?: string;
+  subComponentIds: string[];
+  appliedHabits: StrokeHabitCode[];
+  reusedTemplateIds: string[];
+  mnemonicEn: string;
+  mnemonicId: string;
+  readingDecoders: {
+    surfaceWord: string;
+    reading: string;
+    rule: ReadingRuleCode;
+    readingType: 'KUN' | 'ON' | 'JUKUJIKUN';
+    explanationEn: string;
+    explanationId: string;
+  }[];
+}
+
+export interface PatternCourseProgress {
+  userId: string;
+  completedPhaseIds: string[];
+  masteredComponentIds: string[];
+  unlockedFamilyIds: string[];
+  completedTemplateIds: string[];
+  patternKanjiMastered: string[];
+  contextualQuizAccuracyPct: number;
+  updatedAt?: string;
+}
+
+export interface StrokeHabitRule {
+  code: StrokeHabitCode;
+  shortCode: 'H1' | 'H2' | 'H3' | 'H4' | 'H5';
+  japaneseRule: string;
+  titleEn: string;
+  titleId: string;
+  operationalRuleEn: string;
+  operationalRuleId: string;
+  canonicalExamples: string[];
+  exceptionKanji: string[];
+  exceptionNoteEn: string;
+  exceptionNoteId: string;
+}
+
+export interface ComponentMotorTemplate {
+  id: string;
+  componentId: string;
+  glyph: string;
+  variantGlyph?: string;
+  japaneseName: string;
+  strokeCount: number;
+  variantStrokeCount?: number;
+  appliedHabits: StrokeHabitCode[];
+  vectorHabitEn: string;
+  vectorHabitId: string;
+  exampleKanji: string[];
+  unlockedCoverageLabelEn: string;
+  unlockedCoverageLabelId: string;
+}
+
+export interface LegoSynthesisStep {
+  character: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  componentIds: string[];
+  isStructuralPreview: boolean;
+  glossEn: string;
+  glossId: string;
+}
+
+export interface LegoSynthesisChain {
+  id: string;
+  chainType: 'REPETITION' | 'SEMANTIC_FUSION';
+  targetCharacter: string;
+  targetJlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  equationLabel: string;
+  steps: LegoSynthesisStep[];
+  mnemonicEn: string;
+  mnemonicId: string;
+}
+
+export interface ReadingRuleGuide {
+  code: ReadingRuleCode;
+  shortCode: 'R1' | 'R2' | 'R3' | 'R4' | 'R5';
+  titleEn: string;
+  titleId: string;
+  triggerPatternEn: string;
+  triggerPatternId: string;
+  defaultSystem: 'KUN' | 'ON' | 'ON_MORPHOPHONEMIC' | 'LEXICALIZED';
+  explanationEn: string;
+  explanationId: string;
+  examples: {
+    word: string;
+    reading: string;
+    meaningEn: string;
+    meaningId: string;
+  }[];
+}
+
+export interface ContextualReadingDrill {
+  id: string;
+  targetCharacter: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  word: string;
+  reading: string;
+  annotatedWord: string;
+  sentenceJp: string;
+  sentenceMeaningEn: string;
+  sentenceMeaningId: string;
+  meaningEn: string;
+  meaningId: string;
+  expectedRule: ReadingRuleCode;
+  expectedReadingType: 'KUN' | 'ON' | 'JUKUJIKUN';
+  contrastPairId?: string;
+  phoneticFamilyId?: string;
+  distractorReadings: string[];
+  explanationEn: string;
+  explanationId: string;
+}
+
+export interface PatternCatalogData {
+  version: string;
+  curriculumTotalComponentsTarget: number;
+  curriculumTotalKanjiTarget: number;
+  strokeHabits: StrokeHabitRule[];
+  motorTemplates: ComponentMotorTemplate[];
+  components: KanjiComponentPrimitive[];
+  phoneticFamilies: PhoneticFamilyGroup[];
+  synthesisChains: LegoSynthesisChain[];
+  readingRules: ReadingRuleGuide[];
+  readingDrills: ContextualReadingDrill[];
+  kanjiMeta: PatternKanjiMeta[];
+}
+
+export interface PatternSrsQueueCardInput {
+  itemType: 'radical' | 'phonetic_family' | 'kanji' | 'vocab';
+  referenceId?: string;
+  prompt: string;
+  phoneticFamilyId?: string;
+  backContent: SRSItem['backContent'];
+}
+
+export interface PatternCourseProgressSavePayload {
+  userId?: string;
+  completedPhaseIds?: string[];
+  masteredComponentIds?: string[];
+  unlockedFamilyIds?: string[];
+  completedTemplateIds?: string[];
+  patternKanjiMastered?: string[];
+  contextualQuizAccuracyPct?: number;
+  queueSrsCards?: PatternSrsQueueCardInput[];
 }

@@ -1,0 +1,2792 @@
+{
+  "version": "1.0.0",
+  "curriculumTotalComponentsTarget": 220,
+  "curriculumTotalKanjiTarget": 2136,
+  "strokeHabits": [
+    {
+      "code": "H1_TOP_BOTTOM",
+      "shortCode": "H1",
+      "japaneseRule": "上から下へ",
+      "titleEn": "Top to Bottom",
+      "titleId": "Dari Atas ke Bawah",
+      "operationalRuleEn": "Complete upper horizontal shelves or top components before moving down to lower strata.",
+      "operationalRuleId": "Selesaikan bagian atas secara penuh sebelum turun menggambar lapisan di bawahnya.",
+      "canonicalExamples": ["三", "言", "青", "音"],
+      "exceptionKanji": [],
+      "exceptionNoteEn": "Never jump ahead to a bottom bar before finishing intermediate upper dots or shelves.",
+      "exceptionNoteId": "Jangan melompat ke garis paling bawah sebelum menyelesaikan titik dan tingkat atas."
+    },
+    {
+      "code": "H2_LEFT_RIGHT",
+      "shortCode": "H2",
+      "japaneseRule": "左から右へ",
+      "titleEn": "Left to Right",
+      "titleId": "Dari Kiri ke Kanan",
+      "operationalRuleEn": "Draw the entire left radical (Hen) before beginning the right-hand component (Tsukuri).",
+      "operationalRuleId": "Tulis radikal sebelah kiri (Hen) sampai tuntas sebelum memulai komponen kanan (Tsukuri).",
+      "canonicalExamples": ["川", "休", "時", "清"],
+      "exceptionKanji": [],
+      "exceptionNoteEn": "Even when the right side is wider or taller, finish the left radical first.",
+      "exceptionNoteId": "Meski komponen kanan lebih besar atau tinggi, selesaikan radikal kiri lebih dulu."
+    },
+    {
+      "code": "H3_H_BEFORE_V",
+      "shortCode": "H3",
+      "japaneseRule": "横が先、縦が後",
+      "titleEn": "Horizontal Before Piercing Vertical",
+      "titleId": "Garis Mendatar Dulu, Baru Tegak",
+      "operationalRuleEn": "At perpendicular intersections, draw the horizontal stroke before the piercing vertical stroke.",
+      "operationalRuleId": "Pada persilangan tegak lurus, tarik garis mendatar lebih dulu sebelum garis vertikal yang memotongnya.",
+      "canonicalExamples": ["十", "木", "工", "古"],
+      "exceptionKanji": ["田", "王"],
+      "exceptionNoteEn": "Box/Field exception (田, 王): in 田 draw outer frame, center vertical, center horizontal, then bottom close; in 王 draw top two horizontals, vertical spine, then bottom base.",
+      "exceptionNoteId": "Pengecualian kotak/sawah (田, 王): pada 田 gambar rangka luar, garis vertikal tengah, horizontal tengah, lalu tutup bawah; pada 王 gambar dua garis atas, tulang vertikal, lalu garis dasar."
+    },
+    {
+      "code": "H4_OUTSIDE_CLOSE",
+      "shortCode": "H4",
+      "japaneseRule": "外枠を先に、中身を入れ、最後に閉じる",
+      "titleEn": "Outside Frame, Inside Fill, Close Bottom Last",
+      "titleId": "Bingkai Luar, Isi Dalam, Tutup Bawah Terakhir",
+      "operationalRuleEn": "Draw left wall and top-right corner, fill interior strokes, then seal the bottom horizontal lid last.",
+      "operationalRuleId": "Gambar sisi kiri dan sudut atas-kanan, isi bagian dalam, lalu tutup garis dasar paling akhir.",
+      "canonicalExamples": ["日", "月", "明", "国", "問"],
+      "exceptionKanji": ["日", "月", "国"],
+      "exceptionNoteEn": "Leaving the bottom open until the interior is filled keeps spacing balanced inside the box.",
+      "exceptionNoteId": "Membiarkan dasar kotak terbuka sampai isi selesai menjaga proporsi tetap seimbang."
+    },
+    {
+      "code": "H5_CENTER_OR_NYOU_LAST",
+      "shortCode": "H5",
+      "japaneseRule": "中心から左右 / 繞は最後",
+      "titleEn": "Center Spine First; Nyou Wrap Last",
+      "titleId": "Poros Tengah Dulu; Bungkus Nyou Terakhir",
+      "operationalRuleEn": "On symmetric trident forms, draw the center axis before left and right wings. On Nyou wraps (辶, 廴), draw the inner body first and the wrap last.",
+      "operationalRuleId": "Pada bentuk simetris tiga cabang, gambar poros tengah sebelum sayap kiri-kanan. Pada bungkus Nyou (辶, 廴), tulis isi dalam dulu lalu bungkusnya paling akhir.",
+      "canonicalExamples": ["水", "小", "道", "返", "建"],
+      "exceptionKanji": ["山", "辶", "廴"],
+      "exceptionNoteEn": "Mountain (山) exception: draw center vertical first, then bottom-left-to-right L-turn, then right vertical. Road wrap (辶) always comes last after the inner block (e.g., 反 before 辶 in 返).",
+      "exceptionNoteId": "Pengecualian Gunung (山): tarik garis tengah dulu, lalu belokan L kiri-ke-kanan, baru garis kanan. Bungkus jalan (辶) selalu ditulis terakhir setelah bagian dalam (misal 反 sebelum 辶 pada 返)."
+    }
+  ],
+  "motorTemplates": [
+    {
+      "id": "tmpl_sanzui",
+      "componentId": "comp_sanzui_85",
+      "glyph": "氵",
+      "japaneseName": "さんずい (Sanzui / Air)",
+      "strokeCount": 3,
+      "appliedHabits": ["H1_TOP_BOTTOM"],
+      "vectorHabitEn": "Top dot -> slightly outward middle dot -> upward flick (Hane) from bottom-left [H1].",
+      "vectorHabitId": "Titik atas -> titik tengah agak keluar -> kibasan naik (Hane) dari kiri bawah [H1].",
+      "exampleKanji": ["清", "河", "海", "池", "泳", "洗", "消"],
+      "unlockedCoverageLabelEn": "Unlocks 100+ water-related Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 100+ kanji Jōyō bertema air"
+    },
+    {
+      "id": "tmpl_ninben",
+      "componentId": "comp_ninben_9",
+      "glyph": "亻",
+      "japaneseName": "にんべん (Ninben / Orang)",
+      "strokeCount": 2,
+      "appliedHabits": ["H2_LEFT_RIGHT"],
+      "vectorHabitEn": "Diagonal left-fall sweep (Harai) -> straight vertical stem downward [H2].",
+      "vectorHabitId": "Sapuan miring turun ke kiri (Harai) -> batang tegak lurus ke bawah [H2].",
+      "exampleKanji": ["休", "侍", "何", "体", "作", "住", "借"],
+      "unlockedCoverageLabelEn": "Unlocks 90+ human-action Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 90+ kanji Jōyō bertema manusia"
+    },
+    {
+      "id": "tmpl_tehen",
+      "componentId": "comp_tehen_64",
+      "glyph": "扌",
+      "japaneseName": "てへん (Tehen / Tangan)",
+      "strokeCount": 3,
+      "appliedHabits": ["H3_H_BEFORE_V"],
+      "vectorHabitEn": "Short horizontal -> vertical down with small hook -> upward diagonal flick [H3].",
+      "vectorHabitId": "Garis datar pendek -> garis vertikal berkait kecil -> kibasan miring ke atas [H3].",
+      "exampleKanji": ["持", "指", "押", "打", "投", "拾", "探"],
+      "unlockedCoverageLabelEn": "Unlocks 80+ manual-action Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 80+ kanji Jōyō aksi tangan"
+    },
+    {
+      "id": "tmpl_gonben",
+      "componentId": "comp_gonben_149",
+      "glyph": "言",
+      "japaneseName": "ごんべん (Gonben / Ucapan)",
+      "strokeCount": 7,
+      "appliedHabits": ["H1_TOP_BOTTOM", "H4_OUTSIDE_CLOSE"],
+      "vectorHabitEn": "Top dot -> wide horizontal -> two short bars -> bottom 口 (left wall, top-right bend, close) [H1+H4].",
+      "vectorHabitId": "Titik atas -> garis datar lebar -> dua garis pendek -> 口 di bawah (kiri, sudut atas-kanan, tutup) [H1+H4].",
+      "exampleKanji": ["請", "語", "話", "読", "記", "試", "説"],
+      "unlockedCoverageLabelEn": "Unlocks 70+ speech & language Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 70+ kanji Jōyō bahasa & ucapan"
+    },
+    {
+      "id": "tmpl_itohen",
+      "componentId": "comp_itohen_120",
+      "glyph": "糸",
+      "japaneseName": "いとへん (Itohen / Benang)",
+      "strokeCount": 6,
+      "appliedHabits": ["H1_TOP_BOTTOM", "H5_CENTER_OR_NYOU_LAST"],
+      "vectorHabitEn": "Upper angled hook -> second angled hook -> small dot -> center vertical -> left dot -> right dot [H1+H5].",
+      "vectorHabitId": "Kait atas -> kait kedua -> titik penutup -> batang tengah -> titik kiri -> titik kanan [H1+H5].",
+      "exampleKanji": ["紅", "経", "約", "絵", "紙", "終", "練"],
+      "unlockedCoverageLabelEn": "Unlocks 65+ textile & connection Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 65+ kanji Jōyō benang & ikatan"
+    },
+    {
+      "id": "tmpl_shinnyo",
+      "componentId": "comp_shinnyo_162",
+      "glyph": "辶",
+      "japaneseName": "しんにょう (Shinnyō / Jalan)",
+      "strokeCount": 3,
+      "appliedHabits": ["H5_CENTER_OR_NYOU_LAST"],
+      "vectorHabitEn": "Drawn LAST after inner block: top dot -> S-curve zigzag -> long sweeping base [H5].",
+      "vectorHabitId": "Ditulis PALING AKHIR setelah isi dalam: titik atas -> zig-zag huruf S -> alas sapuan kanan panjang [H5].",
+      "exampleKanji": ["返", "道", "近", "週", "送", "通", "進"],
+      "unlockedCoverageLabelEn": "Unlocks 65+ movement & path Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 65+ kanji Jōyō perjalanan & arah"
+    },
+    {
+      "id": "tmpl_kihen",
+      "componentId": "comp_ki_75",
+      "glyph": "木",
+      "japaneseName": "き・きへん (Kihen / Pohon)",
+      "strokeCount": 4,
+      "appliedHabits": ["H3_H_BEFORE_V", "H5_CENTER_OR_NYOU_LAST"],
+      "vectorHabitEn": "Horizontal branch -> center trunk vertical -> left-fall root -> right-fall (shortened to dot in Hen position) [H3+H5].",
+      "vectorHabitId": "Dahan mendatar -> batang vertikal -> akar miring kiri -> akar kanan (memendek jadi titik saat di posisi Hen) [H3+H5].",
+      "exampleKanji": ["林", "森", "休", "板", "本", "校", "村"],
+      "unlockedCoverageLabelEn": "Unlocks 120+ timber & nature Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 120+ kanji Jōyō pohon & kayu"
+    },
+    {
+      "id": "tmpl_hihen",
+      "componentId": "comp_hi_72",
+      "glyph": "日",
+      "japaneseName": "ひ・にち (Hihen / Matahari)",
+      "strokeCount": 4,
+      "appliedHabits": ["H4_OUTSIDE_CLOSE"],
+      "vectorHabitEn": "Left vertical -> top-right bent corner -> middle horizontal bar -> bottom lid close [H4].",
+      "vectorHabitId": "Garis kiri tegak -> sudut atas-kanan -> sekat tengah -> tutup garis bawah terakhir [H4].",
+      "exampleKanji": ["明", "晴", "時", "早", "春", "書", "暗"],
+      "unlockedCoverageLabelEn": "Unlocks 80+ time & sunlight Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 80+ kanji Jōyō waktu & cahaya"
+    },
+    {
+      "id": "tmpl_kuchi",
+      "componentId": "comp_kuchi_30",
+      "glyph": "口",
+      "japaneseName": "くち・くちへん (Kuchi / Mulut)",
+      "strokeCount": 3,
+      "appliedHabits": ["H4_OUTSIDE_CLOSE"],
+      "vectorHabitEn": "Left vertical inward slant -> top-right bent corner -> bottom horizontal close [H4].",
+      "vectorHabitId": "Dinding kiri agak miring -> sudut atas-kanan -> garis dasar penutup [H4].",
+      "exampleKanji": ["品", "和", "味", "問", "名", "右", "古"],
+      "unlockedCoverageLabelEn": "Unlocks 140+ mouth & enclosure Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 140+ kanji Jōyō mulut & wadah"
+    },
+    {
+      "id": "tmpl_kokoro",
+      "componentId": "comp_kokoro_61",
+      "glyph": "心",
+      "variantGlyph": "忄",
+      "japaneseName": "こころ・りっしんべん (Kokoro / Hati)",
+      "strokeCount": 4,
+      "variantStrokeCount": 3,
+      "appliedHabits": ["H5_CENTER_OR_NYOU_LAST"],
+      "vectorHabitEn": "心 (4): left dot -> sweeping bowl hook -> center dot -> outer dot. 忄 (3): left dot -> right dot -> center vertical spine LAST [H5].",
+      "vectorHabitId": "心 (4): titik kiri -> lengkung kait dasar -> titik tengah -> titik kanan. 忄 (3): titik kiri -> titik kanan -> garis vertikal tengah TERAKHIR [H5].",
+      "exampleKanji": ["思", "念", "感", "忙", "快", "情", "性"],
+      "unlockedCoverageLabelEn": "Unlocks 95+ emotion & mind Jōyō kanji",
+      "unlockedCoverageLabelId": "Membuka 95+ kanji Jōyō emosi & pikiran"
+    }
+  ],
+  "components": [
+    {
+      "id": "comp_hi_72",
+      "glyph": "日",
+      "kangxiNumber": 72,
+      "japaneseName": "にち・ひへん (日偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN", "ASHI"],
+      "strokeCount": 4,
+      "strokeHabit": "H4_OUTSIDE_CLOSE",
+      "isMotorTemplate": true,
+      "meaningEn": "Sun, day, clear light, time",
+      "meaningId": "Matahari, hari, cahaya terang, waktu",
+      "mnemonicEn": "A bright window framing the midday sun with a single crossbar.",
+      "mnemonicId": "Bingkai jendela bercahaya matahari di tengah hari dengan satu sekat mendatar."
+    },
+    {
+      "id": "comp_tsuki_74",
+      "glyph": "月",
+      "kangxiNumber": 74,
+      "japaneseName": "つき・つきへん (月偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN", "TSUKURI", "ASHI"],
+      "strokeCount": 4,
+      "strokeHabit": "H4_OUTSIDE_CLOSE",
+      "isMotorTemplate": false,
+      "meaningEn": "Moon, month, bodily organ (nikuzuki)",
+      "meaningId": "Bulan, penanggalan, bagian tubuh",
+      "mnemonicEn": "A tall crescent moon with two soft cloud bands glowing across it.",
+      "mnemonicId": "Bulan sabit ramping dengan dua pita awan lembut yang bersinar."
+    },
+    {
+      "id": "comp_ki_75",
+      "glyph": "木",
+      "kangxiNumber": 75,
+      "japaneseName": "き・きへん (木偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN", "ASHI"],
+      "strokeCount": 4,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": true,
+      "meaningEn": "Tree, wood, timber",
+      "meaningId": "Pohon, kayu, bahan bangunan",
+      "mnemonicEn": "Horizontal branches stretched over a deep trunk and spreading roots.",
+      "mnemonicId": "Dahan membentang di atas batang tegak dengan akar yang menancap ke tanah."
+    },
+    {
+      "id": "comp_sanzui_85",
+      "glyph": "氵",
+      "baseFormGlyph": "水",
+      "kangxiNumber": 85,
+      "japaneseName": "さんずい (三水)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": true,
+      "meaningEn": "Water, liquid, river, purity",
+      "meaningId": "Air, cairan, sungai, jernih",
+      "mnemonicEn": "Three glistening water droplets splashing upward on the left bank of a kanji.",
+      "mnemonicId": "Tiga tetes air jernih yang memercik ke atas di tepi kiri kanji."
+    },
+    {
+      "id": "comp_ninben_9",
+      "glyph": "亻",
+      "baseFormGlyph": "人",
+      "kangxiNumber": 9,
+      "japaneseName": "にんべん (人偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 2,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": true,
+      "meaningEn": "Person, human action, role",
+      "meaningId": "Orang, manusia, tindakan seseorang",
+      "mnemonicEn": "A person standing upright in profile, leaning slightly forward to act.",
+      "mnemonicId": "Sosok orang berdiri tegak dari samping yang siap bertindak atau bersandar."
+    },
+    {
+      "id": "comp_tehen_64",
+      "glyph": "扌",
+      "baseFormGlyph": "手",
+      "kangxiNumber": 64,
+      "japaneseName": "てへん (手偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": true,
+      "meaningEn": "Hand, holding, physical gesture",
+      "meaningId": "Tangan, memegang, gerakan fisik",
+      "mnemonicEn": "A compact three-stroke hand reaching leftward to grasp or push.",
+      "mnemonicId": "Tangan ringkas tiga goresan yang menjulur ke kiri untuk memegang atau mendorong."
+    },
+    {
+      "id": "comp_gonben_149",
+      "glyph": "言",
+      "kangxiNumber": 149,
+      "japaneseName": "ごんべん (言偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN", "ISOLATED", "ASHI"],
+      "strokeCount": 7,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": true,
+      "meaningEn": "Words, speech, request, language",
+      "meaningId": "Kata, ucapan, permintaan, bahasa",
+      "mnemonicEn": "Sound waves rising in stacked lines straight out of an open mouth (口).",
+      "mnemonicId": "Gelombang suara bertingkat yang keluar langsung dari mulut yang terbuka (口)."
+    },
+    {
+      "id": "comp_itohen_120",
+      "glyph": "糸",
+      "kangxiNumber": 120,
+      "japaneseName": "いとへん (糸偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN", "ISOLATED"],
+      "strokeCount": 6,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": true,
+      "meaningEn": "Silk thread, fabric, connection",
+      "meaningId": "Benang sutra, kain, jalinan",
+      "mnemonicEn": "Twisted spools of raw silk tapering into three delicate strands below.",
+      "mnemonicId": "Gulungan benang sutra terpilin yang terurai menjadi tiga helai di bawahnya."
+    },
+    {
+      "id": "comp_kuchi_30",
+      "glyph": "口",
+      "kangxiNumber": 30,
+      "japaneseName": "くち・くちへん (口偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN", "ASHI"],
+      "strokeCount": 3,
+      "strokeHabit": "H4_OUTSIDE_CLOSE",
+      "isMotorTemplate": true,
+      "meaningEn": "Mouth, opening, voice, entrance",
+      "meaningId": "Mulut, bukaan, suara, pintu masuk",
+      "mnemonicEn": "A clean square opening shaped like a spoken mouth or doorway.",
+      "mnemonicId": "Bukaan kotak sederhana yang melambangkan mulut saat berbicara atau pintu."
+    },
+    {
+      "id": "comp_kokoro_61",
+      "glyph": "心",
+      "kangxiNumber": 61,
+      "japaneseName": "こころ (心)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "ASHI"],
+      "strokeCount": 4,
+      "strokeHabit": "H5_CENTER_OR_NYOU_LAST",
+      "isMotorTemplate": true,
+      "meaningEn": "Heart, mind, emotion, spirit",
+      "meaningId": "Hati, pikiran, perasaan, batin",
+      "mnemonicEn": "A cupped chest holding three beating emotional pulses.",
+      "mnemonicId": "Lengkungan dada yang menampung tiga denyut perasaan di dalamnya."
+    },
+    {
+      "id": "comp_risshinben_61",
+      "glyph": "忄",
+      "baseFormGlyph": "心",
+      "kangxiNumber": 61,
+      "japaneseName": "りっしんべん (立心偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H5_CENTER_OR_NYOU_LAST",
+      "isMotorTemplate": true,
+      "meaningEn": "Heart, feeling, inner state (left-side form)",
+      "meaningId": "Hati, perasaan, kondisi batin (bentuk kiri)",
+      "mnemonicEn": "Heart standing upright on the left: two emotional sparks flanking a calm spine.",
+      "mnemonicId": "Hati yang berdiri tegak di sisi kiri: dua percikan rasa mengapit tulang tengah."
+    },
+    {
+      "id": "comp_tsuchi_32",
+      "glyph": "土",
+      "kangxiNumber": 32,
+      "japaneseName": "つち・つちへん (土偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN", "ASHI"],
+      "strokeCount": 3,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": false,
+      "meaningEn": "Earth, soil, terrain, slope",
+      "meaningId": "Tanah, bumi, permukaan lahan",
+      "mnemonicEn": "A sprout rising through topsoil above solid bedrock.",
+      "mnemonicId": "Tunas atau tiang yang berdiri di atas lapisan tanah atas dan dasar bumi."
+    },
+    {
+      "id": "comp_onna_38",
+      "glyph": "女",
+      "kangxiNumber": 38,
+      "japaneseName": "おんな・おんなへん (女偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Woman, grace, family bond",
+      "meaningId": "Perempuan, keanggunan, ikatan keluarga",
+      "mnemonicEn": "A poised figure kneeling gracefully with arms crossed in balance.",
+      "mnemonicId": "Siluet anggun seseorang yang duduk seimbang dengan lengan bersilang."
+    },
+    {
+      "id": "comp_ko_39",
+      "glyph": "子",
+      "kangxiNumber": 39,
+      "japaneseName": "こ・こへん (子偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "TSUKURI", "HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Child, small offspring",
+      "meaningId": "Anak, keturunan kecil",
+      "mnemonicEn": "A bundled infant with a rounded head and outstretched arms.",
+      "mnemonicId": "Bayi kecil berkepala bulat yang merentangkan kedua tangannya."
+    },
+    {
+      "id": "comp_ta_102",
+      "glyph": "田",
+      "kangxiNumber": 102,
+      "japaneseName": "た・たへん (田偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "KANMURI", "HEN"],
+      "strokeCount": 5,
+      "strokeHabit": "H4_OUTSIDE_CLOSE",
+      "isMotorTemplate": false,
+      "meaningEn": "Rice paddy, cultivated field",
+      "meaningId": "Sawah, ladang padi berpetak",
+      "mnemonicEn": "An aerial view of four irrigated rice paddies divided by neat dikes.",
+      "mnemonicId": "Pemandangan dari atas empat petak sawah yang dipisahkan pematang rapi."
+    },
+    {
+      "id": "comp_chikara_19",
+      "glyph": "力",
+      "kangxiNumber": 19,
+      "japaneseName": "ちから (力)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "TSUKURI", "ASHI"],
+      "strokeCount": 2,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Power, muscle, effort, merit",
+      "meaningId": "Tenaga, kekuatan, usaha",
+      "mnemonicEn": "A flexed arm muscle curving downward in full strength.",
+      "mnemonicId": "Otot lengan yang menegang melengkung penuh tenaga."
+    },
+    {
+      "id": "comp_yama_46",
+      "glyph": "山",
+      "kangxiNumber": 46,
+      "japaneseName": "やま・やまへん (山偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "KANMURI", "HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H5_CENTER_OR_NYOU_LAST",
+      "isMotorTemplate": false,
+      "meaningEn": "Mountain, peak, ridge",
+      "meaningId": "Gunung, puncak, pegunungan",
+      "mnemonicEn": "Three jagged mountain peaks with the tallest summit rising at the center.",
+      "mnemonicId": "Tiga puncak gunung berjajar dengan puncak tertinggi berdiri di tengah."
+    },
+    {
+      "id": "comp_kawa_47",
+      "glyph": "川",
+      "kangxiNumber": 47,
+      "japaneseName": "かわ (川)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED"],
+      "strokeCount": 3,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "River, flowing stream",
+      "meaningId": "Sungai, aliran air",
+      "mnemonicEn": "Three parallel currents flowing smoothly from left bank to right bank.",
+      "mnemonicId": "Tiga arus sungai sejajar yang mengalir tenang dari kiri ke kanan."
+    },
+    {
+      "id": "comp_kome_119",
+      "glyph": "米",
+      "kangxiNumber": 119,
+      "japaneseName": "こめ・こめへん (米偏)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "HEN"],
+      "strokeCount": 6,
+      "strokeHabit": "H5_CENTER_OR_NYOU_LAST",
+      "isMotorTemplate": false,
+      "meaningEn": "Polished rice, grain, essence",
+      "meaningId": "Beras, butir padi, sari pati",
+      "mnemonicEn": "Rice grains radiating outward around a cross-shaped winnowing rack.",
+      "mnemonicId": "Butiran beras pilihan yang memancar mengelilingi saringan silang."
+    },
+    {
+      "id": "comp_dai_37",
+      "glyph": "大",
+      "kangxiNumber": 37,
+      "japaneseName": "だい (大)",
+      "band": "BAND_A",
+      "typicalPositions": ["ISOLATED", "KANMURI"],
+      "strokeCount": 3,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": false,
+      "meaningEn": "Big, great, adult stature",
+      "meaningId": "Besar, luas, sosok dewasa",
+      "mnemonicEn": "A person stretching both arms and legs wide to show sheer size.",
+      "mnemonicId": "Seseorang membentangkan tangan dan kaki lebar-lebar menunjukkan ukuran besar."
+    },
+    {
+      "id": "comp_shinnyo_162",
+      "glyph": "辶",
+      "kangxiNumber": 162,
+      "japaneseName": "しんにょう (之繞)",
+      "band": "BAND_B",
+      "typicalPositions": ["NYOU"],
+      "strokeCount": 3,
+      "strokeHabit": "H5_CENTER_OR_NYOU_LAST",
+      "isMotorTemplate": true,
+      "meaningEn": "Road, walking, movement, return",
+      "meaningId": "Jalan, melangkah, pergerakan, kembali",
+      "mnemonicEn": "A winding footpath cradling a kanji from the left and sweeping beneath it.",
+      "mnemonicId": "Jalan setapak berliku yang memeluk kanji dari sisi kiri hingga meluncur di bawahnya."
+    },
+    {
+      "id": "comp_kusakanmuri_140",
+      "glyph": "艹",
+      "baseFormGlyph": "艸",
+      "kangxiNumber": 140,
+      "japaneseName": "くさかんむり (草冠)",
+      "band": "BAND_B",
+      "typicalPositions": ["KANMURI"],
+      "strokeCount": 3,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": false,
+      "meaningEn": "Grass, plant, woven reed basket",
+      "meaningId": "Rumput, tumbuhan, anyaman serat tanaman",
+      "mnemonicEn": "Two green shoots sprouting out of a horizontal meadow crown.",
+      "mnemonicId": "Dua tunas hijau yang tumbuh mencuat di atas garis datar mahkota rumput."
+    },
+    {
+      "id": "comp_gyoninben_60",
+      "glyph": "彳",
+      "kangxiNumber": 60,
+      "japaneseName": "ぎょうにんべん (行人偏)",
+      "band": "BAND_B",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 3,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Footstep, street intersection, pacing",
+      "meaningId": "Langkah kaki, persimpangan jalan, berjalan",
+      "mnemonicEn": "The left half of a crossroads showing a traveler taking measured steps.",
+      "mnemonicId": "Separuh kiri persimpangan jalan yang menandai langkah pejalan kaki."
+    },
+    {
+      "id": "comp_ushihen_93",
+      "glyph": "牜",
+      "baseFormGlyph": "牛",
+      "kangxiNumber": 93,
+      "japaneseName": "うしへん (牛偏)",
+      "band": "BAND_B",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 4,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Ox, sacrificial cattle, distinctive specimen",
+      "meaningId": "Sapi, lembu istimewa, ciri khas",
+      "mnemonicEn": "Horned ox standing on the left, historically prized as a special ritual animal.",
+      "mnemonicId": "Sapi bertanduk di sisi kiri yang dahulu dipilih sebagai persembahan khusus."
+    },
+    {
+      "id": "comp_ana_116",
+      "glyph": "穴",
+      "kangxiNumber": 116,
+      "japaneseName": "あな・あなかんむり (穴冠)",
+      "band": "BAND_B",
+      "typicalPositions": ["KANMURI", "ISOLATED"],
+      "strokeCount": 5,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Cave, hollow opening, sky vault",
+      "meaningId": "Gua, rongga kosong, kubah langit",
+      "mnemonicEn": "A roof (宀) sheltering an open eight-shaped hollow cavity underneath.",
+      "mnemonicId": "Atap (宀) yang menaungi rongga terbuka di bawahnya."
+    },
+    {
+      "id": "comp_kata_91",
+      "glyph": "片",
+      "kangxiNumber": 91,
+      "japaneseName": "かた・かたへん (片偏)",
+      "band": "BAND_B",
+      "typicalPositions": ["HEN", "ISOLATED"],
+      "strokeCount": 4,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Split wooden slice, printing block, sheet",
+      "meaningId": "Belahan kayu tipis, papan cetak, lembar",
+      "mnemonicEn": "The right half of a split tree trunk shaved into a flat printing plate.",
+      "mnemonicId": "Separuh belahan batang kayu yang diratakan menjadi pelat cetak."
+    },
+    {
+      "id": "comp_shokuhen_184",
+      "glyph": "飠",
+      "baseFormGlyph": "食",
+      "kangxiNumber": 184,
+      "japaneseName": "しょくへん (食偏)",
+      "band": "BAND_B",
+      "typicalPositions": ["HEN"],
+      "strokeCount": 8,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Food, meal, nourishment",
+      "meaningId": "Makanan, hidangan, santapan",
+      "mnemonicEn": "A covered bowl filled with warm steamed grain sitting on a dining stand.",
+      "mnemonicId": "Mangkuk bertutup berisi nasi hangat yang tersaji di atas meja makan."
+    },
+    {
+      "id": "comp_ao_174",
+      "glyph": "青",
+      "kangxiNumber": 174,
+      "japaneseName": "あお (青)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "TSUKURI", "HEN"],
+      "strokeCount": 8,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Blue-green, fresh vitality, clear; Sound Key [セイ]",
+      "meaningId": "Biru-hijau, kesegaran jernih; Kunci Bunyi [セイ]",
+      "mnemonicEn": "Young life (生) sprouting cleanly over clear water/moonlight — sounds like SEI.",
+      "mnemonicId": "Tunas segar (生) di atas kilau air/bulan — membawa bunyi utama SEI."
+    },
+    {
+      "id": "comp_tera_41",
+      "glyph": "寺",
+      "kangxiNumber": 41,
+      "japaneseName": "てら (寺)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "TSUKURI"],
+      "strokeCount": 6,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Buddhist temple, disciplined measure; Sound Key [ジ]",
+      "meaningId": "Kuil Buddha, aturan terukur; Kunci Bunyi [ジ]",
+      "mnemonicEn": "Earth (土) measured by an official's inch/hand (寸) at a serene temple — sounds like JI.",
+      "mnemonicId": "Tanah suci (土) yang diukur dengan tangan pengatur (寸) — kunci bunyi JI."
+    },
+    {
+      "id": "comp_kou_48",
+      "glyph": "工",
+      "kangxiNumber": 48,
+      "japaneseName": "たくみ・こう (工)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "HEN", "TSUKURI", "ASHI"],
+      "strokeCount": 3,
+      "strokeHabit": "H3_H_BEFORE_V",
+      "isMotorTemplate": false,
+      "meaningEn": "Craft, carpenter's square, work; Sound Key [コウ]",
+      "meaningId": "Karya, penggaris tukang, pekerjaan; Kunci Bunyi [コウ]",
+      "mnemonicEn": "An artisan's steel I-beam connecting ceiling and floor — sounds like KŌ.",
+      "mnemonicId": "Balok penggaris tukang berbentuk huruf I yang kokoh — kunci bunyi KŌ."
+    },
+    {
+      "id": "comp_ka_30",
+      "glyph": "可",
+      "kangxiNumber": 30,
+      "japaneseName": "かのうのか (可)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "TSUKURI"],
+      "strokeCount": 5,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Possible, carry, sing out; Sound Key [カ]",
+      "meaningId": "Dapat, sanggup, melantunkan; Kunci Bunyi [カ]",
+      "mnemonicEn": "A mouth (口) singing freely beneath a sturdy hook (丁) — sounds like KA.",
+      "mnemonicId": "Mulut (口) yang bersuara lantang di bawah kait kuat (丁) — kunci bunyi KA."
+    },
+    {
+      "id": "comp_han_29",
+      "glyph": "反",
+      "kangxiNumber": 29,
+      "japaneseName": "はんたいのはん (反)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "TSUKURI"],
+      "strokeCount": 4,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Turn over, slope back, oppose; Sound Key [ハン]",
+      "meaningId": "Membalik, miring, berlawanan; Kunci Bunyi [ハン]",
+      "mnemonicEn": "A hand (又) flipping over along a cliff overhang (厂) — sounds like HAN.",
+      "mnemonicId": "Tangan (又) yang membalik di bawah tebing miring (厂) — kunci bunyi HAN."
+    },
+    {
+      "id": "comp_arasou_6",
+      "glyph": "争",
+      "kangxiNumber": 6,
+      "japaneseName": "あらそう (争)",
+      "band": "BAND_C",
+      "typicalPositions": ["ISOLATED", "TSUKURI"],
+      "strokeCount": 6,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Contend, tug, settle dispute",
+      "meaningId": "Perebutan, tarik-menarik, meredakan",
+      "mnemonicEn": "Two hands tugging on a vertical pole until stillness is restored.",
+      "mnemonicId": "Dua tangan saling menarik tongkat hingga ketenangan tercapai."
+    },
+    {
+      "id": "comp_nobun_66",
+      "glyph": "攵",
+      "baseFormGlyph": "攴",
+      "kangxiNumber": 66,
+      "japaneseName": "のぶん・ぼくづくり (攴旁)",
+      "band": "BAND_D",
+      "typicalPositions": ["TSUKURI"],
+      "strokeCount": 4,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Strike, tap, decisive action",
+      "meaningId": "Memukul, mengetuk, tindakan tegas",
+      "mnemonicEn": "A hand holding a wooden rod poised to strike or instruct.",
+      "mnemonicId": "Tangan yang memegang tongkat pemukul untuk bertindak tegas atau mengajar."
+    },
+    {
+      "id": "comp_akubi_76",
+      "glyph": "欠",
+      "kangxiNumber": 76,
+      "japaneseName": "あくび・かける (欠)",
+      "band": "BAND_D",
+      "typicalPositions": ["TSUKURI", "ISOLATED"],
+      "strokeCount": 4,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Wide open mouth, breath, singing, lack",
+      "meaningId": "Mulut terbuka lebar, hembusan napas, nyanyian, kurang",
+      "mnemonicEn": "A person leaning forward with mouth wide open exhaling song or a yawn.",
+      "mnemonicId": "Seseorang mencondongkan badan dengan mulut terbuka lebar menghembuskan lagu."
+    },
+    {
+      "id": "comp_furutori_172",
+      "glyph": "隹",
+      "kangxiNumber": 172,
+      "japaneseName": "ふるとり (隹)",
+      "band": "BAND_D",
+      "typicalPositions": ["TSUKURI", "ISOLATED"],
+      "strokeCount": 8,
+      "strokeHabit": "H2_LEFT_RIGHT",
+      "isMotorTemplate": false,
+      "meaningEn": "Short-tailed bird, gather, precision",
+      "meaningId": "Burung berekor pendek, berkumpul, ketepatan",
+      "mnemonicEn": "A perched bird with crest, eye, and four neat tail feathers stacked vertically.",
+      "mnemonicId": "Seekor burung bertengger dengan jambul dan empat susunan bulu ekor."
+    },
+    {
+      "id": "comp_oogai_181",
+      "glyph": "頁",
+      "kangxiNumber": 181,
+      "japaneseName": "おおがい (大貝)",
+      "band": "BAND_D",
+      "typicalPositions": ["TSUKURI", "ISOLATED"],
+      "strokeCount": 9,
+      "strokeHabit": "H1_TOP_BOTTOM",
+      "isMotorTemplate": false,
+      "meaningEn": "Head, page, topic, formal document",
+      "meaningId": "Kepala, halaman, topik, dokumen resmi",
+      "mnemonicEn": "A crown bar and neck supporting a face/shell outline — marking head or page.",
+      "mnemonicId": "Garis atas dan leher menopang bingkai kepala — penanda kepala atau halaman."
+    }
+  ],
+  "phoneticFamilies": [
+    {
+      "id": "fam_sei_青",
+      "phoneticGlyph": "青",
+      "canonicalOnYomi": "セイ",
+      "componentId": "comp_ao_174",
+      "coreMeaningEn": "Blue-green clarity, pure vital energy",
+      "coreMeaningId": "Kejernihan biru-hijau, kemurnian yang segar",
+      "members": [
+        {
+          "character": "清",
+          "jlptLevel": "N2",
+          "semanticComponentId": "comp_sanzui_85",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["セイ", "ショウ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact primary On'yomi セイ (with secondary Go-on ショウ in words like 清水).",
+          "reliabilityNoteId": "Bunyi On'yomi utama tepat セイ (memiliki lapisan Go-on sekunder ショウ pada kata seperti 清水).",
+          "anchorWords": [
+            {
+              "word": "清潔",
+              "reading": "せいけつ",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "cleanliness, hygiene",
+              "meaningId": "kebersihan, higienis"
+            },
+            {
+              "word": "清い",
+              "reading": "きよい",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "pure, clear (water/heart)",
+              "meaningId": "jernih, suci (air/hati)"
+            }
+          ]
+        },
+        {
+          "character": "晴",
+          "jlptLevel": "N3",
+          "semanticComponentId": "comp_hi_72",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["セイ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi セイ matching sound key 青.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat セイ persis mengikuti kunci bunyi 青.",
+          "anchorWords": [
+            {
+              "word": "晴天",
+              "reading": "せいてん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "clear sunny weather",
+              "meaningId": "cuaca cerah berawan bersih"
+            },
+            {
+              "word": "晴れる",
+              "reading": "はれる",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "to clear up (weather)",
+              "meaningId": "menjadi cerah (cuaca)"
+            }
+          ]
+        },
+        {
+          "character": "精",
+          "jlptLevel": "N3",
+          "semanticComponentId": "comp_kome_119",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["セイ", "ショウ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact primary On'yomi セイ (polished rice -> refined spirit).",
+          "reliabilityNoteId": "Bunyi On'yomi utama tepat セイ (beras giling halus -> semangat murni).",
+          "anchorWords": [
+            {
+              "word": "精神",
+              "reading": "せいしん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "mind, spirit, mentality",
+              "meaningId": "jiwa, semangat, mentalitas"
+            }
+          ]
+        },
+        {
+          "character": "請",
+          "jlptLevel": "N1",
+          "semanticComponentId": "comp_gonben_149",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["セイ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi セイ from sound key 青.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat セイ dari kunci bunyi 青.",
+          "anchorWords": [
+            {
+              "word": "請求",
+              "reading": "せいきゅう",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "claim, request, billing",
+              "meaningId": "tagihan, permohonan, klaim"
+            }
+          ]
+        },
+        {
+          "character": "静",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_arasou_6",
+          "semanticPosition": "TSUKURI",
+          "expectedOnYomi": ["セイ", "ジョウ"],
+          "reliability": "KANYO_MULTI",
+          "reliabilityNoteEn": "Multi-layer On'yomi: retains both Kan-on セイ (静止) and Go-on ジョウ (静脈).",
+          "reliabilityNoteId": "Multi-lapisan On'yomi: mempertahankan Kan-on セイ (静止) dan Go-on ジョウ (静脈).",
+          "anchorWords": [
+            {
+              "word": "静止",
+              "reading": "せいし",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "stillness, stationary",
+              "meaningId": "diam tak bergerak"
+            },
+            {
+              "word": "静か",
+              "reading": "しずか",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "quiet, calm",
+              "meaningId": "tenang, sunyi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fam_ji_寺",
+      "phoneticGlyph": "寺",
+      "canonicalOnYomi": "ジ",
+      "componentId": "comp_tera_41",
+      "coreMeaningEn": "Temple, measured regularity, holding steady",
+      "coreMeaningId": "Kuil, keteraturan waktu, memegang teguh",
+      "members": [
+        {
+          "character": "時",
+          "jlptLevel": "N5",
+          "semanticComponentId": "comp_hi_72",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ジ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ジ matching sound key 寺.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ジ persis mengikuti kunci bunyi 寺.",
+          "anchorWords": [
+            {
+              "word": "時間",
+              "reading": "じかん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "time, hour",
+              "meaningId": "waktu, jam"
+            },
+            {
+              "word": "時",
+              "reading": "とき",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "time, occasion",
+              "meaningId": "saat, waktu"
+            }
+          ]
+        },
+        {
+          "character": "持",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_tehen_64",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ジ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ジ matching sound key 寺.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ジ persis mengikuti kunci bunyi 寺.",
+          "anchorWords": [
+            {
+              "word": "維持",
+              "reading": "いじ",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "maintenance, preservation",
+              "meaningId": "pemeliharaan, mempertahankan"
+            },
+            {
+              "word": "持つ",
+              "reading": "もつ",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "to hold, to possess",
+              "meaningId": "memegang, memiliki"
+            }
+          ]
+        },
+        {
+          "character": "侍",
+          "jlptLevel": "N1",
+          "semanticComponentId": "comp_ninben_9",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ジ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ジ matching sound key 寺.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ジ persis mengikuti kunci bunyi 寺.",
+          "anchorWords": [
+            {
+              "word": "侍従",
+              "reading": "じじゅう",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "chamberlain, attendant",
+              "meaningId": "pengawal istana, abdi"
+            },
+            {
+              "word": "侍",
+              "reading": "さむらい",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "samurai, warrior retainer",
+              "meaningId": "samurai, kesatria"
+            }
+          ]
+        },
+        {
+          "character": "待",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_gyoninben_60",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["タイ"],
+          "reliability": "SHIFTED",
+          "reliabilityNoteEn": "Phonetic shift (ジ -> タイ): shares historical dental-stop series with 寺, shifted to タイ.",
+          "reliabilityNoteId": "Pergeseran bunyi (ジ -> タイ): masih serumpun konsonan historis dengan 寺, namun bergeser menjadi タイ.",
+          "anchorWords": [
+            {
+              "word": "期待",
+              "reading": "きたい",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "expectation, hope",
+              "meaningId": "harapan, ekspektasi"
+            },
+            {
+              "word": "待つ",
+              "reading": "まつ",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "to wait",
+              "meaningId": "menunggu"
+            }
+          ]
+        },
+        {
+          "character": "特",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_ushihen_93",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["トク"],
+          "reliability": "SHIFTED",
+          "reliabilityNoteEn": "Phonetic shift (ジ -> トク): historical Old Chinese stop ending preserved as トク.",
+          "reliabilityNoteId": "Pergeseran bunyi (ジ -> トク): akhiran letup historis bertahan menjadi bunyi トク.",
+          "anchorWords": [
+            {
+              "word": "特別",
+              "reading": "とくべつ",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "special, extraordinary",
+              "meaningId": "spesial, istimewa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fam_ko_工",
+      "phoneticGlyph": "工",
+      "canonicalOnYomi": "コウ",
+      "componentId": "comp_kou_48",
+      "coreMeaningEn": "Craft, skilled labor, hollow structure",
+      "coreMeaningId": "Karya terampil, struktur bangunan",
+      "members": [
+        {
+          "character": "功",
+          "jlptLevel": "N1",
+          "semanticComponentId": "comp_chikara_19",
+          "semanticPosition": "TSUKURI",
+          "expectedOnYomi": ["コウ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi コウ matching sound key 工.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat コウ persis mengikuti kunci bunyi 工.",
+          "anchorWords": [
+            {
+              "word": "成功",
+              "reading": "せいこう",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "success, achievement",
+              "meaningId": "keberhasilan, kesuksesan"
+            }
+          ]
+        },
+        {
+          "character": "攻",
+          "jlptLevel": "N1",
+          "semanticComponentId": "comp_nobun_66",
+          "semanticPosition": "TSUKURI",
+          "expectedOnYomi": ["コウ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi コウ matching sound key 工.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat コウ persis mengikuti kunci bunyi 工.",
+          "anchorWords": [
+            {
+              "word": "攻撃",
+              "reading": "こうげき",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "attack, offense",
+              "meaningId": "serangan"
+            }
+          ]
+        },
+        {
+          "character": "紅",
+          "jlptLevel": "N2",
+          "semanticComponentId": "comp_itohen_120",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["コウ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi コウ (Kangxi #120 糸 is semantic, 工 is sound key).",
+          "reliabilityNoteId": "Bunyi On'yomi tepat コウ (radikal #120 糸 memberi makna benang, 工 sebagai kunci bunyi).",
+          "anchorWords": [
+            {
+              "word": "紅葉",
+              "reading": "こうよう",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "autumn foliage, crimson leaves",
+              "meaningId": "dedaunan merah musim gugur"
+            }
+          ]
+        },
+        {
+          "character": "空",
+          "jlptLevel": "N5",
+          "semanticComponentId": "comp_ana_116",
+          "semanticPosition": "KANMURI",
+          "expectedOnYomi": ["クウ"],
+          "reliability": "SHIFTED",
+          "reliabilityNoteEn": "Phonetic shift (コウ -> クウ): velar back vowel shifted cleanly from コウ to クウ.",
+          "reliabilityNoteId": "Pergeseran bunyi (コウ -> クウ): vokal belakang bergeser teratur dari コウ menjadi クウ.",
+          "anchorWords": [
+            {
+              "word": "空港",
+              "reading": "くうこう",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "airport",
+              "meaningId": "bandara"
+            },
+            {
+              "word": "空",
+              "reading": "そら",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "sky",
+              "meaningId": "langit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fam_ka_可",
+      "phoneticGlyph": "可",
+      "canonicalOnYomi": "カ",
+      "componentId": "comp_ka_30",
+      "coreMeaningEn": "Possible, carry, open voice",
+      "coreMeaningId": "Mampu, membawa, menyuarakan",
+      "members": [
+        {
+          "character": "河",
+          "jlptLevel": "N2",
+          "semanticComponentId": "comp_sanzui_85",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["カ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi カ matching sound key 可.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat カ persis mengikuti kunci bunyi 可.",
+          "anchorWords": [
+            {
+              "word": "河川",
+              "reading": "かせん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "rivers and waterways",
+              "meaningId": "sungai-sungai"
+            }
+          ]
+        },
+        {
+          "character": "何",
+          "jlptLevel": "N5",
+          "semanticComponentId": "comp_ninben_9",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["カ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi カ matching sound key 可 (with common Kun'yomi なに/なん).",
+          "reliabilityNoteId": "Bunyi On'yomi tepat カ mengikuti 可 (serta Kun'yomi umum なに/なん).",
+          "anchorWords": [
+            {
+              "word": "幾何",
+              "reading": "きか",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "geometry, how much",
+              "meaningId": "geometri"
+            },
+            {
+              "word": "何",
+              "reading": "なに",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "what",
+              "meaningId": "apa"
+            }
+          ]
+        },
+        {
+          "character": "荷",
+          "jlptLevel": "N3",
+          "semanticComponentId": "comp_kusakanmuri_140",
+          "semanticPosition": "KANMURI",
+          "expectedOnYomi": ["カ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi カ (note 荷物 is a Yutō-yomi mixed reading exception).",
+          "reliabilityNoteId": "Bunyi On'yomi tepat カ (catatan: 荷物 adalah pengecualian bacaan campuran Yutō-yomi).",
+          "anchorWords": [
+            {
+              "word": "荷物",
+              "reading": "にもつ",
+              "readingRule": "R5_EXCEPTION",
+              "meaningEn": "luggage, baggage (Yutō-yomi: Kun に + On もつ)",
+              "meaningId": "barang bawaan, bagasi (Yutō-yomi: Kun に + On もつ)"
+            }
+          ]
+        },
+        {
+          "character": "歌",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_akubi_76",
+          "semanticPosition": "TSUKURI",
+          "expectedOnYomi": ["カ"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi カ from doubled 可 (哥) + breath radical 欠.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat カ dari penggandaan 可 (哥) + radikal napas 欠.",
+          "anchorWords": [
+            {
+              "word": "歌手",
+              "reading": "かしゅ",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "singer",
+              "meaningId": "penyanyi"
+            },
+            {
+              "word": "歌う",
+              "reading": "うたう",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "to sing",
+              "meaningId": "bernyanyi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fam_han_反",
+      "phoneticGlyph": "反",
+      "canonicalOnYomi": "ハン",
+      "componentId": "comp_han_29",
+      "coreMeaningEn": "Slanted turn, flat plate, return",
+      "coreMeaningId": "Berbalik arah, bidang miring, lembaran",
+      "members": [
+        {
+          "character": "坂",
+          "jlptLevel": "N3",
+          "semanticComponentId": "comp_tsuchi_32",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ハン"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ハン matching sound key 反.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ハン persis mengikuti kunci bunyi 反.",
+          "anchorWords": [
+            {
+              "word": "急坂",
+              "reading": "きゅうはん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "steep slope",
+              "meaningId": "tanjakan curam"
+            },
+            {
+              "word": "坂",
+              "reading": "さか",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "hill, slope",
+              "meaningId": "tanjakan, lereng"
+            }
+          ]
+        },
+        {
+          "character": "板",
+          "jlptLevel": "N2",
+          "semanticComponentId": "comp_ki_75",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ハン", "バン"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ハン (with voiced Rendaku-style variant バン in 黒板).",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ハン (dengan variasi bersuara バン pada kata 黒板).",
+          "anchorWords": [
+            {
+              "word": "黒板",
+              "reading": "こくばん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "blackboard",
+              "meaningId": "papan tulis hitam"
+            },
+            {
+              "word": "板",
+              "reading": "いた",
+              "readingRule": "R2_STANDALONE_KUN",
+              "meaningEn": "wooden board, plank",
+              "meaningId": "papan kayu"
+            }
+          ]
+        },
+        {
+          "character": "版",
+          "jlptLevel": "N2",
+          "semanticComponentId": "comp_kata_91",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ハン"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ハン (becomes パン after っ in 出版).",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ハン (berubah menjadi パン setelah っ pada 出版).",
+          "anchorWords": [
+            {
+              "word": "出版",
+              "reading": "しゅっぱん",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "publishing, edition",
+              "meaningId": "penerbitan, edisi cetak"
+            }
+          ]
+        },
+        {
+          "character": "飯",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_shokuhen_184",
+          "semanticPosition": "HEN",
+          "expectedOnYomi": ["ハン"],
+          "reliability": "EXACT",
+          "reliabilityNoteEn": "Exact On'yomi ハン matching sound key 反.",
+          "reliabilityNoteId": "Bunyi On'yomi tepat ハン persis mengikuti kunci bunyi 反.",
+          "anchorWords": [
+            {
+              "word": "ご飯",
+              "reading": "ごはん",
+              "readingRule": "R4_AFFIX_COUNTER_ON",
+              "meaningEn": "cooked rice, meal",
+              "meaningId": "nasi, hidangan makan"
+            }
+          ]
+        },
+        {
+          "character": "返",
+          "jlptLevel": "N4",
+          "semanticComponentId": "comp_shinnyo_162",
+          "semanticPosition": "NYOU",
+          "expectedOnYomi": ["ヘン"],
+          "reliability": "SHIFTED",
+          "reliabilityNoteEn": "Phonetic shift (ハン -> ヘン): vowel shifted from 'a' to 'e' while keeping h-n frame.",
+          "reliabilityNoteId": "Pergeseran bunyi (ハン -> ヘン): vokal bergeser dari 'a' ke 'e' dengan rangka bunyi h-n tetap.",
+          "anchorWords": [
+            {
+              "word": "返事",
+              "reading": "へんじ",
+              "readingRule": "R3_JUKUGO_ON",
+              "meaningEn": "reply, answer",
+              "meaningId": "balasan, jawaban"
+            },
+            {
+              "word": "返す",
+              "reading": "かえす",
+              "readingRule": "R1_OKURIGANA_KUN",
+              "meaningEn": "to return (something)",
+              "meaningId": "mengembalikan"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "synthesisChains": [
+    {
+      "id": "chain_ki_hayashi_mori",
+      "chainType": "REPETITION",
+      "targetCharacter": "森",
+      "targetJlptLevel": "N2",
+      "equationLabel": "木 → 林 → 森",
+      "steps": [
+        {
+          "character": "木",
+          "jlptLevel": "N5",
+          "componentIds": ["comp_ki_75"],
+          "isStructuralPreview": false,
+          "glossEn": "One tree (き / モク)",
+          "glossId": "Satu pohon (き / モク)"
+        },
+        {
+          "character": "林",
+          "jlptLevel": "N2",
+          "componentIds": ["comp_ki_75", "comp_ki_75"],
+          "isStructuralPreview": true,
+          "glossEn": "Two trees = woods / grove (はやし / リン)",
+          "glossId": "Dua pohon = hutan kecil / rumpun (はやし / リン)"
+        },
+        {
+          "character": "森",
+          "jlptLevel": "N2",
+          "componentIds": ["comp_ki_75", "comp_ki_75", "comp_ki_75"],
+          "isStructuralPreview": true,
+          "glossEn": "Three trees = deep dense forest (もり / シン)",
+          "glossId": "Tiga pohon = hutan lebat (もり / シン)"
+        }
+      ],
+      "mnemonicEn": "Stacking identical tree blocks multiplies density: one tree (木) becomes a grove (林) and then a towering forest (森).",
+      "mnemonicId": "Mengulang blok pohon menggandakan maknanya: satu pohon (木) menjadi rumpun kayu (林), lalu hutan belantara yang lebat (森)."
+    },
+    {
+      "id": "chain_ninben_ki_yasumu",
+      "chainType": "SEMANTIC_FUSION",
+      "targetCharacter": "休",
+      "targetJlptLevel": "N5",
+      "equationLabel": "亻 + 木 = 休",
+      "steps": [
+        {
+          "character": "休",
+          "jlptLevel": "N5",
+          "componentIds": ["comp_ninben_9", "comp_ki_75"],
+          "isStructuralPreview": false,
+          "glossEn": "Rest (やすむ / キュウ)",
+          "glossId": "Beristirahat (やすむ / キュウ)"
+        }
+      ],
+      "mnemonicEn": "A weary traveler (亻) leaning back in the cool shade of a tree (木) to rest.",
+      "mnemonicId": "Seseorang (亻) yang bersandar melepas lelah di bawah teduhnya pohon (木) untuk beristirahat."
+    },
+    {
+      "id": "chain_hi_tsuki_akarui",
+      "chainType": "SEMANTIC_FUSION",
+      "targetCharacter": "明",
+      "targetJlptLevel": "N4",
+      "equationLabel": "日 + 月 = 明",
+      "steps": [
+        {
+          "character": "明",
+          "jlptLevel": "N4",
+          "componentIds": ["comp_hi_72", "comp_tsuki_74"],
+          "isStructuralPreview": false,
+          "glossEn": "Bright, clear, tomorrow (あかるい / メイ)",
+          "glossId": "Terang, jelas, esok (あかるい / メイ)"
+        }
+      ],
+      "mnemonicEn": "When the sun (日) and moon (月) shine together side by side, darkness disappears into bright clarity.",
+      "mnemonicId": "Ketika matahari (日) dan bulan (月) bersinar berdampingan, suasana menjadi terang benderang dan jelas."
+    },
+    {
+      "id": "chain_onna_ko_suki",
+      "chainType": "SEMANTIC_FUSION",
+      "targetCharacter": "好",
+      "targetJlptLevel": "N4",
+      "equationLabel": "女 + 子 = 好",
+      "steps": [
+        {
+          "character": "好",
+          "jlptLevel": "N4",
+          "componentIds": ["comp_onna_38", "comp_ko_39"],
+          "isStructuralPreview": false,
+          "glossEn": "Like, fond of, good (すき / コウ)",
+          "glossId": "Suka, gemar, baik (すき / コウ)"
+        }
+      ],
+      "mnemonicEn": "A mother (女) gently cradling her child (子) captures the warmth of fondness and liking.",
+      "mnemonicId": "Ibu (女) yang memeluk anaknya (子) dengan penuh kasih melambangkan rasa suka dan sayang."
+    },
+    {
+      "id": "chain_ta_chikara_otoko",
+      "chainType": "SEMANTIC_FUSION",
+      "targetCharacter": "男",
+      "targetJlptLevel": "N5",
+      "equationLabel": "田 + 力 = 男",
+      "steps": [
+        {
+          "character": "男",
+          "jlptLevel": "N5",
+          "componentIds": ["comp_ta_102", "comp_chikara_19"],
+          "isStructuralPreview": false,
+          "glossEn": "Man, male (おとこ / ダン)",
+          "glossId": "Laki-laki, pria (おとこ / ダン)"
+        }
+      ],
+      "mnemonicEn": "Heavy muscle power (力) working beneath the rice paddy (田) in traditional agrarian society.",
+      "mnemonicId": "Tenaga kuat (力) yang bekerja menggarap petak sawah (田) di atasnya."
+    }
+  ],
+  "readingRules": [
+    {
+      "code": "R1_OKURIGANA_KUN",
+      "shortCode": "R1",
+      "titleEn": "Okurigana Anchor -> Kun'yomi",
+      "titleId": "Jangkar Okurigana -> Kun'yomi",
+      "triggerPatternEn": "Kanji + trailing Hiragana inflection (漢字 + 送り仮名)",
+      "triggerPatternId": "Kanji + akhiran Hiragana perubahan kata (漢字 + 送り仮名)",
+      "defaultSystem": "KUN",
+      "explanationEn": "Trailing hiragana marks native Japanese verb or adjective endings, anchoring the kanji stem to its Kun'yomi (~95% of cases).",
+      "explanationId": "Hiragana di belakang kanji menandai konjugasi kata kerja atau sifat asli Jepang, sehingga mengunci bacaan ke Kun'yomi (~95% kasus).",
+      "examples": [
+        { "word": "食べる", "reading": "たべる", "meaningEn": "to eat", "meaningId": "makan" },
+        { "word": "大きい", "reading": "おおきい", "meaningEn": "big", "meaningId": "besar" },
+        { "word": "晴れる", "reading": "はれる", "meaningEn": "to clear up", "meaningId": "menjadi cerah" },
+        { "word": "持つ", "reading": "もつ", "meaningEn": "to hold", "meaningId": "memegang" }
+      ]
+    },
+    {
+      "code": "R2_STANDALONE_KUN",
+      "shortCode": "R2",
+      "titleEn": "Standalone Noun -> Kun'yomi",
+      "titleId": "Kata Benda Tunggal -> Kun'yomi",
+      "triggerPatternEn": "Single Kanji bounded by particles or spaces (山が, 寺へ)",
+      "triggerPatternId": "Satu Kanji berdiri sendiri diapit partikel (山が, 寺へ)",
+      "defaultSystem": "KUN",
+      "explanationEn": "Standalone concrete nouns default to native Kun'yomi (with notable high-frequency exceptions such as 本 hon, 駅 eki, 肉 niku, 線 sen).",
+      "explanationId": "Kata benda konkret tunggal umumnya memakai Kun'yomi asli Jepang (dengan beberapa pengecualian populer seperti 本 hon, 駅 eki, 肉 niku, 線 sen).",
+      "examples": [
+        { "word": "山", "reading": "やま", "meaningEn": "mountain", "meaningId": "gunung" },
+        { "word": "川", "reading": "かわ", "meaningEn": "river", "meaningId": "sungai" },
+        { "word": "木", "reading": "き", "meaningEn": "tree", "meaningId": "pohon" },
+        { "word": "寺", "reading": "てら", "meaningEn": "temple", "meaningId": "kuil" }
+      ]
+    },
+    {
+      "code": "R3_JUKUGO_ON",
+      "shortCode": "R3",
+      "titleEn": "2+ Kanji Jukugo -> On'yomi",
+      "titleId": "Kata Majemuk Kanji -> On'yomi",
+      "triggerPatternEn": "Two or more adjacent Kanji (漢字 + 漢字)",
+      "triggerPatternId": "Dua atau lebih Kanji bersebelahan (漢字 + 漢字)",
+      "defaultSystem": "ON",
+      "explanationEn": "Sino-Japanese compound words pair On'yomi readings (~85% of compounds) — directly unlocking Keisei sound keys such as 青→セイ and 寺→ジ.",
+      "explanationId": "Kata majemuk serapan Tiongkok memadukan bacaan On'yomi (~85% kata majemuk) — tempat kunci bunyi Keisei seperti 青→セイ dan 寺→ジ langsung bekerja.",
+      "examples": [
+        { "word": "大学", "reading": "だいがく", "meaningEn": "university", "meaningId": "universitas" },
+        { "word": "火山", "reading": "かざん", "meaningEn": "volcano", "meaningId": "gunung berapi" },
+        { "word": "時間", "reading": "じかん", "meaningEn": "time", "meaningId": "waktu" },
+        { "word": "清潔", "reading": "せいけつ", "meaningEn": "cleanliness", "meaningId": "kebersihan" }
+      ]
+    },
+    {
+      "code": "R4_AFFIX_COUNTER_ON",
+      "shortCode": "R4",
+      "titleEn": "Affix & Counter -> On'yomi + Morphophonemics",
+      "titleId": "Afiks & Satuan Hitung -> On'yomi + Perubahan Bunyi",
+      "triggerPatternEn": "Numbers + Counter (〜本), Prefixes (不・無・新), Suffixes (〜的・〜性・〜化)",
+      "triggerPatternId": "Angka + Satuan (〜本), Awalan (不・無・新), Akhiran (〜的・〜性・〜化)",
+      "defaultSystem": "ON_MORPHOPHONEMIC",
+      "explanationEn": "Counters and derivational affixes force On'yomi and trigger predictable Rendaku voicing or Sokuonbin (っ) consonant assimilation.",
+      "explanationId": "Kata bantu bilangan dan imbuhan derivasional memicu On'yomi serta perubahan bunyi teratur seperti Rendaku atau Sokuonbin (っ).",
+      "examples": [
+        { "word": "一本", "reading": "いっぽん", "meaningEn": "one cylindrical object", "meaningId": "satu batang benda panjang" },
+        { "word": "三本", "reading": "さんぼん", "meaningEn": "three cylindrical objects", "meaningId": "tiga batang benda panjang" },
+        { "word": "不安定", "reading": "ふあんてい", "meaningEn": "unstable", "meaningId": "tidak stabil" },
+        { "word": "科学的", "reading": "かがくてき", "meaningEn": "scientific", "meaningId": "ilmiah" }
+      ]
+    },
+    {
+      "code": "R5_EXCEPTION",
+      "shortCode": "R5",
+      "titleEn": "Whole-Word Exception (Jukujikun / Mixed)",
+      "titleId": "Pengecualian Utuh (Jukujikun / Campuran)",
+      "triggerPatternEn": "Jukujikun, Jūbako-yomi (On+Kun), & Yutō-yomi (Kun+On)",
+      "triggerPatternId": "Jukujikun, Jūbako-yomi (On+Kun), & Yutō-yomi (Kun+On)",
+      "defaultSystem": "LEXICALIZED",
+      "explanationEn": "Lexicalized idioms assign a reading to the whole compound rather than individual kanji, protecting learners from misapplying Rules R1–R4.",
+      "explanationId": "Ungkapan utuh menetapkan cara baca pada keseluruhan kata, bukan per karakter, agar pembelajar tidak tertipu memaksa Aturan R1–R4.",
+      "examples": [
+        { "word": "今日", "reading": "きょう", "meaningEn": "today (Jukujikun)", "meaningId": "hari ini (Jukujikun)" },
+        { "word": "大人", "reading": "おとな", "meaningEn": "adult (Jukujikun)", "meaningId": "orang dewasa (Jukujikun)" },
+        { "word": "明日", "reading": "あした", "meaningEn": "tomorrow (Jukujikun)", "meaningId": "besok (Jukujikun)" },
+        { "word": "荷物", "reading": "にもつ", "meaningEn": "luggage (Yutō-yomi)", "meaningId": "bagasi/barang (Yutō-yomi)" }
+      ]
+    }
+  ],
+  "readingDrills": [
+    {
+      "id": "drill_yama_standalone",
+      "targetCharacter": "山",
+      "jlptLevel": "N5",
+      "word": "山",
+      "reading": "やま",
+      "annotatedWord": "{山|やま}",
+      "sentenceJp": "{高|たか}い{山|やま}に{登|のぼ}る。",
+      "sentenceMeaningEn": "To climb a high mountain.",
+      "sentenceMeaningId": "Mendaki gunung yang tinggi.",
+      "meaningEn": "mountain",
+      "meaningId": "gunung",
+      "expectedRule": "R2_STANDALONE_KUN",
+      "expectedReadingType": "KUN",
+      "contrastPairId": "pair_yama_kazan",
+      "distractorReadings": ["さん", "せん"],
+      "explanationEn": "Standalone concrete noun bounded by particle に selects native Kun'yomi やま (Rule R2).",
+      "explanationId": "Kata benda tunggal berdiri sendiri sebelum partikel に memakai Kun'yomi asli やま (Aturan R2)."
+    },
+    {
+      "id": "drill_kazan_jukugo",
+      "targetCharacter": "山",
+      "jlptLevel": "N4",
+      "word": "火山",
+      "reading": "かざん",
+      "annotatedWord": "{火山|かざん}",
+      "sentenceJp": "{日本|にほん}には{火山|かざん}が{多|おお}い。",
+      "sentenceMeaningEn": "There are many volcanoes in Japan.",
+      "sentenceMeaningId": "Di Jepang terdapat banyak gunung berapi.",
+      "meaningEn": "volcano",
+      "meaningId": "gunung berapi",
+      "expectedRule": "R3_JUKUGO_ON",
+      "expectedReadingType": "ON",
+      "contrastPairId": "pair_yama_kazan",
+      "distractorReadings": ["ひやま", "かやま"],
+      "explanationEn": "Two adjacent kanji form a Jukugo compound, switching 山 to On'yomi さん (voiced ざん via Rendaku) under Rule R3.",
+      "explanationId": "Dua kanji bersebelahan membentuk kata majemuk Jukugo, sehingga 山 berubah ke On'yomi さん (menjadi ざん) menurut Aturan R3."
+    },
+    {
+      "id": "drill_hareru_okurigana",
+      "targetCharacter": "晴",
+      "jlptLevel": "N3",
+      "word": "晴れる",
+      "reading": "はれる",
+      "annotatedWord": "{晴|は}れる",
+      "sentenceJp": "{明日|あした}はよく{晴|は}れるでしょう。",
+      "sentenceMeaningEn": "Tomorrow will probably be very sunny.",
+      "sentenceMeaningId": "Besok cuacanya mungkin akan sangat cerah.",
+      "meaningEn": "to clear up (sky)",
+      "meaningId": "menjadi cerah",
+      "expectedRule": "R1_OKURIGANA_KUN",
+      "expectedReadingType": "KUN",
+      "contrastPairId": "pair_hareru_seiten",
+      "phoneticFamilyId": "fam_sei_青",
+      "distractorReadings": ["せいれる", "あおれる"],
+      "explanationEn": "Trailing okurigana れる marks a native Japanese verb, forcing Kun'yomi はれる (Rule R1).",
+      "explanationId": "Okurigana れる di belakangnya menandai kata kerja asli Jepang sehingga dibaca Kun'yomi はれる (Aturan R1)."
+    },
+    {
+      "id": "drill_seiten_jukugo",
+      "targetCharacter": "晴",
+      "jlptLevel": "N3",
+      "word": "晴天",
+      "reading": "せいてん",
+      "annotatedWord": "{晴天|せいてん}",
+      "sentenceJp": "{今日|きょう}は{気持|きも}ちのよい{晴天|せいてん}です。",
+      "sentenceMeaningEn": "Today is a pleasant clear sunny sky.",
+      "sentenceMeaningId": "Hari ini langit cerah yang menyegarkan.",
+      "meaningEn": "clear sunny weather",
+      "meaningId": "cuaca cerah",
+      "expectedRule": "R3_JUKUGO_ON",
+      "expectedReadingType": "ON",
+      "contrastPairId": "pair_hareru_seiten",
+      "phoneticFamilyId": "fam_sei_青",
+      "distractorReadings": ["はれてん", "はらてん"],
+      "explanationEn": "2-kanji Jukugo activates On'yomi (Rule R3), directly unlocking the 青 -> セイ phonetic key.",
+      "explanationId": "Kata majemuk 2 kanji mengaktifkan On'yomi (Aturan R3), langsung memanfaatkan kunci bunyi 青 -> セイ."
+    },
+    {
+      "id": "drill_motsu_okurigana",
+      "targetCharacter": "持",
+      "jlptLevel": "N4",
+      "word": "持つ",
+      "reading": "もつ",
+      "annotatedWord": "{持|も}つ",
+      "sentenceJp": "{雨|あめ}が{降|ふ}りそうなので{傘|かさ}を{持|も}つ。",
+      "sentenceMeaningEn": "Because it looks like rain, I carry an umbrella.",
+      "sentenceMeaningId": "Karena tampak akan hujan, saya membawa payung.",
+      "meaningEn": "to hold, to carry",
+      "meaningId": "memegang, membawa",
+      "expectedRule": "R1_OKURIGANA_KUN",
+      "expectedReadingType": "KUN",
+      "contrastPairId": "pair_motsu_iji",
+      "phoneticFamilyId": "fam_ji_寺",
+      "distractorReadings": ["じつ", "てつ"],
+      "explanationEn": "Trailing okurigana つ anchors the verb stem to Kun'yomi もつ (Rule R1).",
+      "explanationId": "Akhiran okurigana つ mengunci kata kerja ini ke Kun'yomi もつ (Aturan R1)."
+    },
+    {
+      "id": "drill_iji_jukugo",
+      "targetCharacter": "持",
+      "jlptLevel": "N3",
+      "word": "維持",
+      "reading": "いじ",
+      "annotatedWord": "{維持|いじ}",
+      "sentenceJp": "{健康|けんこう}を{維持|いじ}するために{運動|うんどう}する。",
+      "sentenceMeaningEn": "Exercise in order to maintain health.",
+      "sentenceMeaningId": "Berolahraga demi menjaga kesehatan.",
+      "meaningEn": "maintenance",
+      "meaningId": "pemeliharaan",
+      "expectedRule": "R3_JUKUGO_ON",
+      "expectedReadingType": "ON",
+      "contrastPairId": "pair_motsu_iji",
+      "phoneticFamilyId": "fam_ji_寺",
+      "distractorReadings": ["いもつ", "ゆいもち"],
+      "explanationEn": "In a 2-kanji Jukugo (維持), 持 switches cleanly to On'yomi じ from its 寺 [ジ] sound key (Rule R3).",
+      "explanationId": "Pada kata majemuk 2 kanji (維持), 持 otomatis memakai On'yomi じ sesuai kunci bunyi 寺 [ジ] (Aturan R3)."
+    },
+    {
+      "id": "drill_sanbon_counter",
+      "targetCharacter": "本",
+      "jlptLevel": "N5",
+      "word": "三本",
+      "reading": "さんぼん",
+      "annotatedWord": "{三本|さんぼん}",
+      "sentenceJp": "{机|つくえ}の{上|うえ}にペンが{三本|さんぼん}あります。",
+      "sentenceMeaningEn": "There are three pens on the desk.",
+      "sentenceMeaningId": "Ada tiga pena di atas meja.",
+      "meaningEn": "three long objects",
+      "meaningId": "tiga batang benda panjang",
+      "expectedRule": "R4_AFFIX_COUNTER_ON",
+      "expectedReadingType": "ON",
+      "distractorReadings": ["みもと", "さんもと", "さんほん"],
+      "explanationEn": "Number + counter 〜本 triggers On'yomi with predictable Rendaku voicing after さん -> さんぼん (Rule R4).",
+      "explanationId": "Angka + kata bantu bilangan 〜本 memicu On'yomi dengan perubahan suara Rendaku setelah さん -> さんぼん (Aturan R4)."
+    },
+    {
+      "id": "drill_kyou_jukujikun",
+      "targetCharacter": "今日",
+      "jlptLevel": "N5",
+      "word": "今日",
+      "reading": "きょう",
+      "annotatedWord": "{今日|きょう}",
+      "sentenceJp": "{今日|きょう}は{日本語|にほんご}の{授業|じゅぎょう}があります。",
+      "sentenceMeaningEn": "Today there is a Japanese class.",
+      "sentenceMeaningId": "Hari ini ada kelas bahasa Jepang.",
+      "meaningEn": "today",
+      "meaningId": "hari ini",
+      "expectedRule": "R5_EXCEPTION",
+      "expectedReadingType": "JUKUJIKUN",
+      "distractorReadings": ["こんにち", "いまひ", "きょにち"],
+      "explanationEn": "Jukujikun whole-word exception: the native word きょう is mapped onto the compound 今日 as a single unit (Rule R5).",
+      "explanationId": "Pengecualian utuh Jukujikun: kata asli きょう dipasangkan pada gabungan 今日 secara menyeluruh (Aturan R5)."
+    },
+    {
+      "id": "drill_otona_jukujikun",
+      "targetCharacter": "大人",
+      "jlptLevel": "N5",
+      "word": "大人",
+      "reading": "おとな",
+      "annotatedWord": "{大人|おとな}",
+      "sentenceJp": "{大人|おとな}の{切符|きっぷ}を{一枚|いちまい}{買|か}いました。",
+      "sentenceMeaningEn": "I bought one adult ticket.",
+      "sentenceMeaningId": "Saya membeli satu tiket dewasa.",
+      "meaningEn": "adult",
+      "meaningId": "orang dewasa",
+      "expectedRule": "R5_EXCEPTION",
+      "expectedReadingType": "JUKUJIKUN",
+      "distractorReadings": ["だいにん", "たいじん", "おおひと"],
+      "explanationEn": "Jukujikun exception: おとな is a holistic native reading assigned to 大人 (Rule R5), distinct from だいじん or おおひと.",
+      "explanationId": "Pengecualian Jukujikun: おとな adalah bacaan utuh untuk 大人 (Aturan R5), bukan sekadar gabungan harfiah."
+    },
+    {
+      "id": "drill_nimotsu_yuto",
+      "targetCharacter": "荷物",
+      "jlptLevel": "N3",
+      "word": "荷物",
+      "reading": "にもつ",
+      "annotatedWord": "{荷物|にもつ}",
+      "sentenceJp": "{重|おも}い{荷物|にもつ}を{駅|えき}まで{運|はこ}ぶ。",
+      "sentenceMeaningEn": "To carry heavy luggage to the station.",
+      "sentenceMeaningId": "Membawa barang bawaan berat sampai ke stasiun.",
+      "meaningEn": "luggage, baggage",
+      "meaningId": "barang bawaan, bagasi",
+      "expectedRule": "R5_EXCEPTION",
+      "expectedReadingType": "JUKUJIKUN",
+      "phoneticFamilyId": "fam_ka_可",
+      "distractorReadings": ["かぶつ", "かもつ"],
+      "explanationEn": "Yutō-yomi (Kun に + On もつ) mixed exception under Rule R5 — do not force On'yomi か (貨物 = freight).",
+      "explanationId": "Pengecualian campuran Yutō-yomi (Kun に + On もつ) pada Aturan R5 — jangan tertukar dengan 貨物 (kargo)."
+    }
+  ],
+  "kanjiMeta": [
+    {
+      "character": "日",
+      "jlptLevel": "N5",
+      "rikusho": "SHOKEI",
+      "spatialLayout": "SINGLE",
+      "semanticComponentId": "comp_hi_72",
+      "subComponentIds": ["comp_hi_72"],
+      "appliedHabits": ["H4_OUTSIDE_CLOSE"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Pictograph of the radiant sun: draw left wall, top-right bend, middle ray, and close bottom last.",
+      "mnemonicId": "Piktograf matahari bersinar: gambar dinding kiri, sudut atas-kanan, garis tengah, lalu tutup dasar paling akhir.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "日本",
+          "reading": "にほん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi に(ち).",
+          "explanationId": "Kata majemuk memakai On'yomi に(ち)."
+        },
+        {
+          "surfaceWord": "日",
+          "reading": "ひ",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi ひ.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi ひ."
+        }
+      ]
+    },
+    {
+      "character": "山",
+      "jlptLevel": "N5",
+      "rikusho": "SHOKEI",
+      "spatialLayout": "SINGLE",
+      "semanticComponentId": "comp_yama_46",
+      "subComponentIds": ["comp_yama_46"],
+      "appliedHabits": ["H5_CENTER_OR_NYOU_LAST"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Pictograph of three mountain peaks; center summit is drawn first before the lower valley turn and right peak.",
+      "mnemonicId": "Piktograf tiga puncak gunung; puncak tengah ditulis lebih dulu sebelum lekukan lembah dan puncak kanan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "山",
+          "reading": "やま",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses native Kun'yomi やま.",
+          "explanationId": "Kata tunggal memakai Kun'yomi asli やま."
+        },
+        {
+          "surfaceWord": "火山",
+          "reading": "かざん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound shifts 山 to On'yomi ざん.",
+          "explanationId": "Kata majemuk memakai On'yomi ざん."
+        }
+      ]
+    },
+    {
+      "character": "川",
+      "jlptLevel": "N5",
+      "rikusho": "SHOKEI",
+      "spatialLayout": "SINGLE",
+      "semanticComponentId": "comp_kawa_47",
+      "subComponentIds": ["comp_kawa_47"],
+      "appliedHabits": ["H2_LEFT_RIGHT"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Pictograph of three flowing river currents drawn strictly from left stream to right stream.",
+      "mnemonicId": "Piktograf tiga aliran sungai yang digambar berurutan dari arus kiri ke arus kanan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "川",
+          "reading": "かわ",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone river noun uses Kun'yomi かわ.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi かわ."
+        },
+        {
+          "surfaceWord": "河川",
+          "reading": "かせん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Formal Jukugo compound uses On'yomi せん.",
+          "explanationId": "Kata majemuk formal memakai On'yomi せん."
+        }
+      ]
+    },
+    {
+      "character": "木",
+      "jlptLevel": "N5",
+      "rikusho": "SHOKEI",
+      "spatialLayout": "SINGLE",
+      "semanticComponentId": "comp_ki_75",
+      "subComponentIds": ["comp_ki_75"],
+      "appliedHabits": ["H3_H_BEFORE_V", "H5_CENTER_OR_NYOU_LAST"],
+      "reusedTemplateIds": ["comp_ki_75"],
+      "mnemonicEn": "Pictograph of a single tree with horizontal boughs, vertical trunk, and symmetrical spreading roots.",
+      "mnemonicId": "Piktograf sebatang pohon dengan dahan mendatar, batang tegak, dan akar simetris.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "木",
+          "reading": "き",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi き.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi き."
+        },
+        {
+          "surfaceWord": "木曜日",
+          "reading": "もくようび",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Compound uses On'yomi もく.",
+          "explanationId": "Kata majemuk memakai On'yomi もく."
+        }
+      ]
+    },
+    {
+      "character": "林",
+      "jlptLevel": "N2",
+      "rikusho": "KAII",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ki_75",
+      "subComponentIds": ["comp_ki_75", "comp_ki_75"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": ["comp_ki_75"],
+      "mnemonicEn": "Two trees standing side by side form a light woodland grove.",
+      "mnemonicId": "Dua pohon berdiri berdampingan membentuk hutan kecil atau rumpun pepohonan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "林",
+          "reading": "はやし",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi はやし.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi はやし."
+        },
+        {
+          "surfaceWord": "森林",
+          "reading": "しんりん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi りん.",
+          "explanationId": "Kata majemuk memakai On'yomi りん."
+        }
+      ]
+    },
+    {
+      "character": "森",
+      "jlptLevel": "N2",
+      "rikusho": "KAII",
+      "spatialLayout": "TOP_BOTTOM",
+      "semanticComponentId": "comp_ki_75",
+      "subComponentIds": ["comp_ki_75", "comp_ki_75", "comp_ki_75"],
+      "appliedHabits": ["H1_TOP_BOTTOM", "H2_LEFT_RIGHT"],
+      "reusedTemplateIds": ["comp_ki_75"],
+      "mnemonicEn": "Three trees stacked in a triangle create a dense, deep forest.",
+      "mnemonicId": "Tiga pohon tersusun membentuk segitiga melambangkan hutan belantara yang lebat.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "森",
+          "reading": "もり",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi もり.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi もり."
+        },
+        {
+          "surfaceWord": "森林",
+          "reading": "しんりん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi しん.",
+          "explanationId": "Kata majemuk memakai On'yomi しん."
+        }
+      ]
+    },
+    {
+      "character": "休",
+      "jlptLevel": "N5",
+      "rikusho": "KAII",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ninben_9",
+      "subComponentIds": ["comp_ninben_9", "comp_ki_75"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": ["comp_ninben_9", "comp_ki_75"],
+      "mnemonicEn": "Person (亻) resting against a shady tree (木) after a long walk.",
+      "mnemonicId": "Seseorang (亻) yang bersandar beristirahat di bawah naungan pohon (木).",
+      "readingDecoders": [
+        {
+          "surfaceWord": "休む",
+          "reading": "やすむ",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana む anchors the verb to Kun'yomi やすむ.",
+          "explanationId": "Okurigana む mengunci bacaan ke Kun'yomi やすむ."
+        },
+        {
+          "surfaceWord": "休日",
+          "reading": "きゅうじつ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi きゅう.",
+          "explanationId": "Kata majemuk memakai On'yomi きゅう."
+        }
+      ]
+    },
+    {
+      "character": "明",
+      "jlptLevel": "N4",
+      "rikusho": "KAII",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_hi_72",
+      "subComponentIds": ["comp_hi_72", "comp_tsuki_74"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H4_OUTSIDE_CLOSE"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Sun (日) and moon (月) shining together make everything bright and clear.",
+      "mnemonicId": "Matahari (日) dan bulan (月) bersinar bersama menghadirkan cahaya yang terang dan jelas.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "明るい",
+          "reading": "あかるい",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Adjective okurigana るい anchors Kun'yomi あかるい.",
+          "explanationId": "Okurigana kata sifat るい mengunci Kun'yomi あかるい."
+        },
+        {
+          "surfaceWord": "説明",
+          "reading": "せつめい",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi めい.",
+          "explanationId": "Kata majemuk memakai On'yomi めい."
+        }
+      ]
+    },
+    {
+      "character": "好",
+      "jlptLevel": "N4",
+      "rikusho": "KAII",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_onna_38",
+      "subComponentIds": ["comp_onna_38", "comp_ko_39"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "A mother (女) lovingly holding her child (子) expresses warmth and liking.",
+      "mnemonicId": "Ibu (女) yang menyayangi anaknya (子) menggambarkan rasa suka dan kebaikan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "好き",
+          "reading": "すき",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana き triggers Kun'yomi すき.",
+          "explanationId": "Okurigana き memicu Kun'yomi すき."
+        },
+        {
+          "surfaceWord": "好調",
+          "reading": "こうちょう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi こう.",
+          "explanationId": "Kata majemuk memakai On'yomi こう."
+        }
+      ]
+    },
+    {
+      "character": "男",
+      "jlptLevel": "N5",
+      "rikusho": "KAII",
+      "spatialLayout": "TOP_BOTTOM",
+      "semanticComponentId": "comp_ta_102",
+      "subComponentIds": ["comp_ta_102", "comp_chikara_19"],
+      "appliedHabits": ["H1_TOP_BOTTOM", "H4_OUTSIDE_CLOSE"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Strength (力) laboring in the rice paddy (田) represents a man.",
+      "mnemonicId": "Kekuatan (力) yang bekerja di sawah (田) melambangkan pria atau laki-laki.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "男",
+          "reading": "おとこ",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi おとこ.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi おとこ."
+        },
+        {
+          "surfaceWord": "男性",
+          "reading": "だんせい",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi だん.",
+          "explanationId": "Kata majemuk memakai On'yomi だん."
+        }
+      ]
+    },
+    {
+      "character": "清",
+      "jlptLevel": "N2",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_sanzui_85",
+      "phoneticFamilyId": "fam_sei_青",
+      "subComponentIds": ["comp_sanzui_85", "comp_ao_174"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_sanzui_85"],
+      "mnemonicEn": "Water (氵) as crystal-clear as blue-green vitality (青 [セイ]) means pure and clean.",
+      "mnemonicId": "Air (氵) sejernih kesegaran biru-hijau (青 [セイ]) bermakna bersih dan murni.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "清潔",
+          "reading": "せいけつ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound activates exact On'yomi せい.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat せい."
+        },
+        {
+          "surfaceWord": "清い",
+          "reading": "きよい",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Adjective okurigana い selects Kun'yomi きよい.",
+          "explanationId": "Okurigana い memilih Kun'yomi きよい."
+        }
+      ]
+    },
+    {
+      "character": "晴",
+      "jlptLevel": "N3",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_hi_72",
+      "phoneticFamilyId": "fam_sei_青",
+      "subComponentIds": ["comp_hi_72", "comp_ao_174"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H4_OUTSIDE_CLOSE", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Sun (日) shining through a crisp blue sky (青 [セイ]) means clear sunny weather.",
+      "mnemonicId": "Matahari (日) yang bersinar di langit biru jernih (青 [セイ]) bermakna cuaca cerah.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "晴天",
+          "reading": "せいてん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound reads 晴 as せい via 青.",
+          "explanationId": "Kata majemuk membaca 晴 sebagai せい sesuai 青."
+        },
+        {
+          "surfaceWord": "晴れる",
+          "reading": "はれる",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Verb okurigana れる anchors Kun'yomi はれる.",
+          "explanationId": "Okurigana れる mengunci Kun'yomi はれる."
+        }
+      ]
+    },
+    {
+      "character": "精",
+      "jlptLevel": "N3",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_kome_119",
+      "phoneticFamilyId": "fam_sei_青",
+      "subComponentIds": ["comp_kome_119", "comp_ao_174"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H5_CENTER_OR_NYOU_LAST"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Rice (米) polished to pristine clarity (青 [セイ]) means refined essence or spirit.",
+      "mnemonicId": "Beras (米) yang digiling hingga bening murni (青 [セイ]) bermakna sari pati atau semangat.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "精神",
+          "reading": "せいしん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi せい.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat せい."
+        }
+      ]
+    },
+    {
+      "character": "請",
+      "jlptLevel": "N1",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_gonben_149",
+      "phoneticFamilyId": "fam_sei_青",
+      "subComponentIds": ["comp_gonben_149", "comp_ao_174"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_gonben_149"],
+      "mnemonicEn": "Clear, sincere words (言) carried by sound key 青 [セイ] mean to request or petition.",
+      "mnemonicId": "Kata ucapan (言) yang jelas murni berbunyi 青 [セイ] bermakna memohon atau menagih.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "請求",
+          "reading": "せいきゅう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses On'yomi せい.",
+          "explanationId": "Kata majemuk memakai On'yomi せい."
+        },
+        {
+          "surfaceWord": "請う",
+          "reading": "こう",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana う uses Kun'yomi こう.",
+          "explanationId": "Okurigana う memakai Kun'yomi こう."
+        }
+      ]
+    },
+    {
+      "character": "静",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_arasou_6",
+      "phoneticFamilyId": "fam_sei_青",
+      "subComponentIds": ["comp_ao_174", "comp_arasou_6"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Settling contention (争) into calm blue clarity (青 [セイ/ジョウ]) means quiet and still.",
+      "mnemonicId": "Meredakan pertikaian (争) ke dalam kejernihan biru (青 [セイ/ジョウ]) bermakna tenang dan hening.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "静止",
+          "reading": "せいし",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses Kan-on せい (also ジョウ in 静脈).",
+          "explanationId": "Kata majemuk memakai Kan-on せい (juga ジョウ pada 静脈)."
+        },
+        {
+          "surfaceWord": "静か",
+          "reading": "しずか",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Na-adjective okurigana か anchors Kun'yomi しずか.",
+          "explanationId": "Okurigana か mengunci Kun'yomi しずか."
+        }
+      ]
+    },
+    {
+      "character": "時",
+      "jlptLevel": "N5",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_hi_72",
+      "phoneticFamilyId": "fam_ji_寺",
+      "subComponentIds": ["comp_hi_72", "comp_tera_41"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H4_OUTSIDE_CLOSE", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Sun (日) tracked by the steady temple bell (寺 [ジ]) measures time and hours.",
+      "mnemonicId": "Perjalanan matahari (日) yang diukur teratur di kuil (寺 [ジ]) bermakna waktu dan jam.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "時間",
+          "reading": "じかん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses exact On'yomi じ from 寺.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat じ dari 寺."
+        },
+        {
+          "surfaceWord": "時",
+          "reading": "とき",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi とき.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi とき."
+        }
+      ]
+    },
+    {
+      "character": "持",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_tehen_64",
+      "phoneticFamilyId": "fam_ji_寺",
+      "subComponentIds": ["comp_tehen_64", "comp_tera_41"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_tehen_64"],
+      "mnemonicEn": "Hand (扌) holding steadily like a temple guardian (寺 [ジ]) means to hold or maintain.",
+      "mnemonicId": "Tangan (扌) yang menggenggam mantap seperti penjaga kuil (寺 [ジ]) bermakna memegang atau menjaga.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "維持",
+          "reading": "いじ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi じ.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat じ."
+        },
+        {
+          "surfaceWord": "持つ",
+          "reading": "もつ",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana つ anchors Kun'yomi もつ.",
+          "explanationId": "Okurigana つ mengunci Kun'yomi もつ."
+        }
+      ]
+    },
+    {
+      "character": "侍",
+      "jlptLevel": "N1",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ninben_9",
+      "phoneticFamilyId": "fam_ji_寺",
+      "subComponentIds": ["comp_ninben_9", "comp_tera_41"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_ninben_9"],
+      "mnemonicEn": "A person (亻) standing at disciplined duty (寺 [ジ]) is a samurai attendant.",
+      "mnemonicId": "Seseorang (亻) yang berjaga penuh disiplin seperti kuil (寺 [ジ]) adalah samurai pengabdi.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "侍従",
+          "reading": "じじゅう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses exact On'yomi じ.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat じ."
+        },
+        {
+          "surfaceWord": "侍",
+          "reading": "さむらい",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi さむらい.",
+          "explanationId": "Kata tunggal memakai Kun'yomi さむらい."
+        }
+      ]
+    },
+    {
+      "character": "待",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_gyoninben_60",
+      "phoneticFamilyId": "fam_ji_寺",
+      "subComponentIds": ["comp_gyoninben_60", "comp_tera_41"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Pacing steps (彳) outside the temple (寺, shifted to タイ) means to wait with expectation.",
+      "mnemonicId": "Melangkah pelan (彳) menunggu di luar kuil (寺, bunyi bergeser ke タイ) bermakna menunggu.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "期待",
+          "reading": "きたい",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses shifted On'yomi たい (not じ).",
+          "explanationId": "Kata majemuk memakai On'yomi bergeser たい (bukan じ)."
+        },
+        {
+          "surfaceWord": "待つ",
+          "reading": "まつ",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana つ anchors Kun'yomi まつ.",
+          "explanationId": "Okurigana つ mengunci Kun'yomi まつ."
+        }
+      ]
+    },
+    {
+      "character": "特",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ushihen_93",
+      "phoneticFamilyId": "fam_ji_寺",
+      "subComponentIds": ["comp_ushihen_93", "comp_tera_41"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "A prized ox (牜) set apart at the temple (寺, shifted to トク) means special.",
+      "mnemonicId": "Seekor lembu pilihan (牜) yang dipersembahkan di kuil (寺, bergeser ke トク) bermakna istimewa.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "特別",
+          "reading": "とくべつ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses shifted On'yomi とく.",
+          "explanationId": "Kata majemuk memakai On'yomi bergeser とく."
+        }
+      ]
+    },
+    {
+      "character": "功",
+      "jlptLevel": "N1",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_chikara_19",
+      "phoneticFamilyId": "fam_ko_工",
+      "subComponentIds": ["comp_kou_48", "comp_chikara_19"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Skilled craft (工 [コウ]) backed by effort (力) achieves merit and success.",
+      "mnemonicId": "Karya terampil (工 [コウ]) yang disertai tenaga (力) membuahkan prestasi dan keberhasilan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "成功",
+          "reading": "せいこう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses exact On'yomi こう from 工.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat こう dari 工."
+        }
+      ]
+    },
+    {
+      "character": "攻",
+      "jlptLevel": "N1",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_nobun_66",
+      "phoneticFamilyId": "fam_ko_工",
+      "subComponentIds": ["comp_kou_48", "comp_nobun_66"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Action strike (攵) applied with tactical craft (工 [コウ]) means to attack.",
+      "mnemonicId": "Tindakan pukulan (攵) yang terencana rapi (工 [コウ]) bermakna menyerang.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "攻撃",
+          "reading": "こうげき",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses exact On'yomi こう from 工.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat こう dari 工."
+        },
+        {
+          "surfaceWord": "攻める",
+          "reading": "せめる",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana める anchors Kun'yomi せめる.",
+          "explanationId": "Okurigana める mengunci Kun'yomi せめる."
+        }
+      ]
+    },
+    {
+      "character": "紅",
+      "jlptLevel": "N2",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_itohen_120",
+      "phoneticFamilyId": "fam_ko_工",
+      "subComponentIds": ["comp_itohen_120", "comp_kou_48"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_itohen_120"],
+      "mnemonicEn": "Silk thread (糸) dyed with artisanal skill (工 [コウ]) glows deep crimson.",
+      "mnemonicId": "Benang sutra (糸) yang dicelup dengan teknik terampil (工 [コウ]) berwarna merah tua.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "紅葉",
+          "reading": "こうよう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi こう.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat こう."
+        }
+      ]
+    },
+    {
+      "character": "空",
+      "jlptLevel": "N5",
+      "rikusho": "KEISEI",
+      "spatialLayout": "TOP_BOTTOM",
+      "semanticComponentId": "comp_ana_116",
+      "phoneticFamilyId": "fam_ko_工",
+      "subComponentIds": ["comp_ana_116", "comp_kou_48"],
+      "appliedHabits": ["H1_TOP_BOTTOM", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "A vast hollow cave vault (穴) framed like craftsmanship (工, shifted to クウ) forms the open sky.",
+      "mnemonicId": "Rongga gua besar (穴) yang membentang rapi (工, bunyi bergeser ke クウ) melambangkan langit dan ruang kosong.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "空港",
+          "reading": "くうこう",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses shifted On'yomi くう.",
+          "explanationId": "Kata majemuk memakai On'yomi bergeser くう."
+        },
+        {
+          "surfaceWord": "空",
+          "reading": "そら",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi そら.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi そら."
+        }
+      ]
+    },
+    {
+      "character": "河",
+      "jlptLevel": "N2",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_sanzui_85",
+      "phoneticFamilyId": "fam_ka_可",
+      "subComponentIds": ["comp_sanzui_85", "comp_ka_30"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_sanzui_85"],
+      "mnemonicEn": "Water (氵) able to carry boats far (可 [カ]) makes a great river.",
+      "mnemonicId": "Aliran air (氵) yang sanggup mengangkut perahu (可 [カ]) adalah sungai besar.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "河川",
+          "reading": "かせん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi か.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat か."
+        }
+      ]
+    },
+    {
+      "character": "何",
+      "jlptLevel": "N5",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ninben_9",
+      "phoneticFamilyId": "fam_ka_可",
+      "subComponentIds": ["comp_ninben_9", "comp_ka_30"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": ["comp_ninben_9"],
+      "mnemonicEn": "A person (亻) asking what can be carried (可 [カ]) asks the question 'what?'",
+      "mnemonicId": "Seseorang (亻) yang bertanya tentang apa yang dapat dibawa (可 [カ]) berarti kata tanya 'apa'.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "何",
+          "reading": "なに",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone question word uses Kun'yomi なに.",
+          "explanationId": "Kata tanya tunggal memakai Kun'yomi なに."
+        },
+        {
+          "surfaceWord": "幾何",
+          "reading": "きか",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi か.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat か."
+        }
+      ]
+    },
+    {
+      "character": "荷",
+      "jlptLevel": "N3",
+      "rikusho": "KEISEI",
+      "spatialLayout": "TOP_BOTTOM",
+      "semanticComponentId": "comp_kusakanmuri_140",
+      "phoneticFamilyId": "fam_ka_可",
+      "subComponentIds": ["comp_kusakanmuri_140", "comp_ninben_9", "comp_ka_30"],
+      "appliedHabits": ["H1_TOP_BOTTOM", "H2_LEFT_RIGHT"],
+      "reusedTemplateIds": ["comp_ninben_9"],
+      "mnemonicEn": "A woven plant basket (艹) carried on a shoulder (何 [カ]) denotes cargo or luggage.",
+      "mnemonicId": "Keranjang anyaman tumbuhan (艹) yang dipikul seseorang (何 [カ]) bermakna muatan atau barang bawaan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "荷物",
+          "reading": "にもつ",
+          "rule": "R5_EXCEPTION",
+          "readingType": "JUKUJIKUN",
+          "explanationEn": "Yutō-yomi mixed exception (Kun に + On もつ).",
+          "explanationId": "Pengecualian campuran Yutō-yomi (Kun に + On もつ)."
+        },
+        {
+          "surfaceWord": "入荷",
+          "reading": "にゅうか",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Standard Jukugo compound uses exact On'yomi か.",
+          "explanationId": "Kata majemuk standar memakai On'yomi tepat か."
+        }
+      ]
+    },
+    {
+      "character": "歌",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_akubi_76",
+      "phoneticFamilyId": "fam_ka_可",
+      "subComponentIds": ["comp_ka_30", "comp_ka_30", "comp_akubi_76"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Repeated melodic calls (可+可 [カ]) flowing through open breath (欠) become a song.",
+      "mnemonicId": "Seruan berulang (可+可 [カ]) yang dihembuskan lewat napas terbuka (欠) menjadi nyanyian.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "歌手",
+          "reading": "かしゅ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi か.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat か."
+        },
+        {
+          "surfaceWord": "歌う",
+          "reading": "うたう",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Verb okurigana う anchors Kun'yomi うたう.",
+          "explanationId": "Okurigana う mengunci Kun'yomi うたう."
+        }
+      ]
+    },
+    {
+      "character": "坂",
+      "jlptLevel": "N3",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_tsuchi_32",
+      "phoneticFamilyId": "fam_han_反",
+      "subComponentIds": ["comp_tsuchi_32", "comp_han_29"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Earth (土) tilting steeply upward like a turn-back overhang (反 [ハン]) forms a slope.",
+      "mnemonicId": "Tanah (土) yang menanjak miring seperti tebing terbalik (反 [ハン]) membentuk lereng atau tanjakan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "急坂",
+          "reading": "きゅうはん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo compound uses exact On'yomi はん.",
+          "explanationId": "Kata majemuk memakai On'yomi tepat はん."
+        },
+        {
+          "surfaceWord": "坂",
+          "reading": "さか",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi さか.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi さか."
+        }
+      ]
+    },
+    {
+      "character": "板",
+      "jlptLevel": "N2",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_ki_75",
+      "phoneticFamilyId": "fam_han_反",
+      "subComponentIds": ["comp_ki_75", "comp_han_29"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H3_H_BEFORE_V"],
+      "reusedTemplateIds": ["comp_ki_75"],
+      "mnemonicEn": "Wood (木) planed flat on both sides (反 [ハン/バン]) becomes a timber board.",
+      "mnemonicId": "Kayu (木) yang dibelah rata bolak-balik (反 [ハン/バン]) menjadi lembaran papan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "黒板",
+          "reading": "こくばん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses On'yomi ばん (voiced variant of はん).",
+          "explanationId": "Kata majemuk memakai On'yomi ばん (variasi bersuara dari はん)."
+        },
+        {
+          "surfaceWord": "板",
+          "reading": "いた",
+          "rule": "R2_STANDALONE_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Standalone noun uses Kun'yomi いた.",
+          "explanationId": "Kata benda tunggal memakai Kun'yomi いた."
+        }
+      ]
+    },
+    {
+      "character": "版",
+      "jlptLevel": "N2",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_kata_91",
+      "phoneticFamilyId": "fam_han_反",
+      "subComponentIds": ["comp_kata_91", "comp_han_29"],
+      "appliedHabits": ["H2_LEFT_RIGHT"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "A flat sliced woodblock (片) pressed in reverse (反 [ハン]) makes a printed edition.",
+      "mnemonicId": "Belahan kayu datar (片) yang dicetak terbalik (反 [ハン]) menghasilkan edisi cetakan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "出版",
+          "reading": "しゅっぱん",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses On'yomi はん (assimilated to ぱん after っ).",
+          "explanationId": "Kata majemuk memakai On'yomi はん (menjadi ぱん setelah っ)."
+        }
+      ]
+    },
+    {
+      "character": "飯",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "LEFT_RIGHT",
+      "semanticComponentId": "comp_shokuhen_184",
+      "phoneticFamilyId": "fam_han_反",
+      "subComponentIds": ["comp_shokuhen_184", "comp_han_29"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H1_TOP_BOTTOM"],
+      "reusedTemplateIds": [],
+      "mnemonicEn": "Warm food (飠) scooped from the pot (反 [ハン]) becomes cooked rice and a meal.",
+      "mnemonicId": "Makanan hangat (飠) yang dibalik dari panci kukusan (反 [ハン]) menjadi nasi dan santapan.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "ご飯",
+          "reading": "ごはん",
+          "rule": "R4_AFFIX_COUNTER_ON",
+          "readingType": "ON",
+          "explanationEn": "Honorific prefix ご + On'yomi はん.",
+          "explanationId": "Awalan hormat ご + On'yomi はん."
+        }
+      ]
+    },
+    {
+      "character": "返",
+      "jlptLevel": "N4",
+      "rikusho": "KEISEI",
+      "spatialLayout": "ENCLOSURE",
+      "semanticComponentId": "comp_shinnyo_162",
+      "phoneticFamilyId": "fam_han_反",
+      "subComponentIds": ["comp_han_29", "comp_shinnyo_162"],
+      "appliedHabits": ["H5_CENTER_OR_NYOU_LAST"],
+      "reusedTemplateIds": ["comp_shinnyo_162"],
+      "mnemonicEn": "Turn back (反, shifted to ヘン) along the winding road (辶, drawn LAST) means to return.",
+      "mnemonicId": "Berbalik arah (反, bunyi bergeser ke ヘン) di sepanjang jalan (辶, ditulis TERAKHIR) bermakna kembali atau membalas.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "返事",
+          "reading": "へんじ",
+          "rule": "R3_JUKUGO_ON",
+          "readingType": "ON",
+          "explanationEn": "Jukugo uses shifted On'yomi へん.",
+          "explanationId": "Kata majemuk memakai On'yomi bergeser へん."
+        },
+        {
+          "surfaceWord": "返す",
+          "reading": "かえす",
+          "rule": "R1_OKURIGANA_KUN",
+          "readingType": "KUN",
+          "explanationEn": "Okurigana す anchors Kun'yomi かえす.",
+          "explanationId": "Okurigana す mengunci Kun'yomi かえす."
+        }
+      ]
+    },
+    {
+      "character": "今日",
+      "jlptLevel": "N5",
+      "rikusho": "OTHER",
+      "spatialLayout": "COMPOUND_JUKUJIKUN",
+      "semanticComponentId": "comp_hi_72",
+      "subComponentIds": ["comp_hi_72"],
+      "appliedHabits": ["H4_OUTSIDE_CLOSE"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Jukujikun whole-word pairing: 'this' (今) + 'day' (日) maps directly to the native word きょう (today).",
+      "mnemonicId": "Pasangan kata utuh Jukujikun: 'sekarang' (今) + 'hari' (日) dibaca utuh menjadi きょう (hari ini).",
+      "readingDecoders": [
+        {
+          "surfaceWord": "今日",
+          "reading": "きょう",
+          "rule": "R5_EXCEPTION",
+          "readingType": "JUKUJIKUN",
+          "explanationEn": "Whole-word Jukujikun reading きょう (do not read literally as こんにち in everyday speech).",
+          "explanationId": "Bacaan utuh Jukujikun きょう (bukan gabungan harfiah こんにち pada percakapan sehari-hari)."
+        }
+      ]
+    },
+    {
+      "character": "大人",
+      "jlptLevel": "N5",
+      "rikusho": "OTHER",
+      "spatialLayout": "COMPOUND_JUKUJIKUN",
+      "semanticComponentId": "comp_dai_37",
+      "subComponentIds": ["comp_dai_37", "comp_ninben_9"],
+      "appliedHabits": ["H3_H_BEFORE_V", "H2_LEFT_RIGHT"],
+      "reusedTemplateIds": ["comp_ninben_9"],
+      "mnemonicEn": "Jukujikun whole-word pairing: 'big' (大) + 'person' (人) carries the holistic native reading おとな (adult).",
+      "mnemonicId": "Pasangan kata utuh Jukujikun: 'besar' (大) + 'orang' (人) dibaca utuh menjadi おとな (orang dewasa).",
+      "readingDecoders": [
+        {
+          "surfaceWord": "大人",
+          "reading": "おとな",
+          "rule": "R5_EXCEPTION",
+          "readingType": "JUKUJIKUN",
+          "explanationEn": "Whole-word Jukujikun reading おとな under Rule R5.",
+          "explanationId": "Bacaan utuh Jukujikun おとな di bawah Aturan R5."
+        }
+      ]
+    },
+    {
+      "character": "明日",
+      "jlptLevel": "N5",
+      "rikusho": "OTHER",
+      "spatialLayout": "COMPOUND_JUKUJIKUN",
+      "semanticComponentId": "comp_hi_72",
+      "subComponentIds": ["comp_hi_72", "comp_tsuki_74"],
+      "appliedHabits": ["H2_LEFT_RIGHT", "H4_OUTSIDE_CLOSE"],
+      "reusedTemplateIds": ["comp_hi_72"],
+      "mnemonicEn": "Jukujikun whole-word pairing: 'bright' (明) + 'day' (日) maps to あした / あす (tomorrow).",
+      "mnemonicId": "Pasangan kata utuh Jukujikun: 'terang' (明) + 'hari' (日) dibaca utuh menjadi あした / あす (besok).",
+      "readingDecoders": [
+        {
+          "surfaceWord": "明日",
+          "reading": "あした",
+          "rule": "R5_EXCEPTION",
+          "readingType": "JUKUJIKUN",
+          "explanationEn": "Whole-word Jukujikun reading あした (or formal あす) under Rule R5.",
+          "explanationId": "Bacaan utuh Jukujikun あした (atau bentuk formal あす) pada Aturan R5."
+        }
+      ]
+    },
+    {
+      "character": "荷物",
+      "jlptLevel": "N3",
+      "rikusho": "OTHER",
+      "spatialLayout": "COMPOUND_YUTO",
+      "semanticComponentId": "comp_kusakanmuri_140",
+      "phoneticFamilyId": "fam_ka_可",
+      "subComponentIds": ["comp_kusakanmuri_140", "comp_ninben_9", "comp_ka_30"],
+      "appliedHabits": ["H1_TOP_BOTTOM", "H2_LEFT_RIGHT"],
+      "reusedTemplateIds": ["comp_ninben_9"],
+      "mnemonicEn": "Yutō-yomi mixed exception: Kun'yomi に (load) pairs with On'yomi もつ (thing) for luggage.",
+      "mnemonicId": "Pengecualian campuran Yutō-yomi: Kun'yomi に (muatan) berpadu dengan On'yomi もつ (benda) menjadi bagasi.",
+      "readingDecoders": [
+        {
+          "surfaceWord": "荷物",
+          "reading": "にもつ",
+          "rule": "R5_EXCEPTION",
+          "readingType": "JUKUJIKUN",
+          "explanationEn": "Mixed Kun+On Yutō-yomi exception にもつ under Rule R5.",
+          "explanationId": "Pengecualian campuran Kun+On Yutō-yomi にもつ pada Aturan R5."
+        }
+      ]
+    }
+  ]
+}

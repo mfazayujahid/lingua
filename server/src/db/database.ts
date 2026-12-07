@@ -337,6 +337,20 @@ export function initDatabase() {
       vocabulary_json TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS pattern_kanji_progress (
+      user_id TEXT PRIMARY KEY,
+      completed_phase_ids TEXT NOT NULL DEFAULT '[]',
+      mastered_component_ids TEXT NOT NULL DEFAULT '[]',
+      unlocked_family_ids TEXT NOT NULL DEFAULT '[]',
+      completed_template_ids TEXT NOT NULL DEFAULT '[]',
+      pattern_kanji_mastered TEXT NOT NULL DEFAULT '[]',
+      contextual_quiz_accuracy_pct REAL NOT NULL DEFAULT 0,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_pattern_kanji_user
+      ON pattern_kanji_progress(user_id);
   `);
 
   try {

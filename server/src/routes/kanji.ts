@@ -1,6 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/database';
-import { KanjiStrokeData, StrokeDefinition } from '../types';
+import {
+  KanjiStrokeData,
+  PatternCourseProgress,
+  PatternCourseProgressSavePayload,
+  StrokeDefinition
+} from '../types';
+import { queuePatternSrsCards, QueuedPatternSrsResult } from './srs';
 
 export const kanjiRouter = Router();
 
@@ -390,6 +396,165 @@ kanjiRouter.get('/mastered-characters', (req: Request, res: Response) => {
     masteredIds,
     masteredCharacters,
     characters: masteredCharacters
+  });
+});
+
+// GET /api/kanji/pattern/progress
+function parseStringArrayJson(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function sanitizeStringArray(
+  input: unknown,
+  fieldName: string
+): { ok: true; values: string[] } | { ok: false; error: string } {
+  if (!Array.isArray(input)) {
+    return { ok: false, error: `${fieldName} must be an array of strings` };
+  }
+  const deduped = Array.from(
+    new Set(
+      input
+        .filter((x): x is string => typeof x === 'string')
+        .map(s => s.trim())
+        .filter(Boolean)
+    )
+  );
+  return { ok: true, values: deduped };
+}
+
+function loadPatternCourseProgress(userId: string): PatternCourseProgress {
+  const row = db.prepare(`
+    SELECT user_id, completed_phase_ids, mastered_component_ids, unlocked_family_ids,
+           completed_template_ids, pattern_kanji_mastered, contextual_quiz_accuracy_pct, updated_at
+    FROM pattern_kanji_progress
+    WHERE user_id = ?
+  `).get(userId) as any;
+
+  if (!row) {
+    return {
+      userId,
+      completedPhaseIds: [],
+      masteredComponentIds: [],
+      unlockedFamilyIds: [],
+      completedTemplateIds: [],
+      patternKanjiMastered: [],
+      contextualQuizAccuracyPct: 0
+    };
+  }
+
+  return {
+    userId: row.user_id,
+    completedPhaseIds: parseStringArrayJson(row.completed_phase_ids),
+    masteredComponentIds: parseStringArrayJson(row.mastered_component_ids),
+    unlockedFamilyIds: parseStringArrayJson(row.unlocked_family_ids),
+    completedTemplateIds: parseStringArrayJson(row.completed_template_ids),
+    patternKanjiMastered: parseStringArrayJson(row.pattern_kanji_mastered),
+    contextualQuizAccuracyPct: Number(row.contextual_quiz_accuracy_pct || 0),
+    updatedAt: row.updated_at || undefined
+  };
+}
+
+kanjiRouter.get('/pattern/progress', (req: Request, res: Response) => {
+  const userId = (typeof req.query.userId === 'string' && req.query.userId.trim()) ? req.query.userId.trim() : 'user_001';
+  const progress = loadPatternCourseProgress(userId);
+  res.json(progress);
+});
+
+// POST /api/kanji/pattern/progress
+kanjiRouter.post('/pattern/progress', (req: Request, res: Response) => {
+  const body = (req.body || {}) as PatternCourseProgressSavePayload;
+  const userId = (typeof body.userId === 'string' && body.userId.trim()) ? body.userId.trim() : 'user_001';
+  const current = loadPatternCourseProgress(userId);
+
+  const nextCompletedPhaseIds =
+    body.completedPhaseIds !== undefined
+      ? sanitizeStringArray(body.completedPhaseIds, 'completedPhaseIds')
+      : { ok: true as const, values: current.completedPhaseIds };
+  if (!nextCompletedPhaseIds.ok) return res.status(400).json({ error: nextCompletedPhaseIds.error });
+
+  const nextMasteredComponentIds =
+    body.masteredComponentIds !== undefined
+      ? sanitizeStringArray(body.masteredComponentIds, 'masteredComponentIds')
+      : { ok: true as const, values: current.masteredComponentIds };
+  if (!nextMasteredComponentIds.ok) return res.status(400).json({ error: nextMasteredComponentIds.error });
+
+  const nextUnlockedFamilyIds =
+    body.unlockedFamilyIds !== undefined
+      ? sanitizeStringArray(body.unlockedFamilyIds, 'unlockedFamilyIds')
+      : { ok: true as const, values: current.unlockedFamilyIds };
+  if (!nextUnlockedFamilyIds.ok) return res.status(400).json({ error: nextUnlockedFamilyIds.error });
+
+  const nextCompletedTemplateIds =
+    body.completedTemplateIds !== undefined
+      ? sanitizeStringArray(body.completedTemplateIds, 'completedTemplateIds')
+      : { ok: true as const, values: current.completedTemplateIds };
+  if (!nextCompletedTemplateIds.ok) return res.status(400).json({ error: nextCompletedTemplateIds.error });
+
+  const nextPatternKanjiMastered =
+    body.patternKanjiMastered !== undefined
+      ? sanitizeStringArray(body.patternKanjiMastered, 'patternKanjiMastered')
+      : { ok: true as const, values: current.patternKanjiMastered };
+  if (!nextPatternKanjiMastered.ok) return res.status(400).json({ error: nextPatternKanjiMastered.error });
+
+  let nextAccuracy = current.contextualQuizAccuracyPct;
+  if (body.contextualQuizAccuracyPct !== undefined) {
+    const parsedAcc = Number(body.contextualQuizAccuracyPct);
+    if (!Number.isFinite(parsedAcc)) {
+      return res.status(400).json({ error: 'contextualQuizAccuracyPct must be a finite number' });
+    }
+    nextAccuracy = Math.max(0, Math.min(100, Math.round(parsedAcc * 100) / 100));
+  }
+
+  let queuedSrsCards: QueuedPatternSrsResult[] = [];
+  if (body.queueSrsCards !== undefined) {
+    if (!Array.isArray(body.queueSrsCards)) {
+      return res.status(400).json({ error: 'queueSrsCards must be an array' });
+    }
+    if (body.queueSrsCards.length > 0) {
+      const srsOutcome = queuePatternSrsCards(userId, body.queueSrsCards);
+      if (!srsOutcome.ok) {
+        return res.status(srsOutcome.status).json({ error: srsOutcome.error });
+      }
+      queuedSrsCards = srsOutcome.results;
+    }
+  }
+
+  const updatedAt = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO pattern_kanji_progress (
+      user_id, completed_phase_ids, mastered_component_ids, unlocked_family_ids,
+      completed_template_ids, pattern_kanji_mastered, contextual_quiz_accuracy_pct, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET
+      completed_phase_ids = excluded.completed_phase_ids,
+      mastered_component_ids = excluded.mastered_component_ids,
+      unlocked_family_ids = excluded.unlocked_family_ids,
+      completed_template_ids = excluded.completed_template_ids,
+      pattern_kanji_mastered = excluded.pattern_kanji_mastered,
+      contextual_quiz_accuracy_pct = excluded.contextual_quiz_accuracy_pct,
+      updated_at = excluded.updated_at
+  `).run(
+    userId,
+    JSON.stringify(nextCompletedPhaseIds.values),
+    JSON.stringify(nextMasteredComponentIds.values),
+    JSON.stringify(nextUnlockedFamilyIds.values),
+    JSON.stringify(nextCompletedTemplateIds.values),
+    JSON.stringify(nextPatternKanjiMastered.values),
+    nextAccuracy,
+    updatedAt
+  );
+
+  const saved = loadPatternCourseProgress(userId);
+  return res.json({
+    success: true,
+    progress: saved,
+    queuedSrsCards
   });
 });
 
