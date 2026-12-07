@@ -5172,4 +5172,357 @@ All UI chrome in the Full-Text Japanese Writing Studio MUST use `t('key')` from 
 | `jp_ft.empty_composer` | Pilih skenario di atas, lalu mulai menulis balasan Anda dalam bahasa Jepang. | Select a scenario above and start composing your Japanese reply. |
 
 ---
+
+## 8. Comprehensive Pattern-Based Kanji Course (Kursus Kanji Berbasis Pola: Radikal, *Keisei-moji*, Bacaan Kontekstual & Kebiasaan Goresan)
+
+### 8.1 Pedagogical Architecture, Anti-Default Craft (`antialgorithm`) & Codebase Audit
+
+#### 1. Why Pattern-First Kanji Replaces Character-by-Character Rote Memorization
+The current `KanjiCanvasView` and `joyoCatalogData.json` store all **2,136 Jōyō Kanji** (`N5: 81`, `N4: 168`, `N3: 369`, `N2: 369`, `N1: 1,149` in the live client dataset) as flat individual records with isolated stroke order and generic template mnemonics. Learning 2,136 kanji one by one forces a learner to memorize roughly 2,136 separate meanings, 4,000+ readings, and ~20,000 stroke steps with no structural compression.
+
+The **Comprehensive Pattern-Based Kanji Course** introduces structural compression grounded in classical Japanese orthography (*Rikusho* 六書), modern *bushu* (部首) analysis, and psycholinguistic reading rules:
+1. **Component Compression (~220 building blocks → 2,136 kanji)**: Mastering ~220 high-yield radicals and structural components turns unfamiliar kanji into legible assemblies (`木 → 林 → 森`, `亻 + 木 = 休`, `日 + 月 = 明`).
+2. **Phonetic Compression (*Keisei-moji* 形声文字)**: Roughly **80% of Jōyō Kanji** are semantic-phonetic compounds combining a **meaning radical (*Ifu* 意符)** with a **sound key (*Onpu* 音符)**. Learning one sound key unlocks the *On'yomi* of 4–15 kanji simultaneously (`青 → 清/晴/精/請 [セイ]`, `寺 → 時/持/侍 [ジ]`, `工 → 功/攻/紅 [コウ]`).
+3. **Contextual Reading Rules (*On'yomi* vs *Kun'yomi*)**: Rather than memorizing reading tables in isolation, learners decode readings from surrounding orthography (*okurigana* `食べる` → *Kun'yomi* vs. 2-kanji *jukugo* `大学` → *On'yomi*).
+4. **Motor Compression (5 Stroke Habits + 10 Component Templates)**: Grouping *Hitsujun* (筆順) into 5 predictable spatial habits and reusable component motor templates (`氵`, `言`, `糸`, `辶`, `亻`, `扌`, `木`, `日`, `口`, `心/忄`) eliminates re-learning stroke order on every new character.
+
+#### 2. Audit of Existing `joyoCatalogData.json` Schema & Static Overlay Strategy
+Direct inspection of `client/src/data/joyoCatalogData.json` identifies four concrete data gaps that this blueprint resolves without breaking existing routes or SQLite schemas:
+* **Heuristic English Component Labels vs. Authentic *Bushu***: `joyoCatalogData.json` currently stores 352 `primaryRadical` and 478 `radicals` entries using non-standard English labels (e.g., `Tsunami` for `氵`, `Leader` for `亻`, `Fingers` for `扌`, `Construction` for `工`, `Alligator` for `也` in `池`). Furthermore, for some *Keisei-moji* characters (such as `紅`, where `primaryRadical` is currently `"Construction"` instead of Kangxi `#120 糸`, or `池`, where `primaryRadical` is `"Alligator"` instead of Kangxi `#85 氵`), the semantic radical and phonetic key are conflated.
+* **Missing *Rikusho* & Phonetic Family Metadata**: `joyoCatalogData.json` has no `kanjiCategory` (`keisei` / `shokei` / `shiji` / `kaii`), no `phoneticComponent` / `soundKey`, no `phoneticReliability` (`EXACT`, `VOICING_SHIFT`, `DIVERGENT`), and no `spatialLayout`.
+* **English-Only Template Mnemonics**: Current `mnemonicMeaning` and `mnemonicReading` fields use English template prose (`"Decompose into [Sun]. Visualize: ..."`), violating full `id`/`en` parity when `language === 'id'`.
+* **Cloudflare Pages Static-First Constraint**: Because LinguaMastery deploys as a static Vite build on Cloudflare Pages (where `client/src/api.ts` falls back from `/api/*` to bundled JSON and `localStorage`), all Pattern Course definitions, component graphs, phonetic families, and contextual drills MUST ship in a static client bundle (`client/src/data/kanjiPatternCatalog.json`) layered over `joyoCatalogData.json` and `joyoVectors.json`, with `localStorage` persistence (`lingua_pattern_kanji_progress`) mirroring optional Express/SQLite endpoints.
+
+#### 3. Off-Default Domain Aesthetic (`antialgorithm` — *Jigen Katsuji-dai* / 字源活字台)
+* **Rejected Default**: A standard multi-tile dashboard of 200 radical cards with XP progress bars, generic "Master Kanji Fast" headlines, and multiple-choice flashcards.
+* **Chosen Domain Form**: **The Calligrapher's Movable-Type Specimen Bench (*Jigen Katsuji-dai*)**. Modeled after traditional Japanese *katsuji* (活字) type trays and *kanwa jiten* (漢和辞典) radical ledgers on warm *Washi* paper (`#FAF7F2`) and *Sumi* ink (`#1C1917`):
+  * Every compound kanji is rendered as a **Bipartite Type Block**: the **Semantic Radical (*Ifu*)** sits in its physical slot (left *Hen*, top *Kanmuri*, outer *Kamae/Nyou*) stamped in **Vermilion seal ink (`#C23B2B`)**, while the **Phonetic Key (*Onpu*)** sits in **Deep Sumi ink (`#1C1917` / `#E7E5E4`)**.
+  * Tapping a Phonetic Key illuminates its **Resonance Family Row** (e.g., tapping `青 [セイ]` highlights `清・晴・精・請` alongside their semantic shift pills: *Water*, *Sun*, *Rice*, *Speech*), turning abstract memorization into visible structural deduction.
+
+---
+
+### 8.2 Pillar 1: Radical & Component Building Blocks ("LEGO Decomposition")
+
+#### 1. The ~220 High-Yield Component Curriculum (4 Yield Bands)
+Instead of forcing beginners through all 214 Kangxi radicals in traditional stroke-count dictionary order (many of which like `龠` or `龜` are rare), the course prioritizes **~220 high-yield components** ordered by cumulative Jōyō coverage:
+
+| Component Band | Count | Pedagogical Focus | Cumulative Jōyō Reach | Representative Components (*Bushu* & Primitives) |
+| :--- | :---: | :--- | :---: | :--- |
+| **Band A: Everyday Primitives** | **40** | Stand-alone pictographs & highest-frequency *Hen* / *Kanmuri* | **~55% of N5–N3** | `日`, `月`, `木`, `水/氵`, `火/灬`, `土`, `人/亻`, `口`, `手/扌`, `目`, `心/忄`, `言/訁`, `糸`, `金/釒`, `女`, `子`, `山`, `川`, `田`, `力`, `大`, `小`, `一`, `十` |
+| **Band B: Structural *Bushu* & Enclosures** | **60** | Spatial modifiers, roofs, roads, containers & action radicals | **~78% of N5–N2** | `宀` (ukai-kanmuri), `广` (madare), `辶` (shinnyō), `門` (mongamae), `囗` (kunigamae), `艹` (kusakanmuri), `竹/⺮` (takekanmuri), `雨` (amekanmuri), `食/飠` (shokuhen), `車` (kurumahen), `足/⻊` (ashihen), `貝` (kai), `石` (ishihen), `示/礻` (shimesuhen), `衣/衤` (koromohen) |
+| **Band C: Productive Sound Keys (*Onpu*)** | **65** | Reusable right/bottom components powering *Keisei-moji* families | **~91% of Jōyō** | `青`, `寺`, `工`, `可`, `反`, `方`, `白`, `古`, `交`, `生`, `正`, `包`, `皮`, `分`, `亡`, `肖`, `由`, `直`, `者`, `主`, `令`, `丁`, `同`, `合` |
+| **Band D: N2–N1 Precision Components** | **55** | Rare classical radicals & formal literary/civic components | **100% Pattern Coverage** | `隹` (furutori), `頁` (ōgai), `戈` (hokozukuri), `斤` (onozukuri), `欠` (akubi), `攵` (nobun), `斤`, `辰`, `酉`, `革`, `韋`, `鬼`, `鳥`, `魚` |
+| **Total** | **220** | **Full Structural Decomposition Alphabet** | **2,136 Jōyō Kanji** | Mapped 1-to-1 to authentic Kangxi numbers & Japanese *bushu* names |
+
+#### 2. The 7 Traditional Structural Positions (*Bushu no Ichi* 部首の位置)
+Every component card teaches both **what the part means** and **where it docks** inside a kanji square (`1000 × 1000` KanjiVG frame):
+1. **Hen (偏 — Left Side)**: `亻` (ninben), `氵` (sanzui), `扌` (tehen), `木` (kihen), `言` (gonben), `糸` (itohen) — usually carries the **semantic category**.
+2. **Tsukuri (旁 — Right Side)**: `刂` (rittō), `欠` (akubi), `攵` (nobun), `頁` (ōgai), or sound keys (`青`, `寺`, `可`).
+3. **Kanmuri (冠 — Top Crown)**: `艹` (kusakanmuri), `宀` (ukanmuri), `⺮` (takekanmuri), `雨` (amekanmuri).
+4. **Ashi (脚 — Bottom Base)**: `心` (kokoro), `灬` (rekka), `貝` (kai), `皿` (sara).
+5. **Tare (垂 — Top-Left Hang)**: `广` (madare: `店・度`), `厂` (gandare: `原・厚`), `尸` (shikabane: `屋・局`).
+6. **Nyou (繞 — Left-Bottom Wrap)**: `辶` (shinnyō: `道・近・週`), `廴` (ennyō: `建・延`).
+7. **Kamae (構 — Outer Enclosure)**: `囗` (kunigamae: `国・図`), `門` (mongamae: `間・聞・開`).
+
+#### 3. Visual Combination Chains & Strict JLPT Level Tagging
+Learners assemble kanji in progressive visual chains (`Component → Compound`). When a chain contains characters from a higher JLPT tier (e.g., `木 [N5] → 林 [N2] → 森 [N2]`), the higher-tier characters are explicitly marked as **Structural Preview (`Pratinjau Struktur • N2`)** so N5 learners gain the visual pattern without polluting N5 exam readiness metrics:
+* **Multiplicative Chains (*Kaii* Repetition)**: `木` (N5, tree) → `林` (N2 Preview, two trees = grove `はやし`) → `森` (N2 Preview, three trees = dense forest `もり`); `人` (N5) → `従` (N2); `口` (N5) → `品` (N3, stacked boxes = goods `しな`).
+* **Semantic Fusion (*Kaii-moji* 会意文字)**:
+  * `亻` (Person) + `木` (Tree) = `休` (N5, *yasumu* / *kyū*: person leaning against a tree to rest).
+  * `日` (Sun) + `月` (Moon) = `明` (N4, *akarui* / *mei*: sun and moon shining together = bright).
+  * `女` (Woman) + `子` (Child) = `好` (N4, *suki* / *kō*: affection / to like).
+  * `田` (Rice Field) + `力` (Power) = `男` (N5, *otoko* / *dan*: strength in the rice field = man).
+  * `言` (Words) + `吾` (Self/Five+Mouth) = `語` (N5, *kataru* / *go*: organized words = language).
+* **Bilingual Mnemonic Standard**: Every component and compound carries both `mnemonicId` (natural Indonesian imagery) and `mnemonicEn` (concise English imagery), zero template sentences.
+
+---
+
+### 8.3 Pillar 2: Semantic-Phonetic Families (*Keisei-moji* / 形声文字)
+
+#### 1. *Rikusho* (六書) Classification Across the 2,136 Jōyō Catalog
+Every kanji in `kanjiPatternCatalog.json` is tagged with its primary formation class so the UI never forces a *Keisei* phonetic rule onto a pictograph:
+* **`SHOKEI` (象形 — Pictographs, ~4%)**: Stylized drawings of concrete objects (`日`, `月`, `山`, `川`, `木`, `水`, `火`, `口`, `目`, `車`). Learned via visual origin & stroke shape.
+* **`SHIJI` (指事 — Simple Ideographs, ~1%)**: Abstract spatial/numeric diagrams (`一`, `二`, `三`, `上`, `下`, `中`, `本`, `末`). Learned via relational markers (e.g., horizontal mark at tree root = `本`).
+* **`KAII` (会意 — Compound Ideographs, ~15%)**: Meaning + Meaning fusion (`休`, `明`, `林`, `森`, `男`, `好`, `見`? No, `見` is `目`+`儿` looking eye; `信` = `亻`+`言` person's word = trust; `鳴` = `口`+`鳥` bird mouth = chirp). Learned via LEGO semantic narrative.
+* **`KEISEI` (形声 — Semantic-Phonetic Compounds, ~80%)**: Meaning Radical (*Ifu* 意符) + Sound Key (*Onpu* 音符). Learned via **1 Sound Key → N Kanji** family clustering.
+
+#### 2. Phonetic Reliability Taxonomy (Preventing False Overgeneralization)
+A critical pedagogical rule: learners lose trust if an app claims "every kanji with `寺` sounds like `ジ`" and then fails on `待` (*tai*) or `特` (*toku*). Therefore, every family member carries a transparent **Phonetic Reliability Badge**:
+* **`EXACT` (Tepat / Sama Persis)**: Identical primary *On'yomi* to the sound key (e.g., `青 [セイ]` → `清・晴・精・請 [セイ]`).
+* **`SHIFTED` (Pergeseran Bunyi / Rendaku-Vokal)**: Shares historical Old Chinese rhyme/initial class with predictable consonant/vowel shift (e.g., `寺 [ジ]` → `待 [タイ]`, `特 [トク]`; `工 [コウ]` → `空 [クウ]`). Explicitly displayed in an *"Exception / Cousin"* sub-slot.
+* **`KANYO_MULTI` (Multi-Lapisan On'yomi)**: Retains both *Kan-on* and *Go-on* layers (e.g., `清 [セイ / ショウ]`, `静 [セイ / ジョウ]`).
+
+#### 3. Canonical *Keisei-moji* Family Matrix (Seed Reference)
+
+| Sound Key (*Onpu*) | Key Sound (*On'yomi*) | Meaning Radical (*Ifu*) | Resulting Kanji | JLPT Tier | Reading Match | Semantic + Phonetic Synthesis (EN / ID) |
+| :---: | :---: | :--- | :---: | :---: | :---: | :--- |
+| **青** | **セイ** (*sei*) | `氵` (Water) | **清** | N2 | `EXACT` (`セイ`) | Water + *sei* = pure, clear water (`清潔` *seiketsu*) |
+| **青** | **セイ** (*sei*) | `日` (Sun) | **晴** | N3 | `EXACT` (`セイ`) | Sun + *sei* = clear sunny sky (`晴天` *seiten*) |
+| **青** | **セイ** (*sei*) | `米` (Rice) | **精** | N3 | `EXACT` (`セイ`) | Polished rice + *sei* = refined, spirit (`精神` *seishin*) |
+| **青** | **セイ** (*sei*) | `言` (Speech) | **請** | N1 | `EXACT` (`セイ`) | Words + *sei* = request, petition (`請求` *seikyū*) |
+| **青** | **セイ / ジョウ** | `争` (Contend) | **静** | N4 | `KANYO_MULTI` (`セイ/ジョウ`) | Blue/pure + stillness = quiet (`静か` *shizuka*, `静止` *seishi*) |
+| **寺** | **ジ** (*ji*) | `日` (Sun) | **時** | N5 | `EXACT` (`ジ`) | Sun + *ji* = time, hour (`時間` *jikan*) |
+| **寺** | **ジ** (*ji*) | `扌` (Hand) | **持** | N4 | `EXACT` (`ジ`) | Hand + *ji* = hold, possess (`維持` *iji*, `持つ` *motsu*) |
+| **寺** | **ジ** (*ji*) | `亻` (Person) | **侍** | N1 | `EXACT` (`ジ`) | Person + *ji* = serve, samurai (`侍` *samurai*, `侍従` *jijū*) |
+| **寺** | **ジ → タイ** | `彳` (Step) | **待** | N4 | `SHIFTED` (`タイ`) | Step + temple key = wait (`期待` *kitai*, `待つ` *matsu*) |
+| **寺** | **ジ → トク** | `牜` (Cow) | **特** | N4 | `SHIFTED` (`トク`) | Special sacrificial ox + key = special (`特別` *tokubetsu*) |
+| **工** | **コウ** (*kō*) | `力` (Power) | **功** | N1 | `EXACT` (`コウ`) | Work + power = merit, achievement (`成功` *seikō*) |
+| **工** | **コウ** (*kō*) | `攵` (Strike) | **攻** | N1 | `EXACT` (`コウ`) | Work + strike = attack (`攻撃` *kōgeki*) |
+| **工** | **コウ** (*kō*) | `糸` (Thread) | **紅** | N2 | `EXACT` (`コウ`) | Silk thread + *kō* = crimson (`紅葉` *kōyō*) |
+| **工** | **コウ → クウ** | `穴` (Cave) | **空** | N5 | `SHIFTED` (`クウ`) | Cave/hollow + craft = empty, sky (`空港` *kūkō*) |
+| **可** | **カ** (*ka*) | `氵` (Water) | **河** | N2 | `EXACT` (`カ`) | Water + *ka* = large river (`河川` *kasen*) |
+| **可** | **カ** (*ka*) | `亻` (Person) | **何** | N5 | `EXACT` (`カ`) | Person + *ka* = what (`幾何` *kika*, `何` *nani*) |
+| **可** | **カ** (*ka*) | `艹` (Plant) | **荷** | N3 | `EXACT` (`カ`) | Plant basket + *ka* = cargo, luggage (`荷物` *nimotsu*) |
+| **可** | **カ** (*ka*) | `哥+欠` (Sing) | **歌** | N4 | `EXACT` (`カ`) | Open mouth + *ka* = song (`歌手` *kashu*) |
+| **反** | **ハン** (*han*) | `土` (Earth) | **坂** | N3 | `EXACT` (`ハン`) | Earth + *han* = slope, hill (`急坂` *kyūhan*, `坂` *saka*) |
+| **反** | **ハン** (*han*) | `木` (Wood) | **板** | N2 | `EXACT` (`ハン/バン`) | Wood + *han* = board, plank (`黒板` *kokuban*) |
+| **反** | **ハン** (*han*) | `片` (Slice) | **版** | N2 | `EXACT` (`ハン`) | Slice + *han* = printing edition (`出版` *shuppan*) |
+| **反** | **ハン** (*han*) | `飠` (Food) | **飯** | N4 | `EXACT` (`ハン`) | Food + *han* = cooked rice/meal (`ご飯` *gohan*) |
+| **反** | **ハン → ヘン** | `辶` (Walk) | **返** | N4 | `SHIFTED` (`ヘン`) | Walk + turn back = return (`返事` *henji*, `返す` *kaesu*) |
+
+---
+
+### 8.4 Pillar 3: Contextual Reading Patterns (*On'yomi* vs. *Kun'yomi* Decoder)
+
+Rather than testing isolated kanji with 6 disconnected readings, the course trains a **5-Rule Orthographic Reading Decoder** directly inside real high-frequency words and short sentences:
+
+#### 1. The 5 Deterministic Reading Selection Rules
+
+| Rule ID | Visual Trigger Pattern | Default Reading System | Authentic Word Examples | Pedagogical Explanation (EN / ID) |
+| :--- | :--- | :--- | :--- | :--- |
+| **R1: Okurigana Anchor** | Kanji + trailing Hiragana inflection (`漢字 + 送り仮名`) | **Kun'yomi** (~95% of cases) | `食べる` (*taberu*), `大きい` (*ōkii*), `晴れる` (*hareru*), `持つ` (*motsu*) | Trailing hiragana marks native Japanese verb/adjective endings, anchoring the stem to its *Kun'yomi*. |
+| **R2: Standalone Noun** | Single Kanji bounded by particles/spaces (`山が`, `寺へ`) | **Kun'yomi** (Default, with high-freq exceptions) | `山` (*yama*), `川` (*kawa*), `木` (*ki*), `寺` (*tera*), `時間` vs `時` (*toki*) | Standalone concrete nouns use native Japanese words (*Kun'yomi*). *Explicit Exceptions*: `本` (*hon*), `駅` (*eki*), `肉` (*niku*), `線` (*sen*). |
+| **R3: 2+ Kanji Jukugo** | Two or more adjacent Kanji (`漢字 + 漢字`) | **On'yomi** (~85% of compounds) | `大学` (*daigaku*), `火山` (*kazan*), `時間` (*jikan*), `清潔` (*seiketsu*), `精神` (*seishin*) | Compound Sino-Japanese vocabulary pairs *On'yomi* readings—where *Keisei* sound keys (`青→セイ`, `寺→ジ`) shine directly. |
+| **R4: Affix & Counter Triggers** | Numbers + Counter (`〜本`), Prefixes (`不・無・新`), Suffixes (`〜的・〜性・〜化`) | **On'yomi + Morphophonemic Rules** | `一本` (*ippon*), `三本` (*sanbon*), `不安定` (*fuantei*), `科学的` (*kagakuteki*) | Counters and derivational affixes force *On'yomi* and trigger predictable *Rendaku* (voicing) or *Sokuonbin* (`っ`) consonant assimilation. |
+| **R5: Exception Guard** | Mixed Kun+On (*Yutō-yomi*), On+Kun (*Jūbako-yomi*), & *Jukujikun* | **Lexicalized Unit (Whole-Word)** | **Jukujikun**: `今日` (*kyō*), `大人` (*otona*), `明日` (*ashita*); **Jūbako**: `本箱` (*honbako*), `番組` (*bangumi*); **Yutō**: `夕刊` (*yūkan*), `荷物` (*nimotsu*) | Marked with an explicit **"Pengecualian Utuh / Whole-Word Exception"** seal so learners recognize whole-word idioms immediately without doubting Rules R1–R4. |
+
+#### 2. Contextual Contrasts Built Into Every Module
+Each kanji is practiced via **Minimal Contrast Pairs** showing the same character switching cleanly between Kun'yomi and On'yomi:
+* `山`: `山に登る` (**やま** — R2 Standalone) vs. `火山` (**かざん** — R3 Jukugo)
+* `晴`: `明日は晴れる` (**は**れる — R1 Okurigana) vs. `晴天` (**せいてん** — R3 Jukugo, unlocked by `青 [セイ]`)
+* `持`: `傘を持つ` (**も**つ — R1 Okurigana) vs. `維持する` (**いじ** — R3 Jukugo, unlocked by `寺 [ジ]`)
+
+---
+
+### 8.5 Pillar 4: Reusable Stroke-Order (*Hitsujun*) Habits & Component Templates
+
+#### 1. The 5 Universal *Hitsujun* Spatial Habits
+To connect directly to `strokeValidator.ts` and KanjiVG trajectories in `joyoVectors.json`, stroke order is taught as **5 transferable spatial habits**:
+
+| Habit # | Japanese Rule | Operational Rule | Canonical Examples | Key Exception / Guardrail |
+| :---: | :--- | :--- | :--- | :--- |
+| **H1** | **上から下へ** (Top → Bottom) | Draw upper strata completely before lower strata. | `三`, `言`, `青`, `音` | Never skip down to a lower shelf early. |
+| **H2** | **左から右へ** (Left → Right) | Draw the left component (*Hen*) completely before the right component (*Tsukuri*). | `川`, `休`, `時`, `清` | Even when the right side is larger, finish the *Hen* first. |
+| **H3** | **横が先、縦が後** (Horizontal → Vertical Crossing) | On perpendicular intersections, draw horizontal strokes before the piercing vertical stroke. | `十`, `木`, `工`, `古` | **Box/Field Exception**: In `田` and `王`, draw horizontal-top, vertical-spine, then remaining horizontals (`土` follows H3: H→V→H; `田` draws frame → center vertical → center horizontal → bottom close). |
+| **H4** | **外枠を先に、中身を入れ、最後に閉じる** (Outside → Inside → Close Bottom) | Draw Left vertical, Top+Right bent corner, fill interior, then seal bottom horizontal **last**. | `日`, `月`, `明`, `国`, `問` | Leaving the bottom lid open until the interior is filled preserves balanced proportions. |
+| **H5** | **中心から左右 / 繞は最後** (Center First; *Nyou* Road Last) | On symmetric trident forms, draw the center spine before left/right wings. For *Nyou* wraps (`辶`, `廴`), draw the inner component first and the wrap **last**. | Center-first: `水`, `小`; *Nyou*-last: `道`, `返`, `建` | Exception: `山` starts with the center vertical, then bottom-left-to-right L-turn, then right vertical. |
+
+#### 2. The 10 Reusable Component Motor Templates
+Once a learner passes a **Component Template Drill** on the 60 FPS KanjiVG canvas (`KanjiCanvasView`), that component's stroke pattern is marked `TEMPLATE_MASTERED` and displayed as a single visual chunk during full-kanji writing:
+
+| Template | Strokes | Canonical Vector Habit | Unlocked Across Jōyō Kanji (Examples) |
+| :---: | :---: | :--- | :--- |
+| **`氵` (Sanzui / Water)** | 3 | Dot → Dot → Upward flick (*Hane*) [H1] | `清`, `河`, `海`, `池`, `泳`, `洗`, `消` (100+ kanji) |
+| **`亻` (Ninben / Person)** | 2 | Left-fall diagonal (*Harai*) → Vertical down [H2] | `休`, `侍`, `何`, `体`, `作`, `住`, `借` (90+ kanji) |
+| **`扌` (Tehen / Hand)** | 3 | Horizontal → Vertical-hook → Upward flick [H3] | `持`, `指`, `押`, `打`, `投`, `拾`, `探` (80+ kanji) |
+| **`言` (Gonben / Speech)** | 7 | Top dot → Long horizontal → 2 short horizontals → `口` (L, T+R, Close) [H1+H4] | `請`, `語`, `話`, `読`, `記`, `試`, `説` (70+ kanji) |
+| **`糸` (Itohen / Silk Thread)** | 6 | Turn-hook → Turn-hook → Dot → Vertical → Left-dot → Right-dot [H1+H5] | `紅`, `経`, `約`, `絵`, `紙`, `終`, `練` (65+ kanji) |
+| **`辶` (Shinnyō / Road)** | 3 | **Drawn LAST** (H5): Dot → Zigzag S-curve → Sweeping right-fall base | `返`, `道`, `近`, `週`, `送`, `通`, `進` (65+ kanji) |
+| **`木` (Kihen / Tree)** | 4 | Horizontal → Vertical → Left-fall → Right-fall (or short dot in *Hen* position) [H3+H5] | `林`, `森`, `休`, `板`, `本`, `校`, `村` (120+ kanji) |
+| **`日` (Hihen / Sun)** | 4 | Left vertical → Top+Right bend → Middle bar → Bottom close [H4] | `明`, `晴`, `時`, `早`, `春`, `書`, `暗` (80+ kanji) |
+| **`口` (Kuchihen / Mouth)** | 3 | Left vertical → Top+Right bend → Bottom close [H4] | `品`, `和`, `味`, `問`, `名`, `右`, `古` (140+ kanji) |
+| **`心 / 忄` (Kokoro / Heart)** | 4 / 3 | `心`: Left dot → Curved hook → Center dot → Right dot; `忄` (*Risshinben*): Left dot → Right dot → Center vertical (H5!) | `思`, `念`, `感`, `忙`, `快`, `情`, `性` (95+ kanji) |
+
+---
+
+### 8.6 Course Phases, 5-Stage Interactive Learning Loop & LinguaMastery Integration
+
+#### 1. Course Curriculum Architecture (Phases 0–4 Across JLPT N5–N1)
+
+| Course Phase | Title (EN / ID) | Core Scope | Target JLPT Alignment | Exit Gate |
+| :--- | :--- | :--- | :---: | :--- |
+| **Phase 0** | **5 Stroke Habits & Component Grammar** / *5 Kebiasaan Goresan & Tata Letak Radikal* | H1–H5 habits + 7 spatial slots (*Hen, Tsukuri, Kanmuri, Ashi, Tare, Nyou, Kamae*) + 10 core component motor templates. | Prerequisite (Day 1–2) | Pass 5 component templates (`氵, 亻, 扌, 日, 口`) at $\ge 80\%$ geometry compliance. |
+| **Phase 1** | **LEGO Building Blocks & Visual Ideographs** / *Blok LEGO Radikal & Kanji Visual* | Top 100 Band A/B primitives + *Shōkei*, *Shiji*, and *Kaii* chains (`木→林→森`, `休`, `明`, `男`, `好`). | N5 Core + Structural Previews | Assemble & write 15 foundational *Shōkei/Kaii* kanji with bilingual mnemonics. |
+| **Phase 2** | **Keisei-moji Sound Families** / *Keluarga Bunyi Keisei-moji* | 65 high-yield *Onpu* sound keys grouped by JLPT tier (e.g., `寺→時/持`, `可→何/荷/歌`, `青→清/晴/精/請`, `工→空/紅/功/攻`). | N5 $\rightarrow$ N1 (Level-filtered) | Decode $\ge 85\%$ On'yomi predictions on unseen family siblings in target tier. |
+| **Phase 3** | **Contextual Reading Decoder (*Kun vs On*)** | Rules R1–R4 applied inside authentic Japanese word pairs & sentence cloze cards (never isolated reading tables). | N5 $\rightarrow$ N2 | $\ge 85\%$ accuracy selecting *Kun'yomi* vs *On'yomi* across 20 contextual word contrasts. |
+| **Phase 4** | **Phonetic Shifts, *Jukujikun* & N2/N1 Synthesis** | Irregulars (`今日`, `大人`, `明日`), *Rendaku/Sokuonbin*, *SHIFTED* phonetic cousins (`待/特`, `返`, `空`), and Band D formal compounds. | N3 $\rightarrow$ N1 | Master target tier's *Keisei* families + exception cards in FSRS `review` state. |
+
+#### 2. The 5-Stage Interactive Learning Loop (`Pattern Discovery` $\rightarrow$ `SRS Lock-in`)
+
+```mermaid
+flowchart LR
+    S1["1. Pattern Discovery<br/>(Bedah Makna & Bunyi)"] --> S2["2. Component & Phonetic Drill<br/>(Rakit Blok LEGO & Kunci Suara)"]
+    S2 --> S3["3. Guided Stroke Writing<br/>(Kanvas 5 Kebiasaan Hitsujun)"]
+    S3 --> S4["4. Contextual Word Application<br/>(Dekoder Kun vs On dalam Kata)"]
+    S4 --> S5["5. SRS Lock-in<br/>(Jadwal FSRS Radikal & Kata)"]
+```
+
+1. **Stage 1 — Pattern Discovery**: Displays the Bipartite Type Block (`Semantic Ifu` in Vermilion + `Phonetic Onpu` in Sumi), *Rikusho* classification badge, and bilingual mnemonic.
+2. **Stage 2 — Component & Phonetic Drill**: Interactive assembly / prediction micro-task:
+   * For *Kaii/Shōkei*: Assemble the missing LEGO block (`? + 木 = 休` → select `亻`).
+   * For *Keisei*: Predict the compound's *On'yomi* from its sound key (`日 + 青` → predict `セイ` + *Clear Sky*) before revealing the answer.
+3. **Stage 3 — Guided Stroke Writing**: Opens the existing 60 FPS `KanjiCanvasView` vector canvas (`joyoVectors.json` + `strokeValidator.ts`), highlighting which **Reusable Template** (`氵`, `言`, `辶`) and **Habit (H1–H5)** apply to the active stroke.
+4. **Stage 4 — Contextual Word Application**: Learner reads 2–3 real high-frequency words (`晴れる` vs `晴天`, `持つ` vs `維持`) and identifies *Kun'yomi* (Rule R1/R2) vs *On'yomi* (Rule R3/R4) with `FuriganaContext` ruby support and Web Speech API (`ja-JP`) audio.
+5. **Stage 5 — SRS Lock-in**: Commits up to 3 linked card archetypes to the FSRS queue (`server/src/algorithms/srs.ts` / static local queue):
+   * `RADICAL_COMPONENT` card (if not yet graduated),
+   * `PHONETIC_KEY` card (`青 → セイ`, if *Keisei*),
+   * `CONTEXTUAL_WORD` card (`晴天 [せいてん]` / `晴れる [はれる]`).
+   * **Sibling Interference Guard**: Cards sharing the same `phoneticFamilyId` introduced in the same session receive staggered `dueDate` fuzz offsets (`+4h` / `+1d`) so learners don't confuse `晴` and `清` on the exact same first review minute.
+
+#### 3. Integration Map Across Existing LinguaMastery Modules
+* **`KanjiCanvasView.tsx`**: Adds a clean top-bar sub-mode switch inside the Japanese Kanji tab: **`Kursus Pola (Pattern Course)`** alongside **`Katalog 2.136 Jōyō (Catalog)`**. Reuses the exact `ensureVectorsLoaded()`, `validateDrawnStroke()`, `Hitsujun` animator, and `joyoCatalogData.json` without duplicating canvas logic.
+* **`CurriculumView.tsx`**: Extends Stage 3 of the 6-Stage Japanese Progressive Roadmap (`DYNAMIC_ROADMAPS.jlpt_n5`–`jlpt_n1`) with direct launch links into the active level's Pattern Course Phase (`lessonType: 'kanji_pattern'`, preserving existing `kana_a_h` and `kanji_n5_01_nichi` completion IDs in `user_lesson_completions`).
+* **`SRSReviewerView.tsx` & `shared/types.ts`**: Extends `SRSItem.itemType` with `'radical' | 'phonetic_family'` alongside `'kanji' | 'vocab' | 'grammar'`. Card backs display a collapsible **"Petunjuk Pola (Pattern Breakdown)"** strip showing `[Ifu + Onpu]` and the Reading Rule (`R1`–`R5`).
+* **`nextStepEngine.ts` (`DashboardView`)**: When `activeTrack` is `jlpt_*` and Kana literacy (`kana_a_h`) is completed, `CURRICULUM_NEXT_LESSON` can recommend the next uncompleted Pattern Kanji module (`Phase 0/1/2`) seamlessly inside the single Hero Card without adding extra dashboard cards.
+* **Strict Track & Level Isolation**:
+  * Pattern Kanji Course is **100% unmounted** on `ielts_academic` and `ielts_general`.
+  * Selecting `jlpt_n5` filters all Pattern drills and FSRS provisioning strictly to N5 targets; higher-tier *Keisei* siblings (`清 [N2]`, `請 [N1]`) inside a Sound-Family Constellation display a dimmed `Pratinjau N2/N1` lock badge unless the learner switches to that level or toggles *"Tampilkan Pratinjau Keluarga Bunyi (Show Extended Family Previews)"* (off by default to protect level isolation).
+* **Bilingual Parity & Static Cloudflare Pages**: All UI strings resolve via `t('kanji_pattern.*')`; all course data lives in `client/src/data/kanjiPatternCatalog.json` with `localStorage` persistence fallback.
+
+---
+
+### 8.7 Data Entities, TypeScript Contracts & Realistic Seed Specification
+
+#### 1. TypeScript Contracts (Extending `shared/types.ts`)
+
+```typescript
+export type RikushoCategory = 'SHOKEI' | 'SHIJI' | 'KAII' | 'KEISEI' | 'OTHER';
+export type BushuPosition =
+  | 'HEN'
+  | 'TSUKURI'
+  | 'KANMURI'
+  | 'ASHI'
+  | 'TARE'
+  | 'NYOU'
+  | 'KAMAE'
+  | 'ISOLATED';
+
+export type PhoneticReliability = 'EXACT' | 'SHIFTED' | 'KANYO_MULTI';
+export type StrokeHabitCode = 'H1_TOP_BOTTOM' | 'H2_LEFT_RIGHT' | 'H3_H_BEFORE_V' | 'H4_OUTSIDE_CLOSE' | 'H5_CENTER_OR_NYOU_LAST';
+export type ReadingRuleCode = 'R1_OKURIGANA_KUN' | 'R2_STANDALONE_KUN' | 'R3_JUKUGO_ON' | 'R4_AFFIX_COUNTER_ON' | 'R5_EXCEPTION';
+
+export interface KanjiComponentPrimitive {
+  id: string; // e.g., 'comp_sanzui_85'
+  glyph: string; // '氵' (canonical radical form)
+  baseFormGlyph?: string; // '水'
+  kangxiNumber?: number; // 85
+  japaneseName: string; // 'さんずい (三水)'
+  band: 'BAND_A' | 'BAND_B' | 'BAND_C' | 'BAND_D';
+  typicalPositions: BushuPosition[];
+  strokeCount: number; // 3
+  strokeHabit: StrokeHabitCode;
+  isMotorTemplate: boolean;
+  meaningEn: string;
+  meaningId: string;
+  mnemonicEn: string;
+  mnemonicId: string;
+}
+
+export interface PhoneticFamilyMember {
+  character: string;
+  jlptLevel: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+  semanticComponentId: string; // e.g., 'comp_sanzui_85'
+  semanticPosition: BushuPosition;
+  expectedOnYomi: string[]; // ['セイ', 'ショウ']
+  reliability: PhoneticReliability;
+  reliabilityNoteEn?: string;
+  reliabilityNoteId?: string;
+  anchorWords: {
+    word: string; // '清潔'
+    reading: string; // 'せいけつ'
+    readingRule: ReadingRuleCode;
+    meaningEn: string;
+    meaningId: string;
+  }[];
+}
+
+export interface PhoneticFamilyGroup {
+  id: string; // 'fam_sei_青'
+  phoneticGlyph: string; // '青'
+  canonicalOnYomi: string; // 'セイ'
+  componentId: string; // 'comp_ao_174'
+  coreMeaningEn: string;
+  coreMeaningId: string;
+  members: PhoneticFamilyMember[];
+}
+
+export interface PatternKanjiMeta {
+  character: string;
+  rikusho: RikushoCategory;
+  spatialLayout: string; // e.g., 'LEFT_RIGHT' | 'TOP_BOTTOM' | 'ENCLOSURE' | 'SINGLE'
+  semanticComponentId: string; // Authentic Kangxi bushu ID
+  phoneticFamilyId?: string; // Present when rikusho === 'KEISEI'
+  subComponentIds: string[]; // Ordered visual LEGO parts
+  appliedHabits: StrokeHabitCode[];
+  reusedTemplateIds: string[]; // e.g., ['comp_sanzui_85']
+  mnemonicEn: string;
+  mnemonicId: string;
+  readingDecoders: {
+    surfaceWord: string;
+    reading: string;
+    rule: ReadingRuleCode;
+    readingType: 'KUN' | 'ON' | 'JUKUJIKUN';
+    explanationEn: string;
+    explanationId: string;
+  }[];
+}
+
+export interface PatternCourseProgress {
+  userId: string;
+  completedPhaseIds: string[];
+  masteredComponentIds: string[];
+  unlockedFamilyIds: string[];
+  completedTemplateIds: string[];
+  patternKanjiMastered: string[];
+  contextualQuizAccuracyPct: number;
+}
+```
+
+#### 2. Realistic Seed Content Specification (`kanjiPatternCatalog.json`)
+To satisfy domain completeness with zero token placeholders, the initial seed ships:
+1. **12 Anchor Components** spanning Bands A–C (`日`, `月`, `木`, `氵`, `亻`, `扌`, `言`, `糸`, `辶`, `口`, `心`, `艹`) with exact Kangxi numbers, Japanese *bushu* names, and bilingual ID/EN mnemonics.
+2. **5 Complete *Keisei-moji* Phonetic Families (22 Kanji)**:
+   * `fam_sei_青` (`青 [セイ]` → `清`, `晴`, `精`, `請`, `静`)
+   * `fam_ji_寺` (`寺 [ジ]` → `時`, `持`, `侍`, plus `SHIFTED` cousins `待 [タイ]`, `特 [トク]`)
+   * `fam_ko_工` (`工 [コウ]` → `功`, `攻`, `紅`, plus `SHIFTED` cousin `空 [クウ]`)
+   * `fam_ka_可` (`可 [カ]` → `河`, `何`, `荷`, `歌`)
+   * `fam_han_反` (`反 [ハン]` → `坂`, `板`, `版`, `飯`, plus `SHIFTED` cousin `返 [ヘン]`)
+3. **5 LEGO *Kaii/Shōkei* Synthesis Chains**: `木 → 林 → 森`, `亻 + 木 = 休`, `日 + 月 = 明`, `女 + 子 = 好`, `田 + 力 = 男`.
+4. **8 Contextual Reading Decoder Drills**: Covering Rules `R1`–`R5`, including minimal pairs (`山` vs `火山`, `晴れる` vs `晴天`, `持つ` vs `維持`) and explicit `R5` *Jukujikun* / mixed-reading traps (`今日 きょう`, `大人 おとな`, `荷物 にもつ`).
+
+---
+
+### 8.8 Complete Bilingual Localization Dictionary (`LanguageContext.tsx` Keys)
+
+All Pattern-Based Kanji Course UI text MUST use `t('key')` from `useLanguage()` with zero English leakage in `id` mode:
+
+| Key | Indonesian (`id`) | English (`en`) |
+| :--- | :--- | :--- |
+| `kanji_pattern.course_title` | Kursus Kanji Berbasis Pola | Pattern-Based Kanji Course |
+| `kanji_pattern.course_subtitle` | Pelajari 220 komponen inti, keluarga bunyi Keisei-moji, dan 5 kebiasaan goresan. | Master 220 core components, Keisei-moji sound families, and 5 stroke habits. |
+| `kanji_pattern.mode_pattern` | Kursus Pola (Rekomendasi) | Pattern Course (Guided) |
+| `kanji_pattern.mode_catalog` | Katalog 2.136 Jōyō | 2,136 Jōyō Catalog |
+| `kanji_pattern.phase_0` | Fase 0: 5 Kebiasaan Goresan | Phase 0: 5 Stroke Habits |
+| `kanji_pattern.phase_1` | Fase 1: Blok LEGO Radikal | Phase 1: LEGO Radical Blocks |
+| `kanji_pattern.phase_2` | Fase 2: Keluarga Bunyi Keisei | Phase 2: Keisei Sound Families |
+| `kanji_pattern.phase_3` | Fase 3: Dekoder Bacaan Kontekstual | Phase 3: Contextual Reading Decoder |
+| `kanji_pattern.phase_4` | Fase 4: Pergeseran & Pengecualian | Phase 4: Phonetic Shifts & Irregulars |
+| `kanji_pattern.semantic_slot` | Radikal Makna (意符) | Meaning Radical (意符) |
+| `kanji_pattern.phonetic_slot` | Kunci Bunyi (音符) | Sound Key (音符) |
+| `kanji_pattern.reliability_exact` | Bunyi Tepat | Exact Sound Match |
+| `kanji_pattern.reliability_shifted` | Pergeseran Bunyi | Phonetic Shift |
+| `kanji_pattern.reliability_multi` | Multi-Lapisan On'yomi | Multi-Layer On'yomi |
+| `kanji_pattern.rule_okurigana` | Okurigana → Kun'yomi | Okurigana → Kun'yomi |
+| `kanji_pattern.rule_standalone` | Kata Tunggal → Kun'yomi | Standalone → Kun'yomi |
+| `kanji_pattern.rule_jukugo` | Majemuk Kanji → On'yomi | Kanji Compound → On'yomi |
+| `kanji_pattern.rule_exception` | Pengecualian Utuh (Jukujikun) | Whole-Word Exception |
+| `kanji_pattern.loop_discover` | 1. Bedah Pola | 1. Pattern Discovery |
+| `kanji_pattern.loop_drill` | 2. Rakit & Tebak Bunyi | 2. Component & Sound Drill |
+| `kanji_pattern.loop_write` | 3. Tulis 5 Kebiasaan | 3. Guided Stroke Writing |
+| `kanji_pattern.loop_context` | 4. Terapkan di Kata | 4. Contextual Application |
+| `kanji_pattern.loop_srs` | 5. Kunci FSRS | 5. FSRS Lock-in |
+| `kanji_pattern.preview_badge` | Pratinjau Struktur ({level}) | Structure Preview ({level}) |
+| `kanji_pattern.template_mastered` | Pola Goresan Komponen Dikuasai | Component Stroke Template Mastered |
+
+---
 *End of Domain Blueprint.*

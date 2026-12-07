@@ -1795,4 +1795,139 @@ To guarantee effortless handwriting and composition on `360px × 800px` mobile v
   * **When** navigating all 10 scenarios (N5–N1) across Mode A and Mode B, including rubric breakdowns, register badges, phrase bank categories, and TTS notices,
   * **Then** 100% of UI chrome, instructions, and diagnostic tips render in natural Indonesian (`Ragam Kasual`, `Ragam Sopan`, `Ragam Formal & Kehormatan`, `Tanda baca terisi otomatis`, `Putar Suara Kalimat Utuh`) with zero stray English UI strings and zero generic AI SaaS clichés.
 
+---
+
+## 9. Comprehensive Pattern-Based Kanji Course — Workflows, Screens & Acceptance Criteria
+
+### 9.1 End-to-End Pattern-Based Kanji Learning Flowchart
+
+```mermaid
+flowchart TD
+    Entry(["Learner Opens Kanji Studio / Curriculum Stage 3"]) --> ModeCheck{"Track Guard:<br/>activeTrack starts with jlpt_?"}
+    ModeCheck -->|No: IELTS| HidePattern["Unmount Pattern Course<br/>Show IELTS Track Only"]
+    ModeCheck -->|Yes: JLPT N5-N1| PhaseRail["Load Phase Rail (Phases 0-4)<br/>Filter Target Tier (Zero N5 Fallback)"]
+
+    PhaseRail --> Stage1["Stage 1: Pattern Discovery<br/>Bipartite Block (Ifu Vermilion + Onpu Sumi)"]
+    Stage1 --> Stage2{"Stage 2: Micro-Drill"}
+    Stage2 -->|Kaii / Shokei| LegoAssemble["Assemble LEGO Components<br/>e.g. 亻 + 木 = 休"]
+    Stage2 -->|Keisei-moji| SoundPredict["Predict On'yomi from Sound Key<br/>e.g. 日 + 青 = セイ (Exact vs Shifted)"]
+
+    LegoAssemble --> Stage3
+    SoundPredict --> Stage3
+
+    Stage3["Stage 3: Guided Stroke Writing<br/>KanjiCanvasView (5 Habits H1-H5 + Template Highlight)"] --> Validate["strokeValidator.ts (60 FPS)<br/>+ 180ms Hitsujun Demo"]
+    Validate -->|Score < 80%| RetryStroke["Corrective Hint + Habit Reminder<br/>(e.g. H5: Draw 辶 Last)"]
+    RetryStroke --> Validate
+    Validate -->|Score >= 80%| Stage4
+
+    Stage4["Stage 4: Contextual Word Application<br/>Select Kun (Okurigana/Standalone) vs On (Jukugo)<br/>+ Jukujikun Edge Guard"] --> Stage5
+
+    Stage5["Stage 5: FSRS Lock-in<br/>Commit Component + Sound Key + Word Cards<br/>(Sibling Interference Fuzz +4h/+1d)"] --> UnlockFamily["Unlock Next Family Member<br/>Update Pattern Progress & Curriculum Sync"]
+```
+
+---
+
+### 9.2 Screen Blueprint: *Jigen Katsuji-dai* Pattern Kanji Studio (`KanjiCanvasView` Sub-Mode & `CurriculumView` Integration)
+
+* **Primary User Question Answered**: *"How does this kanji split into meaning + sound, what stroke habit draws it, and how do I read it inside a real word?"*
+* **Anti-Generic Layout (Rejecting the 12-Card Dashboard Grid)**:
+  * Built inside `KanjiCanvasView` (`activeView === 'kanji'`) via a clean two-pill mode switch at the top of the Kanji view (`Kursus Pola` | `Katalog 2.136 Jōyō`), keeping existing `HIRAGANA` / `KATAKANA` tabs untouched.
+  * **1. Phase & Level Control Strip (Top)**:
+    * Five compact phase tabs (`Fase 0: 5 Kebiasaan`, `Fase 1: Blok LEGO`, `Fase 2: Keluarga Bunyi`, `Fase 3: Dekoder Bacaan`, `Fase 4: Pergeseran & Pengecualian`).
+    * Strict active JLPT tier pill (`JLPT N5`–`JLPT N1` synced with `activeTrack`), plus optional toggle *"Tampilkan Pratinjau Keluarga Bunyi"* (OFF by default).
+  * **2. The Specimen Assembly Bench (Left/Center Primary Canvas)**:
+    * **Bipartite Type Block**: Displays the active kanji at `72px` (`Noto Serif JP`) split visually into its **Semantic Radical (*Ifu*)** in Vermilion (`#C23B2B`) and **Phonetic Key (*Onpu*)** in Sumi (`#1C1917` / `#E7E5E4`), labeled with exact structural position (`Hen`, `Tsukuri`, `Kanmuri`, `Ashi`, `Tare`, `Nyou`, `Kamae`).
+    * **5-Stage Loop Stepper**: Inline sequential rail (`1. Bedah Pola` → `2. Rakit/Tebak` → `3. Tulis` → `4. Konteks` → `5. Kunci FSRS`) guiding the learner through one focused task at a time without leaving the screen.
+    * In Stage 3 (`Tulis`), the Specimen Bench mounts the existing `KanjiCanvasView` HTML5 vector canvas (`joyoVectors.json` + `strokeValidator.ts`) with a **Habit Badge** (e.g., `H5: Gambar 辶 Terakhir`) and **Template Tag** (`Template 氵 Dikuasai` when unlocked).
+  * **3. Sound-Family Resonance Ledger (Right Rail on Desktop / Collapsible Drawer Below on Mobile)**:
+    * When viewing a *Keisei-moji* character (e.g., `晴`), displays its Sound Key header (`青 • セイ`) and sibling ledger rows (`清`, `晴`, `精`, `請`, `静`) with reliability pills (`Bunyi Tepat`, `Multi-Lapisan`, `Pergeseran Bunyi`) and JLPT level locks (`N5`–`N1`).
+    * When viewing a non-*Keisei* character (`休`, `日`, `山`), displays its *Rikusho* classification (`Kaii-moji` / `Shōkei-moji`) and LEGO chain (`木 → 林 → 森`) instead of forcing a nonexistent sound family.
+* **Integration Touchpoints Across Existing Screens**:
+  * **Screen 1 (`DashboardView` + `nextStepEngine.ts`)**: After Kana completion (`kana_a_h`), `computeNextRecommendedStep` resolves uncompleted Pattern Kanji Phase modules into the single primary Hero Card (`CURRICULUM_NEXT_LESSON`) without adding extra grid cards.
+  * **Screen 2 (`CurriculumView`)**: Stage 3 of the Japanese 6-Stage Roadmap (`DYNAMIC_ROADMAPS.jlpt_n5`–`n1`) offers a direct launch button into `KanjiCanvasView` in `pattern` mode, syncing completion with `user_lesson_completions` and `localStorage`.
+  * **Screen 3 (`SRSReviewerView`)**: Cards created by the Pattern Course carry `itemType: 'radical' | 'phonetic_family' | 'kanji' | 'vocab'`. Flipping a card reveals a compact **"Petunjuk Pola"** pill (`氵 [Air] + 青 [セイ] • R3 Majemuk`) and honors the global `FuriganaContext` toggle.
+* **5 Explicit States**:
+  * *Empty*: True 0% unstarted state (`0 / 220 Komponen`, `0 / 5 Kebiasaan`); displays Phase 0 starter card (`H1–H5` + `氵` 3-stroke template) with zero fake progress.
+  * *Loading*: Skeleton placeholders matching the Specimen Bench and 5-Stage Loop stepper height (zero layout shift).
+  * *Active*: Interactive 5-stage drill with live stroke validation, sound-family highlighting, and `FuriganaContext` ruby annotations.
+  * *Completed*: Phase exit gate met (`>= 80%` stroke/reading accuracy) → Vermilion `完` mastery stamp, FSRS cards queued toast, and unlock of next Phase/Family.
+  * *Error*: Offline or `/api/*` unreachable (e.g., Cloudflare Pages static deploy) → Transparently loads `kanjiPatternCatalog.json` + `joyoVectors.json` and persists progress to `localStorage` (`lingua_pattern_kanji_progress`).
+
+---
+
+### 9.3 Mobile 360px Ergonomics & Accessibility (`web-design-guidelines`)
+
+1. **Zero Horizontal Overflow (`scrollWidth <= 360px`)**: Phase tabs and Sound-Family sibling chips render in horizontally scrollable rails (`overflow-x-auto flex-nowrap`) with `min-w-0` containers.
+2. **Minimum `48 × 48px` Touch Targets**: All LEGO assembly tiles, *Kun/On* decoder buttons, Phase tabs, and canvas controls meet `min-h-[48px] min-w-[48px]`.
+3. **Canvas Touch Stability**: Stage 3 writing mounts a centered `280px × 280px` canvas with `touch-action: none` and `pb-24` clearance above the mobile bottom navigation bar.
+4. **Furigana Line Spacing**: All Japanese word cards and contextual sentences use `renderFurigana()` with `leading-[2.1]` so `<rt>` ruby text never clips against borders.
+
+---
+
+### 9.4 Acceptance Criteria (Given / When / Then — Scenarios 91–98)
+
+#### 4.39 Phase Progression, LEGO Component Unlock & Bilingual Mnemonics
+* **Scenario 91: Assembling LEGO Compounds Across Bilingual Modes (`id` / `en`)**
+  * **Given** a JLPT N5 learner opens `Kursus Pola` in `Phase 1: Blok LEGO Radikal`,
+  * **When** they complete components `亻` (Person) and `木` (Tree) and enter the assembly drill for `休`,
+  * **Then**:
+    1. Dragging/tapping `亻` into the `Hen` (left) slot and `木` into the `Tsukuri` (right) slot resolves `休` with a bilingual mnemonic matching the active `language` (`id` or `en`) and zero template placeholder prose.
+    2. Visual chain previews containing higher-tier kanji (`木 [N5] → 林 [N2] → 森 [N2]`) display explicit `Pratinjau Struktur (N2)` tags and do not inflate N5 completion counters.
+
+#### 4.40 *Keisei-moji* Phonetic Family Discovery & Reliability Classification
+* **Scenario 92: Sound-Key Prediction & Phonetic Shift Guardrail**
+  * **Given** a learner opens the `寺 [ジ]` phonetic family in `Phase 2`,
+  * **When** they inspect `時` (N5), `持` (N4), and `待` (N4),
+  * **Then**:
+    1. `時` and `持` display the `Bunyi Tepat (ジ)` (`EXACT`) badge contrasting their semantic radicals (`日` Sun vs `扌` Hand) against shared sound key `寺`.
+    2. `待` displays the `Pergeseran Bunyi (ジ → タイ)` (`SHIFTED`) warning badge so the learner does not falsely read `待` as `ジ`.
+
+#### 4.41 Contextual Reading Decoder (*Kun'yomi* vs *On'yomi*)
+* **Scenario 93: Orthographic Rule Selection Inside Real Words**
+  * **Given** a learner reaches Stage 4 (`Terapkan di Kata`) for `晴` or `山`,
+  * **When** presented with the contrast pair `明日は晴れる` vs `晴天`,
+  * **Then**:
+    1. Selecting *Kun'yomi* (`はれる`) for `晴れる` highlights Rule `R1` (*Okurigana → Kun'yomi*).
+    2. Selecting *On'yomi* (`せいてん`) for `晴天` highlights Rule `R3` (*Majemuk Kanji → On'yomi*) linked back to sound key `青 [セイ]`.
+
+#### 4.42 Reusable 5-Habit Stroke Order & Component Template Transfer
+* **Scenario 94: Mastering `氵` / `辶` Component Templates & Transferring to Full Kanji**
+  * **Given** a learner completes the `辶` (*Shinnyō*, 3 strokes) template in `Phase 0` and moves to `返` (`Phase 2/4`),
+  * **When** they attempt to draw `辶` *before* drawing the inner component `反`,
+  * **Then**:
+    1. `strokeValidator.ts` rejects the premature `辶` stroke against KanjiVG order and displays Habit `H5` guidance (*"Gambar bungkus 辶 terakhir setelah bagian dalam selesai"* / *"Draw 辶 wrap last after the inner component"*).
+    2. Drawing `反` (4 strokes) followed by `辶` (3 strokes) passes at `>= 80%` accuracy and credits template transfer.
+
+#### 4.43 Edge Cases: Non-*Keisei* Pictographs & Irregular *Jukujikun*
+* **Scenario 95: Correct Handling of *Shōkei-moji* & *Jukujikun* Traps**
+  * **Given** a learner inspects `山` (*Shōkei-moji*) or encounters `今日` (`きょう`) and `大人` (`おとな`) in `Phase 4`,
+  * **When** viewing their Specimen Ledger panels,
+  * **Then**:
+    1. `山` renders a `Shōkei-moji (Piktograf)` badge and omits any fake phonetic family drawer.
+    2. `今日` and `大人` display the `R5: Pengecualian Utuh (Jukujikun)` seal explaining why neither `R1` nor `R3` predicts `きょう`/`おとな`.
+
+#### 4.44 Integration with `CurriculumView`, `SRSReviewerView` & Static Cloudflare Pages Fallback
+* **Scenario 96: End-to-End Persistence Without Backend API**
+  * **Given** the app runs in static Cloudflare Pages mode (`/api/*` unavailable),
+  * **When** a learner completes `Phase 1` for `休` and commits cards in Stage 5 (`Kunci FSRS`),
+  * **Then**:
+    1. Progress persists in `localStorage` (`lingua_pattern_kanji_progress`) and updates `CurriculumView` Stage 3 and `nextStepEngine.ts`.
+    2. Opening `SRSReviewerView` surfaces the queued component/word cards with their collapsible Pattern Breakdown hint (`Ifu + Onpu`) and staggered sibling `dueDate` fuzz.
+
+#### 4.45 Strict Track Isolation, Furigana Toggle & Mobile 360px Ergonomics
+* **Scenario 97: Track Isolation & 360×800px Zero-Overflow Verification**
+  * **Given** viewport `360×800px`,
+  * **When** toggling global `ふりがな` inside `Kursus Pola` and then switching `activeTrack` to `ielts_academic`,
+  * **Then**:
+    1. `document.documentElement.scrollWidth <= 360`, all interactive controls are `>= 48×48px`, and `<rt>` ruby text renders without clipping (`leading-[2.1]`).
+    2. Switching to `ielts_academic` completely unmounts all Pattern Kanji UI and routes safely to the English track.
+
+#### 4.46 Complete Indonesian Localization (`id`) & Anti-Template Prose
+* **Scenario 98: 100% Indonesian UI Chrome & Authentic Mnemonics**
+  * **Given** `language === 'id'`,
+  * **When** navigating Phases 0–4, the Specimen Bench, Reliability Badges, Reading Rules `R1`–`R5`, and FSRS Pattern Hints,
+  * **Then** 100% of interface labels, explanations, and mnemonics render in natural Indonesian via `t('kanji_pattern.*')` with zero stray English strings and zero generic template sentences.
+
+
+
 
