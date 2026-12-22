@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { db } from '../db/database';
 import { calculateSRSReview } from '../algorithms/srs';
 import { PatternSrsQueueCardInput, RecallGrade, SRSItem } from '../types';
+import { recordUserStudyActivity } from '../utils/studyActivity';
 
 export const srsRouter = Router();
 
@@ -293,6 +294,8 @@ srsRouter.post('/review', (req: Request, res: Response) => {
     nowIso,
     srsItemId
   );
+
+  recordUserStudyActivity(row.user_id, new Date(nowIso));
 
   res.json({
     success: true,

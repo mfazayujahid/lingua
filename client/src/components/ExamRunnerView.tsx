@@ -6,8 +6,10 @@ import {
   fetchExamPackages,
   fetchExamPackageById,
   submitExamAttempt,
+  enqueueLocalWeakSrsItems,
   DEFAULT_EXAM_PACKAGES
 } from '../api';
+import { recordLocalStudyActivity } from '../utils/studyActivity';
 import { LevelCode, MasterExamPackageSummary } from '../../../shared/types';
 import { generateIeltsAcademicPackItems, generateJlptN5PackItems } from '../data/multiMockExamPacks';
 import {
@@ -583,6 +585,31 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       setResult(submissionResult);
       setShowFinishConfirmModal(false);
       setShowExitConfirmModal(false);
+
+      // Update daily streak and enqueue missed/weak questions locally for static/CF mode
+      if (!isAbandoned) {
+        const wrongItems = items.filter(it => {
+          const ans = answers[it.id];
+          return ans !== undefined && String(ans).trim() !== '' &&
+            stripFurigana(String(ans)) !== stripFurigana(String(it.correctAnswer || ''));
+        });
+        const weakToQueue = wrongItems.length > 0
+          ? wrongItems.slice(0, 10)
+          : items.filter(it => !answers[it.id] || String(answers[it.id]).trim() === '').slice(0, 3);
+        if (weakToQueue.length > 0) {
+          enqueueLocalWeakSrsItems(
+            weakToQueue.map(it => ({
+              prompt: stripFurigana(String(it.prompt || '')).slice(0, 220),
+              itemType: isJapaneseTrack ? 'vocab' : 'vocab',
+              referenceId: it.id,
+              meaning: String(it.correctAnswer || ''),
+              explanation: it.explanation || ''
+            })),
+            activeTrack || (isJapaneseTrack ? 'jlpt_n5' : 'ielts_academic')
+          );
+        }
+        recordLocalStudyActivity();
+      }
 
       // Record to multi-mock exam attempt store
       try {

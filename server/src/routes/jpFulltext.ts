@@ -11,6 +11,7 @@ import {
   JapaneseFulltextMode,
   JapaneseFulltextScenarioCompletion
 } from '../db/schema';
+import { recordUserStudyActivity } from '../utils/studyActivity';
 
 export const jpFulltextRouter = Router();
 
@@ -114,7 +115,7 @@ function parseOptionalNonNegInt(value: unknown, fieldName: string): { value: num
   return { value };
 }
 
-function syncPracticedKanjiToSrs(userId: string, practicedKanji: string[]): number {
+function syncPracticedKanjiToSrs(userId: string, practicedKanji: string[], isWeakAttempt = false): number {
   let updatedCount = 0;
   try {
     const userExists = db.prepare('SELECT id FROM users WHERE id = ?').get(userId);
@@ -137,13 +138,15 @@ function syncPracticedKanjiToSrs(userId: string, practicedKanji: string[]): numb
     const findExistingSrs = db.prepare(
       'SELECT id FROM srs_items WHERE user_id = ? AND prompt = ?'
     );
+    const dueDateExpr = isWeakAttempt ? `datetime('now')` : `datetime('now', '+1 day')`;
     const updateExistingSrs = db.prepare(`
       UPDATE srs_items
       SET repetitions = repetitions + 1,
-          interval_days = MAX(1, interval_days + 1),
-          stability = ROUND(stability + 0.5, 2),
+          interval_days = ${isWeakAttempt ? '0' : 'MAX(1, interval_days + 1)'},
+          stability = ${isWeakAttempt ? 'MAX(0.5, ROUND(stability - 0.25, 2))' : 'ROUND(stability + 0.5, 2)'},
           last_reviewed_at = datetime('now'),
-          due_date = datetime('now', '+1 day')
+          due_date = ${dueDateExpr},
+          state = ${isWeakAttempt ? "'relearning'" : "'review'"}
       WHERE id = ?
     `);
     const findJoyoKanji = db.prepare(
@@ -154,7 +157,7 @@ function syncPracticedKanjiToSrs(userId: string, practicedKanji: string[]): numb
         id, user_id, item_type, reference_id, prompt, back_content_json,
         state, step, interval_days, ease_factor, stability, difficulty,
         repetitions, lapses, due_date, last_reviewed_at
-      ) VALUES (?, ?, 'kanji', ?, ?, ?, 'review', 1, 1.0, 2.5, 1.5, 5.0, 1, 0, datetime('now', '+1 day'), datetime('now'))
+      ) VALUES (?, ?, 'kanji', ?, ?, ?, ${isWeakAttempt ? "'new'" : "'review'"}, ${isWeakAttempt ? 0 : 1}, ${isWeakAttempt ? 0 : 1.0}, 2.5, 1.5, 5.0, 1, ${isWeakAttempt ? 1 : 0}, ${dueDateExpr}, datetime('now'))
     `);
 
     const runSync = db.transaction((chars: string[]) => {
@@ -338,14 +341,14 @@ jpFulltextRouter.post('/attempt', (req: Request, res: Response) => {
 
     saveJapaneseFulltextAttempt(attemptRow);
 
-    // Refresh last_active_at for active user if present
+    // Update daily streak and last_active_at for active user
     try {
-      db.prepare(`UPDATE users SET last_active_at = datetime('now') WHERE id = ?`).run(resolvedUserId);
+      recordUserStudyActivity(resolvedUserId, new Date(nowIso));
     } catch {}
 
     const srsUpdatedCount =
       Array.isArray(practicedKanji) && practicedKanji.length > 0
-        ? syncPracticedKanjiToSrs(resolvedUserId, practicedKanji)
+        ? syncPracticedKanjiToSrs(resolvedUserId, practicedKanji, compositeScore < 60)
         : 0;
 
     const savedRecord = rowToAttemptRecord(attemptRow);

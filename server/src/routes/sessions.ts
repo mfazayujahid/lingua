@@ -3,6 +3,7 @@ import { db } from '../db/database';
 import { rawToIELTSAcademicReadingBand } from '../algorithms/ielts';
 import { evaluateJLPTResult } from '../algorithms/jlpt';
 import { stripFurigana } from '../../../shared/furigana';
+import { recordUserStudyActivity } from '../utils/studyActivity';
 
 export const sessionsRouter = Router();
 
@@ -98,6 +99,54 @@ sessionsRouter.post('/:sessionId/submit', (req: Request, res: Response) => {
         isCorrect,
         explanation: item.explanation
       });
+
+      // Enqueue missed/wrong answers as immediately due SRS items (deduplicated by user_id + prompt)
+      const existingSrs = db.prepare(
+        'SELECT id FROM srs_items WHERE user_id = ? AND prompt = ?'
+      ).get(session.user_id, item.prompt) as { id: string } | undefined;
+
+      const nextDueIso = isCorrect
+        ? new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+        : nowIso;
+      const backContent = JSON.stringify({
+        meaning: String(correctAnswer),
+        englishMeaning: String(correctAnswer),
+        explanation: item.explanation || '',
+        trackCode: session.track_code,
+        levelCode: session.level_code,
+        source: 'session_submit'
+      });
+
+      if (existingSrs) {
+        if (!isCorrect) {
+          db.prepare(`
+            UPDATE srs_items
+            SET due_date = ?, state = 'relearning', lapses = lapses + 1, back_content_json = ?
+            WHERE id = ?
+          `).run(nowIso, backContent, existingSrs.id);
+        }
+      } else {
+        const srsId = `srs_sess_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        const srsItemType = session.track_code === 'ielts' ? 'exam_question' : 'vocab';
+        db.prepare(`
+          INSERT INTO srs_items (
+            id, user_id, item_type, reference_id, prompt, back_content_json,
+            state, step, interval_days, ease_factor, stability, difficulty,
+            repetitions, lapses, due_date
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 2.5, 1.0, 5.0, 0, ?, ?)
+        `).run(
+          srsId,
+          session.user_id,
+          srsItemType,
+          itemId,
+          item.prompt,
+          backContent,
+          isCorrect ? 'review' : 'new',
+          isCorrect ? 1 : 0,
+          isCorrect ? 0 : 1,
+          nextDueIso
+        );
+      }
     }
   }
 
@@ -144,14 +193,13 @@ sessionsRouter.post('/:sessionId/submit', (req: Request, res: Response) => {
     `).run(session.user_id, detectedLessonId, nowIso, correctCount, totalQuestions, accuracyPct);
   }
 
-  // 2. Update user profile streak & activity
+  // 2. Update user profile streak & activity using calendar-day diff
+  recordUserStudyActivity(session.user_id, new Date(nowIso));
   db.prepare(`
     UPDATE users SET
-      last_active_at = ?,
-      streak_days = CASE WHEN streak_days < 1 THEN 1 ELSE streak_days END,
       baseline_score = CASE WHEN baseline_score = 0 THEN ? ELSE baseline_score END
     WHERE id = ?
-  `).run(nowIso, scaledScore > 0 ? scaledScore : 60, session.user_id);
+  `).run(scaledScore > 0 ? scaledScore : 60, session.user_id);
 
   // 3. Return full response with both score, correctCount, passed, and completion status
   res.json({

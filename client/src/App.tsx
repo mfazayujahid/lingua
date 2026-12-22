@@ -21,6 +21,7 @@ import { JLPTFullExamPackage } from './data/jlptMockBank';
 import { LegalDisclaimerModal } from './components/LegalDisclaimerModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { UserLearningGoal } from './utils/nextStepEngine';
+import { STUDY_ACTIVITY_UPDATED_EVENT } from './utils/studyActivity';
 import { Scale } from 'lucide-react';
 
 export const AppContent: React.FC = () => {
@@ -118,6 +119,15 @@ export const AppContent: React.FC = () => {
       loadDashboard();
     }
   }, [activeView]);
+
+  // Live refresh whenever any study action updates streak or SRS queue
+  useEffect(() => {
+    const handleActivityUpdate = () => {
+      loadDashboard();
+    };
+    window.addEventListener(STUDY_ACTIVITY_UPDATED_EVENT, handleActivityUpdate);
+    return () => window.removeEventListener(STUDY_ACTIVITY_UPDATED_EVENT, handleActivityUpdate);
+  }, []);
 
   const loadDashboard = async () => {
     try {

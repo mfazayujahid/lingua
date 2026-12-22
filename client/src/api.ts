@@ -23,6 +23,11 @@ import {
   PatternSrsQueueCardInput
 } from '../../shared/types';
 import { AUTHENTIC_WRITING_PROMPTS, analyzeEssayLocally } from './data/writingPromptsData';
+import {
+  getEffectiveLocalStreak,
+  recordLocalStudyActivity,
+  emitStudyActivityUpdated
+} from './utils/studyActivity';
 import staticDatabase from './data/staticDatabase.json';
 import joyoCatalogData from './data/joyoCatalogData.json';
 import { KANA_SEEDS } from './data/kanaSeeds';
@@ -259,10 +264,9 @@ export async function fetchDashboard(userId = 'user_001'): Promise<any> {
   localDashboard.totalLevelLessons = totalLessons;
   localDashboard.completedLessonIds = effectiveCompletedIds;
   localDashboard.patternProgress = localPatternProgress;
-  const localDuePatternCards = getDueLocalPatternSrsItems(userId);
-  if (localDuePatternCards.length > 0) {
-    localDashboard.srsDueCount = Math.max(localDashboard.srsDueCount || 0, localDuePatternCards.length);
-  }
+  const localDueItems = getDueLocalPatternSrsItems(userId, Date.now(), localTrack);
+  localDashboard.srsDueCount = localDueItems.length;
+  localDashboard.user.streakDays = getEffectiveLocalStreak();
   if (hasActivity) {
     localDashboard.hasActivity = true;
     localDashboard.completedLessonsCount = completedLessonsCount;
@@ -270,12 +274,10 @@ export async function fetchDashboard(userId = 'user_001'): Promise<any> {
       100,
       Math.round((completedLessonsCount / totalLessons) * 100)
     );
-    localDashboard.user.streakDays = Math.max(1, localDashboard.user.streakDays || 0);
   } else {
     localDashboard.hasActivity = false;
     localDashboard.completedLessonsCount = 0;
     localDashboard.progressPct = 0;
-    localDashboard.user.streakDays = 0;
   }
 
   localDashboard.recentSessions = trackExamAttempts.slice(0, 5).map((attempt) => ({
@@ -351,7 +353,10 @@ export async function fetchLesson(lessonId: string): Promise<any> {
   return { lesson: { id: lessonId, title: 'Practice Lesson', content: '' } };
 }
 
-export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: number; items: SRSItem[] }> {
+export async function fetchSRSQueue(
+  userId = 'user_001',
+  activeTrack?: LevelCode | string
+): Promise<{ count: number; items: SRSItem[] }> {
   try {
     const res = await apiFetch(`${BASE_URL}/srs/queue?userId=${userId}`);
     const ct = res.headers.get('content-type');
@@ -359,100 +364,11 @@ export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: numbe
   } catch (err) {
     console.warn('Backend unavailable, using static SRS queue', err);
   }
-  const localPatternDue = getDueLocalPatternSrsItems(userId);
-  const defaultItems: SRSItem[] = [
-    {
-      id: 'srs_001',
-      userId,
-      itemType: 'vocab',
-      referenceId: 'kana_a_h',
-      prompt: 'あ',
-      backContent: { reading: 'a', englishMeaning: 'Hiragana Syllable a', furigana: 'あ' },
-      state: 'review',
-      step: 1,
-      intervalDays: 1,
-      easeFactor: 2.5,
-      stability: 1.0,
-      difficulty: 0.3,
-      repetitions: 1,
-      lapses: 0,
-      dueDate: new Date().toISOString()
-    },
-    {
-      id: 'srs_002',
-      userId,
-      itemType: 'vocab',
-      referenceId: 'kana_i_h',
-      prompt: 'い',
-      backContent: { reading: 'i', englishMeaning: 'Hiragana Syllable i', furigana: 'い' },
-      state: 'review',
-      step: 1,
-      intervalDays: 1,
-      easeFactor: 2.5,
-      stability: 1.0,
-      difficulty: 0.3,
-      repetitions: 1,
-      lapses: 0,
-      dueDate: new Date().toISOString()
-    },
-    {
-      id: 'srs_003',
-      userId,
-      itemType: 'kanji',
-      referenceId: 'kanji_n5_ichi',
-      prompt: '一',
-      backContent: { reading: 'イチ, ひと', englishMeaning: 'One (1)', furigana: 'いち' },
-      state: 'review',
-      step: 1,
-      intervalDays: 1,
-      easeFactor: 2.5,
-      stability: 1.0,
-      difficulty: 0.3,
-      repetitions: 1,
-      lapses: 0,
-      dueDate: new Date().toISOString()
-    },
-    {
-      id: 'srs_004',
-      userId,
-      itemType: 'kanji',
-      referenceId: 'kanji_n5_ni',
-      prompt: '二',
-      backContent: { reading: 'ニ, ふた', englishMeaning: 'Two (2)', furigana: 'に' },
-      state: 'review',
-      step: 1,
-      intervalDays: 1,
-      easeFactor: 2.5,
-      stability: 1.0,
-      difficulty: 0.3,
-      repetitions: 1,
-      lapses: 0,
-      dueDate: new Date().toISOString()
-    },
-    {
-      id: 'srs_005',
-      userId,
-      itemType: 'kanji',
-      referenceId: 'kanji_n5_san',
-      prompt: '三',
-      backContent: { reading: 'サン, み', englishMeaning: 'Three (3)', furigana: 'さん' },
-      state: 'review',
-      step: 1,
-      intervalDays: 1,
-      easeFactor: 2.5,
-      stability: 1.0,
-      difficulty: 0.3,
-      repetitions: 1,
-      lapses: 0,
-      dueDate: new Date().toISOString()
-    }
-  ];
-  const seenKeys = new Set(localPatternDue.map((item) => `${item.itemType}::${item.prompt}`));
-  const mergedItems = [
-    ...localPatternDue,
-    ...defaultItems.filter((item) => !seenKeys.has(`${item.itemType}::${item.prompt}`))
-  ];
-  return { count: mergedItems.length, items: mergedItems };
+  const resolvedTrack = activeTrack || (() => {
+    try { return localStorage.getItem('lingua_active_track') || undefined; } catch { return undefined; }
+  })();
+  const localDue = getDueLocalPatternSrsItems(userId, Date.now(), resolvedTrack);
+  return { count: localDue.length, items: localDue };
 }
 
 export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): Promise<any> {
@@ -463,7 +379,11 @@ export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): 
       body: JSON.stringify({ srsItemId, grade })
     });
     const ct = res.headers.get('content-type');
-    if (res.ok && ct && ct.includes('application/json')) return await res.json();
+    if (res.ok && ct && ct.includes('application/json')) {
+      const data = await res.json();
+      recordLocalStudyActivity();
+      return data;
+    }
   } catch (err) {
     console.warn('Backend unavailable, recording SRS review locally', err);
   }
@@ -480,6 +400,7 @@ export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): 
         repetitions: (target.repetitions || 0) + 1,
         lapses: grade === 1 ? (target.lapses || 0) + 1 : target.lapses || 0,
         intervalDays: nextReviewDays,
+        easeFactor: Math.max(1.3, (target.easeFactor || 2.5) + (grade === 4 ? 0.15 : grade === 1 ? -0.2 : 0)),
         lastReviewedAt: new Date().toISOString(),
         dueDate: nextDue
       };
@@ -488,6 +409,7 @@ export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): 
   } catch {
     // Ignore local storage errors
   }
+  recordLocalStudyActivity();
   return { success: true, srsItemId, grade, nextReviewDays: grade >= 3 ? 3 : 1 };
 }
 
@@ -894,13 +816,30 @@ export async function recordKanjiPractice(data: {
     Math.round((effectiveCompletedIds.length / totalLessons) * 100)
   );
 
+  const localStreak = recordLocalStudyActivity();
+  if ((data.score ?? 100) < 60 && data.character) {
+    enqueueLocalWeakSrsItems(
+      [
+        {
+          prompt: data.character,
+          itemType: 'kanji',
+          referenceId: data.kanjiId || data.character,
+          meaning: data.syllabary ? `${data.syllabary} character ${data.character}` : data.character,
+          explanation: `Practice score ${data.score ?? 0}% — review stroke order and reading.`
+        }
+      ],
+      localStorage.getItem('lingua_active_track') || 'jlpt_n5',
+      data.userId || 'user_001'
+    );
+  }
+
   return {
     success: true,
     sessionId: `local_kwa_${Date.now()}`,
     character: data.character,
     completedSessions: Math.max(1, effectiveCompletedIds.length),
     progressPct: computedProgressPct,
-    streakDays: 1,
+    streakDays: localStreak,
     xpGained: 25,
     message: `Praktik 「${data.character}」 berhasil disimpan secara lokal!`
   };
@@ -1003,11 +942,113 @@ export function getLocalPatternSrsItems(userId = 'user_001'): SRSItem[] {
   }
 }
 
-export function getDueLocalPatternSrsItems(userId = 'user_001', nowMs: number = Date.now()): SRSItem[] {
+export function getDueLocalPatternSrsItems(
+  userId = 'user_001',
+  nowMs: number = Date.now(),
+  activeTrack?: string
+): SRSItem[] {
+  const trackLower = (activeTrack || '').toLowerCase();
+  const isIeltsTrack = trackLower.startsWith('ielts_');
+  const isJlptTrack = trackLower.startsWith('jlpt_');
+
   return getLocalPatternSrsItems(userId).filter((item) => {
     const dueMs = Date.parse(item.dueDate || '');
-    return Number.isNaN(dueMs) || dueMs <= nowMs + 60_000;
+    const isDue = Number.isNaN(dueMs) || dueMs <= nowMs + 60_000;
+    if (!isDue) return false;
+
+    if (!activeTrack) return true;
+    const itemTrack = String((item.backContent as any)?.trackCode || '').toLowerCase();
+    if (isIeltsTrack) {
+      if (itemTrack.startsWith('ielts')) return true;
+      if (itemTrack.startsWith('jlpt')) return false;
+      // Exclude Japanese-only pattern/kanji cards when viewing IELTS
+      return item.itemType !== 'kanji' && item.itemType !== 'radical' && item.itemType !== 'phonetic_family';
+    }
+    if (isJlptTrack) {
+      if (itemTrack.startsWith('ielts')) return false;
+      return true;
+    }
+    return true;
   });
+}
+
+export interface WeakLocalSrsCardInput {
+  prompt: string;
+  itemType?: SRSItem['itemType'];
+  referenceId?: string;
+  meaning: string;
+  explanation?: string;
+}
+
+/**
+ * Enqueues missed/weak items into the unified local SRS queue with dueDate = now.
+ * Deduplicates by itemType::prompt and emits study-activity update event.
+ */
+export function enqueueLocalWeakSrsItems(
+  cards: WeakLocalSrsCardInput[],
+  trackCode: string,
+  userId = 'user_001'
+): number {
+  if (!Array.isArray(cards) || cards.length === 0) return 0;
+  const nowIso = new Date().toISOString();
+  const existing = getLocalPatternSrsItems(userId);
+  const updated = [...existing];
+  let changed = 0;
+
+  for (const card of cards) {
+    const prompt = (card.prompt || '').trim();
+    if (!prompt) continue;
+    const itemType: SRSItem['itemType'] = card.itemType || (trackCode.startsWith('ielts') ? 'vocab' : 'kanji');
+    const idx = updated.findIndex(
+      (it) => it.itemType === itemType && it.prompt.trim() === prompt
+    );
+    const backContent = {
+      englishMeaning: card.meaning || prompt,
+      meaning: card.meaning || prompt,
+      explanation: card.explanation || '',
+      trackCode
+    } as any;
+
+    if (idx !== -1) {
+      updated[idx] = {
+        ...updated[idx],
+        state: 'relearning',
+        lapses: (updated[idx].lapses || 0) + 1,
+        dueDate: nowIso,
+        backContent: { ...(updated[idx].backContent as any), ...backContent }
+      };
+      changed += 1;
+    } else {
+      updated.push({
+        id: `srs_local_weak_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        userId,
+        itemType,
+        referenceId: card.referenceId || prompt,
+        prompt,
+        backContent,
+        state: 'new',
+        step: 0,
+        intervalDays: 0,
+        easeFactor: 2.5,
+        stability: 1.0,
+        difficulty: 5.0,
+        repetitions: 0,
+        lapses: 1,
+        dueDate: nowIso
+      });
+      changed += 1;
+    }
+  }
+
+  if (changed > 0) {
+    try {
+      localStorage.setItem(LOCAL_PATTERN_SRS_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage quota / privacy errors
+    }
+    emitStudyActivityUpdated();
+  }
+  return changed;
 }
 
 function queueLocalPatternSrsCards(
@@ -2241,6 +2282,7 @@ export async function submitExamAttempt(payload: {
 
   saveLocalStoredAttempt(record);
   syncLocalCompletedMilestones(payload.levelCode);
+  recordLocalStudyActivity();
 
   try {
     const res = await apiFetch(`${BASE_URL}/exams/submit`, {
@@ -2625,9 +2667,23 @@ export async function submitJapaneseFulltextAttempt(
   }
 
   saveLocalJapaneseFulltextAttempt(fallbackRecord);
+  recordLocalStudyActivity();
+  let localSrsCount = 0;
+  if (payload.compositeScore < 60 && Array.isArray(payload.practicedKanji) && payload.practicedKanji.length > 0) {
+    localSrsCount = enqueueLocalWeakSrsItems(
+      payload.practicedKanji.slice(0, 10).map((ch) => ({
+        prompt: ch,
+        itemType: 'kanji',
+        meaning: `Kanji ${ch}`,
+        explanation: `Score ${payload.compositeScore}% in fulltext scenario ${payload.scenarioId}`
+      })),
+      `jlpt_${payload.jlptLevel.toLowerCase()}`,
+      payload.userId || 'user_001'
+    );
+  }
   return {
     attempt: fallbackRecord,
-    srsUpdatedCount: 0,
+    srsUpdatedCount: localSrsCount,
     offlineSaved: true
   };
 }

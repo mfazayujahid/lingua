@@ -41,12 +41,12 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
 
   useEffect(() => {
     loadQueue();
-  }, []);
+  }, [activeTrack]);
 
   const loadQueue = async () => {
     setLoading(true);
     try {
-      const data = await fetchSRSQueue();
+      const data = await fetchSRSQueue('user_001', activeTrack);
       setItems(data.items || []);
       setCurrentIndex(0);
       setIsFlipped(false);
@@ -68,6 +68,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       await submitSRSReview(currentItem.id, grade);
       playStrokeSuccessSound();
       setReviewedCount(prev => prev + 1);
+      if (onSessionComplete) onSessionComplete();
 
       if (currentIndex + 1 < items.length) {
         setCurrentIndex(prev => prev + 1);
@@ -76,7 +77,6 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
         setShowPatternBreakdown(false);
       } else {
         setCompleted(true);
-        if (onSessionComplete) onSessionComplete();
       }
     } catch (err) {
       console.error('Failed to submit review', err);

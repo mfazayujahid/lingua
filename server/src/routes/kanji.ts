@@ -7,6 +7,7 @@ import {
   StrokeDefinition
 } from '../types';
 import { queuePatternSrsCards, QueuedPatternSrsResult } from './srs';
+import { recordUserStudyActivity } from '../utils/studyActivity';
 
 export const kanjiRouter = Router();
 
@@ -296,27 +297,22 @@ kanjiRouter.post('/record-practice', (req: Request, res: Response) => {
     }
   }
 
-  // 3. Increment user streak
-  const user = db.prepare('SELECT streak_days FROM users WHERE id = ?').get(userId) as any;
-  const currentStreak = user?.streak_days || 0;
-  const newStreak = currentStreak === 0 ? 1 : currentStreak + 1;
-  db.prepare(`
-    UPDATE users
-    SET streak_days = ?,
-        last_active_at = datetime('now')
-    WHERE id = ?
-  `).run(newStreak, userId);
+  // 3. Update user daily streak using calendar-day diff
+  const newStreak = recordUserStudyActivity(userId);
 
-  // 4. Update / Insert SRS flashcard
+  // 4. Update / Insert SRS flashcard (weak/low score < 60 => due immediately)
+  const isWeakAttempt = Number(score) < 60;
+  const dueDateExpr = isWeakAttempt ? `datetime('now')` : `datetime('now', '+1 day')`;
   const existingSrs = db.prepare('SELECT id, repetitions, interval_days, stability FROM srs_items WHERE user_id = ? AND prompt = ?').get(userId, character) as any;
   if (existingSrs) {
     db.prepare(`
       UPDATE srs_items
       SET repetitions = repetitions + 1,
-          interval_days = interval_days + 1,
-          stability = stability + 0.5,
+          interval_days = ${isWeakAttempt ? '0' : 'interval_days + 1'},
+          stability = ${isWeakAttempt ? 'MAX(0.5, stability - 0.25)' : 'stability + 0.5'},
           last_reviewed_at = datetime('now'),
-          due_date = datetime('now', '+1 day')
+          due_date = ${dueDateExpr},
+          state = ${isWeakAttempt ? "'relearning'" : "'review'"}
       WHERE id = ?
     `).run(existingSrs.id);
   } else {
@@ -324,8 +320,8 @@ kanjiRouter.post('/record-practice', (req: Request, res: Response) => {
     db.prepare(`
       INSERT INTO srs_items (
         id, user_id, item_type, reference_id, prompt, back_content_json, state, step, interval_days, ease_factor, stability, difficulty, repetitions, lapses, due_date, last_reviewed_at
-      ) VALUES (?, ?, 'character', ?, ?, ?, 'review', 1, 1.0, 2.5, 1.5, 5.0, 1, 0, datetime('now', '+1 day'), datetime('now'))
-    `).run(srsId, userId, character, character, JSON.stringify({ character, syllabary }));
+      ) VALUES (?, ?, 'character', ?, ?, ?, ${isWeakAttempt ? "'new'" : "'review'"}, ${isWeakAttempt ? 0 : 1}, ${isWeakAttempt ? 0 : 1.0}, 2.5, 1.5, 5.0, 1, ${isWeakAttempt ? 1 : 0}, ${dueDateExpr}, datetime('now'))
+    `).run(srsId, userId, character, character, JSON.stringify({ character, syllabary, trackCode: 'jlpt' }));
   }
 
   // 5. Sync to user_lesson_completions
@@ -678,8 +674,8 @@ kanjiRouter.post('/:kanjiId/attempt', (req: Request, res: Response) => {
     );
   }
 
-  // 3. Update streak
-  db.prepare(`UPDATE users SET streak_days = MAX(1, streak_days + 1), last_active_at = datetime('now') WHERE id = ?`).run(userId);
+  // 3. Update daily streak using calendar-day diff
+  recordUserStudyActivity(userId);
 
   // 4. Sync to user_lesson_completions
   const effectiveSyllabary = ((syllabary as string) || strokeData?.jlpt_level || '').toUpperCase();

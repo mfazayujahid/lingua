@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/database';
+import { getEffectiveStreak } from '../utils/studyActivity';
 
 export const dashboardRouter = Router();
 
@@ -114,7 +115,7 @@ dashboardRouter.get('/', (req: Request, res: Response) => {
       baselineScore: user.baseline_score,
       targetScore: user.target_score,
       dailyGoalMinutes: user.daily_goal_minutes,
-      streakDays: (completedSessions > 0 || completedCount > 0) ? Math.max(1, user.streak_days) : 0
+      streakDays: getEffectiveStreak(user.streak_days, user.last_active_at)
     },
     progressPct,
     hasActivity: completedSessions > 0 || completedCount > 0,
