@@ -31,6 +31,57 @@ import { getCachedOrPreloadedVector, loadKanjiVgVector } from './lib/kanjiVgLoad
 
 export const BASE_URL = '/api';
 
+let backendAvailableCache: boolean | null = null;
+let backendProbePromise: Promise<boolean> | null = null;
+
+async function ensureBackendAvailable(): Promise<boolean> {
+  if ((import.meta as any).env?.VITE_API_ENABLED === 'false') {
+    backendAvailableCache = false;
+    return false;
+  }
+  if (backendAvailableCache !== null) return backendAvailableCache;
+  if (backendProbePromise) return backendProbePromise;
+
+  backendProbePromise = (async () => {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1500);
+      const res = await fetch(`${BASE_URL}/health`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) {
+        backendAvailableCache = false;
+        return false;
+      }
+      const data = await res.json().catch(() => null);
+      if (!data || data.backendAvailable === false || data.status === 'offline') {
+        backendAvailableCache = false;
+        return false;
+      }
+      backendAvailableCache = true;
+      return true;
+    } catch {
+      backendAvailableCache = false;
+      return false;
+    } finally {
+      backendProbePromise = null;
+    }
+  })();
+
+  return backendProbePromise;
+}
+
+export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+  const available = await ensureBackendAvailable();
+  if (!available) {
+    return new Response(JSON.stringify({ offline: true }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+  return fetch(input, init);
+}
+
 const TRACK_EXAM_LESSON_ID: Record<string, string> = {
   jlpt_n5: 'les_n5_exam_star',
   jlpt_n4: 'les_n4_exam_star',
@@ -160,13 +211,13 @@ function syncLocalCompletedMilestones(track?: string) {
 }
 
 export async function fetchHealth(): Promise<{ status: string }> {
-  const res = await fetch(`${BASE_URL}/health`);
+  const res = await apiFetch(`${BASE_URL}/health`);
   return res.json();
 }
 
 export async function fetchDashboard(userId = 'user_001'): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/dashboard?userId=${userId}`);
+    const res = await apiFetch(`${BASE_URL}/dashboard?userId=${userId}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
@@ -248,7 +299,7 @@ export async function fetchDashboard(userId = 'user_001'): Promise<any> {
 export async function switchUserTrack(newTrack: LevelCode, userId = 'user_001'): Promise<any> {
   try {
     localStorage.setItem('lingua_active_track', newTrack);
-    const res = await fetch(`${BASE_URL}/dashboard/switch-track`, {
+    const res = await apiFetch(`${BASE_URL}/dashboard/switch-track`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ newTrack, userId })
@@ -262,7 +313,7 @@ export async function switchUserTrack(newTrack: LevelCode, userId = 'user_001'):
 
 export async function fetchCurriculum(trackLevel: LevelCode): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/curriculum?level=${trackLevel}`);
+    const res = await apiFetch(`${BASE_URL}/curriculum?level=${trackLevel}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
@@ -281,7 +332,7 @@ export async function fetchCurriculum(trackLevel: LevelCode): Promise<any> {
 
 export async function fetchLesson(lessonId: string): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/curriculum/lessons/${lessonId}`);
+    const res = await apiFetch(`${BASE_URL}/curriculum/lessons/${lessonId}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, locating static lesson', err);
@@ -302,7 +353,7 @@ export async function fetchLesson(lessonId: string): Promise<any> {
 
 export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: number; items: SRSItem[] }> {
   try {
-    const res = await fetch(`${BASE_URL}/srs/queue?userId=${userId}`);
+    const res = await apiFetch(`${BASE_URL}/srs/queue?userId=${userId}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) return await res.json();
   } catch (err) {
@@ -406,7 +457,7 @@ export async function fetchSRSQueue(userId = 'user_001'): Promise<{ count: numbe
 
 export async function submitSRSReview(srsItemId: string, grade: 1 | 2 | 3 | 4): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/srs/review`, {
+    const res = await apiFetch(`${BASE_URL}/srs/review`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ srsItemId, grade })
@@ -447,7 +498,7 @@ export async function startSession(payload: {
   levelCode: string;
 }): Promise<{ sessionId: string; startedAt: string }> {
   try {
-    const res = await fetch(`${BASE_URL}/sessions/start`, {
+    const res = await apiFetch(`${BASE_URL}/sessions/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -469,7 +520,7 @@ export async function submitSession(
   isAbandoned?: boolean
 ): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/sessions/${sessionId}/submit`, {
+    const res = await apiFetch(`${BASE_URL}/sessions/${sessionId}/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers, timeSpentSec, isAbandoned: !!isAbandoned })
@@ -483,7 +534,7 @@ export async function submitSession(
 
 export async function evaluateWritingEssay(essayText: string, taskType = 2, level = 'jlpt_n5'): Promise<WritingEvaluationResult> {
   try {
-    const res = await fetch(`${BASE_URL}/studio/writing/evaluate`, {
+    const res = await apiFetch(`${BASE_URL}/studio/writing/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ essayText, taskType, level })
@@ -503,7 +554,7 @@ export async function evaluateWritingEssay(essayText: string, taskType = 2, leve
 
 export async function fetchModelAnswer(level = 'jlpt_n5'): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/studio/writing/model-answer?level=${level}`);
+    const res = await apiFetch(`${BASE_URL}/studio/writing/model-answer?level=${level}`);
     if (res.ok) return await res.json();
   } catch (err) {}
   return {
@@ -514,7 +565,7 @@ export async function fetchModelAnswer(level = 'jlpt_n5'): Promise<any> {
 
 export async function fetchWritingPrompt(level = 'jlpt_n5'): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/studio/writing/prompt?level=${level}`);
+    const res = await apiFetch(`${BASE_URL}/studio/writing/prompt?level=${level}`);
     if (res.ok) return await res.json();
   } catch (err) {}
   return {
@@ -527,7 +578,7 @@ export async function fetchWritingPrompt(level = 'jlpt_n5'): Promise<any> {
 
 export async function fetchKanjiList(level?: string): Promise<any[]> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji${level ? `?level=${level}` : ''}`);
+    const res = await apiFetch(`${BASE_URL}/kanji${level ? `?level=${level}` : ''}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static kanji list', err);
@@ -552,7 +603,7 @@ export async function fetchKanjiCatalog(level?: string, search?: string, limit =
     if (search) params.append('search', search);
     params.append('limit', String(limit));
     params.append('offset', String(offset));
-    const res = await fetch(`${BASE_URL}/kanji/catalog?${params.toString()}`);
+    const res = await apiFetch(`${BASE_URL}/kanji/catalog?${params.toString()}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static kanji catalog', err);
@@ -598,7 +649,7 @@ export async function fetchKanjiCatalog(level?: string, search?: string, limit =
 export async function fetchJoyoDetail(character: string): Promise<any> {
   const cleanChar = character.replace(/^.*_/, '');
   try {
-    const res = await fetch(`${BASE_URL}/kanji/detail/${encodeURIComponent(cleanChar)}`);
+    const res = await apiFetch(`${BASE_URL}/kanji/detail/${encodeURIComponent(cleanChar)}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       return await res.json();
@@ -639,7 +690,7 @@ export async function fetchJoyoDetail(character: string): Promise<any> {
 
 export async function scheduleKanjiSrs(character: string, pacing: 'SUSTAINABLE' | 'SPRINT' = 'SUSTAINABLE'): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji/schedule-srs`, {
+    const res = await apiFetch(`${BASE_URL}/kanji/schedule-srs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ character, pacing })
@@ -658,7 +709,7 @@ export async function scheduleKanjiSrs(character: string, pacing: 'SUSTAINABLE' 
 
 export async function fetchKanjiDetail(kanjiId: string): Promise<KanjiStrokeData> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji/${kanjiId}`);
+    const res = await apiFetch(`${BASE_URL}/kanji/${kanjiId}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       return await res.json();
@@ -767,7 +818,7 @@ export async function saveKanjiAttempt(
   }
 ): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji/${kanjiId}/attempt`, {
+    const res = await apiFetch(`${BASE_URL}/kanji/${kanjiId}/attempt`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -824,7 +875,7 @@ export async function recordKanjiPractice(data: {
   } catch {}
 
   try {
-    const res = await fetch(`${BASE_URL}/kanji/record-practice`, {
+    const res = await apiFetch(`${BASE_URL}/kanji/record-practice`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -857,7 +908,7 @@ export async function recordKanjiPractice(data: {
 
 export async function fetchMasteredCharacters(userId = 'user_001'): Promise<string[]> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji/mastered-characters?userId=${userId}`);
+    const res = await apiFetch(`${BASE_URL}/kanji/mastered-characters?userId=${userId}`);
     const ct = res.headers.get('content-type');
     if (!res.ok || !ct || !ct.includes('application/json')) throw new Error(`HTTP error ${res.status}`);
     const data = await res.json();
@@ -1072,7 +1123,7 @@ function queueLocalPatternSrsCards(
 
 export async function fetchPatternCourseProgress(userId = 'user_001'): Promise<PatternCourseProgress> {
   try {
-    const res = await fetch(`${BASE_URL}/kanji/pattern/progress?userId=${encodeURIComponent(userId)}`);
+    const res = await apiFetch(`${BASE_URL}/kanji/pattern/progress?userId=${encodeURIComponent(userId)}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       const data = (await res.json()) as PatternCourseProgress;
@@ -1149,7 +1200,7 @@ export async function savePatternCourseProgress(
   }
 
   try {
-    const res = await fetch(`${BASE_URL}/kanji/pattern/progress`, {
+    const res = await apiFetch(`${BASE_URL}/kanji/pattern/progress`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...payload, userId })
@@ -1178,7 +1229,7 @@ export async function savePatternCourseProgress(
 
 export async function fetchAnalytics(userId = 'user_001'): Promise<DiagnosticAnalytics> {
   try {
-    const res = await fetch(`${BASE_URL}/analytics?userId=${userId}`);
+    const res = await apiFetch(`${BASE_URL}/analytics?userId=${userId}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       return await res.json();
@@ -1373,7 +1424,7 @@ export async function fetchAnalytics(userId = 'user_001'): Promise<DiagnosticAna
 // Speaking Studio APIs
 export async function fetchSpeakingPackages(): Promise<{ packages: any[] }> {
   try {
-    const res = await fetch(`${BASE_URL}/speaking/packages`);
+    const res = await apiFetch(`${BASE_URL}/speaking/packages`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static speaking packages', err);
@@ -1383,7 +1434,7 @@ export async function fetchSpeakingPackages(): Promise<{ packages: any[] }> {
 
 export async function fetchSpeakingPackage(packageId: string): Promise<{ package: SpeakingExamPackage }> {
   try {
-    const res = await fetch(`${BASE_URL}/speaking/packages/${packageId}`);
+    const res = await apiFetch(`${BASE_URL}/speaking/packages/${packageId}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend unavailable, using static speaking package', err);
@@ -1404,7 +1455,7 @@ export async function evaluateSpeaking(payload: {
   userId?: string;
 }): Promise<SpeakingDiagnosticEvaluationResult & { sessionId?: string }> {
   try {
-    const res = await fetch(`${BASE_URL}/speaking/evaluate`, {
+    const res = await apiFetch(`${BASE_URL}/speaking/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -1537,7 +1588,7 @@ export async function evaluateSpeaking(payload: {
 
 export async function fetchListeningPackages(): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/listening/packages`);
+    const res = await apiFetch(`${BASE_URL}/listening/packages`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend listening packages error, fallback', err);
@@ -1553,7 +1604,7 @@ export async function evaluateListening(payload: {
   timeSpentSec: number;
 }): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/listening/evaluate`, {
+    const res = await apiFetch(`${BASE_URL}/listening/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -2095,7 +2146,7 @@ function saveLocalStoredAttempt(attempt: UserExamAttemptRecord) {
 
 export async function fetchExamPackages(track: LevelCode): Promise<{ packages: MasterExamPackageSummary[] }> {
   try {
-    const res = await fetch(`${BASE_URL}/exams/packages?track=${track}`);
+    const res = await apiFetch(`${BASE_URL}/exams/packages?track=${track}`);
     if (res.ok) {
       const data = await res.json();
       if (data.packages && data.packages.length > 0) {
@@ -2130,7 +2181,7 @@ export async function fetchExamPackages(track: LevelCode): Promise<{ packages: M
 
 export async function fetchExamPackageById(packageId: string): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/exams/packages/${packageId}`);
+    const res = await apiFetch(`${BASE_URL}/exams/packages/${packageId}`);
     if (res.ok) {
       return await res.json();
     }
@@ -2192,7 +2243,7 @@ export async function submitExamAttempt(payload: {
   syncLocalCompletedMilestones(payload.levelCode);
 
   try {
-    const res = await fetch(`${BASE_URL}/exams/submit`, {
+    const res = await apiFetch(`${BASE_URL}/exams/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record)
@@ -2211,7 +2262,7 @@ export async function submitExamAttempt(payload: {
 
 export async function fetchExamTrajectory(track: LevelCode): Promise<ExamBatteryTrajectoryResult> {
   try {
-    const res = await fetch(`${BASE_URL}/exams/trajectory?track=${track}`);
+    const res = await apiFetch(`${BASE_URL}/exams/trajectory?track=${track}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       const data = await res.json();
@@ -2320,7 +2371,7 @@ export async function fetchWritingPrompts(taskType?: IELTSWritingTaskType | stri
 
 export async function fetchWritingPromptById(id: string): Promise<{ prompt: IELTSWritingPromptStimulus }> {
   try {
-    const res = await fetch(`${BASE_URL}/writing/prompts/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${BASE_URL}/writing/prompts/${encodeURIComponent(id)}`);
     if (res.ok) {
       const data = await res.json();
       if (data.prompt) return data;
@@ -2334,7 +2385,7 @@ export async function fetchWritingPromptById(id: string): Promise<{ prompt: IELT
 
 export async function evaluateWritingSubmission(payload: EssaySubmissionPayload): Promise<DiagnosticScorecardResult> {
   try {
-    const res = await fetch(`${BASE_URL}/writing/evaluate`, {
+    const res = await apiFetch(`${BASE_URL}/writing/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -2381,7 +2432,7 @@ function saveLocalWritingSubmission(result: DiagnosticScorecardResult) {
 
 export async function fetchWritingSubmissions(userId = 'user_001'): Promise<{ submissions: any[] }> {
   try {
-    const res = await fetch(`${BASE_URL}/writing/submissions?userId=${encodeURIComponent(userId)}`);
+    const res = await apiFetch(`${BASE_URL}/writing/submissions?userId=${encodeURIComponent(userId)}`);
     if (res.ok) {
       const data = await res.json();
       if (data.submissions) return data;
@@ -2394,7 +2445,7 @@ export async function fetchWritingSubmissions(userId = 'user_001'): Promise<{ su
 
 export async function fetchWritingSubmissionById(id: string): Promise<any> {
   try {
-    const res = await fetch(`${BASE_URL}/writing/submissions/${encodeURIComponent(id)}`);
+    const res = await apiFetch(`${BASE_URL}/writing/submissions/${encodeURIComponent(id)}`);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Backend fetchWritingSubmissionById error', err);
@@ -2486,7 +2537,7 @@ export async function fetchJapaneseFulltextAttempts(
   try {
     const params = new URLSearchParams({ userId });
     if (scenarioId) params.set('scenarioId', scenarioId);
-    const res = await fetch(`${BASE_URL}/writing/fulltext/attempts?${params.toString()}`);
+    const res = await apiFetch(`${BASE_URL}/writing/fulltext/attempts?${params.toString()}`);
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {
       const data = await res.json();
@@ -2549,7 +2600,7 @@ export async function submitJapaneseFulltextAttempt(
   };
 
   try {
-    const res = await fetch(`${BASE_URL}/writing/fulltext/attempt`, {
+    const res = await apiFetch(`${BASE_URL}/writing/fulltext/attempt`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)

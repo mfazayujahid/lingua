@@ -98,9 +98,9 @@ export function computeNextRecommendedStep(context: NextStepContext): NextStepRe
         titleId: 'Tulis Huruf Hiragana Pertamamu (あ)',
         titleEn: 'Trace Your First Hiragana Syllable (あ)',
         rationaleId:
-          'Kuasai 3 goresan dasar dengan umpan balik urutan goresan (Hitsujun) kaligrafi secara langsung.',
+          'Kuasai 3 goresan dasar dengan umpan balik urutan goresan kaligrafi secara langsung.',
         rationaleEn:
-          'Master 3 foundational strokes with direct calligraphy stroke-order (Hitsujun) feedback.',
+          'Master 3 foundational strokes with direct calligraphy stroke-order feedback.',
         estimatedMinutes: 2,
         ctaTextId: 'Mulai Latihan Huruf (2 Menit)',
         ctaTextEn: 'Start Writing Kana (2 Mins)',

@@ -134,7 +134,7 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
       <div className="py-20 text-center space-y-3">
         <div className="w-8 h-8 border-2 border-vermilion-500 border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-sm text-stone-500 dark:text-stone-400">
-          {language === 'id' ? 'Memuat antrean pengulangan berjeda (FSRS)...' : 'Loading Spaced Repetition queue...'}
+          {language === 'id' ? 'Memuat antrean ulasan pintar...' : 'Loading Smart Review queue...'}
         </p>
       </div>
     );
@@ -148,27 +148,27 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
-            {language === 'id' ? 'Antrean SRS Bersih' : 'SRS Queue Clear'}
+            {language === 'id' ? 'Antrean Ulasan Bersih' : 'Review Queue Clear'}
           </h2>
           <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-md mx-auto">
             {reviewedCount > 0 ? (
               language === 'id' ? (
-                <>Anda telah mengulas <span className="text-vermilion-600 dark:text-vermilion-500 font-semibold">{reviewedCount}</span> kartu hari ini. Stabilitas memori telah dikalibrasi sesuai model FSRS.</>
+                <>Anda telah mengulas <span className="text-vermilion-600 dark:text-vermilion-400 font-semibold">{reviewedCount}</span> kartu hari ini. Jadwal ulasan berikutnya telah disesuaikan secara otomatis.</>
               ) : (
-                <>You reviewed <span className="text-vermilion-600 dark:text-vermilion-500 font-semibold">{reviewedCount}</span> items today. Stability and ease factors have been calibrated according to the FSRS model.</>
+                <>You reviewed <span className="text-vermilion-600 dark:text-vermilion-400 font-semibold">{reviewedCount}</span> items today. Your next review schedule has been updated automatically.</>
               )
             ) : (
               language === 'id' ? (
                 isJapaneseTrack ? (
-            <>0 kartu yang jatuh tempo hari ini. Akun baru dimulai dengan status 0%. Latihlah karakter di Studio Huruf & Kanji atau buka kurikulum untuk menambahkan materi ke antrean pengulangan berjeda.</>
+            <>0 kartu yang jatuh tempo hari ini. Akun baru dimulai dari 0%. Latih karakter di Studio Huruf & Kanji atau buka kurikulum untuk menambahkan materi ke antrean ulasan pintar.</>
           ) : (
-            <>0 kartu yang jatuh tempo hari ini. Buka kurikulum modul IELTS atau selesaikan latihan membaca untuk menambahkan kosakata baru ke antrean pengulangan berjeda.</>
+            <>0 kartu yang jatuh tempo hari ini. Buka kurikulum modul IELTS atau selesaikan latihan membaca untuk menambahkan kosakata baru ke antrean ulasan pintar.</>
           )
               ) : (
                 isJapaneseTrack ? (
-            <>0 cards due today. Fresh accounts start with a true 0% empty state. Practice characters in the Kanji Studio or explore lessons in Curriculum to add items to your spaced repetition queue.</>
+            <>0 cards due today. Fresh accounts start at 0%. Practice characters in the Kanji Studio or explore lessons in Curriculum to add items to your Smart Review queue.</>
           ) : (
-            <>0 cards due today. Explore IELTS curriculum modules or complete reading passages to add vocabulary items to your spaced repetition queue.</>
+            <>0 cards due today. Explore IELTS curriculum modules or complete reading passages to add vocabulary items to your Smart Review queue.</>
           )
               )
             )}
@@ -229,7 +229,6 @@ export const SRSReviewerView: React.FC<SRSReviewerViewProps> = ({
               <span>ふりがな</span>
             </button>
           )}
-          <span>{language === 'id' ? 'Kemudahan' : 'Ease'}: {current.easeFactor}</span>
         </div>
       </div>
 

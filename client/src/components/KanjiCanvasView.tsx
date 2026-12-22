@@ -275,8 +275,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
       await scheduleKanjiSrs(char, srsPacing);
       setSrsScheduledToast(
         language === 'id'
-          ? `Kanji 「${char}」 telah dijadwalkan ke dek ulasan FSRS!`
-          : `Kanji 「${char}」 scheduled into FSRS review deck!`
+          ? `Kanji 「${char}」 telah disimpan ke Ulasan Pintar!`
+          : `Kanji 「${char}」 saved to Smart Review!`
       );
       setTimeout(() => setSrsScheduledToast(null), 4000);
     } catch (err) {
@@ -807,43 +807,46 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
             </span>
           </h1>
           <p className="text-stone-600 dark:text-stone-400 text-xs mt-1">
-            {language === 'id' ? 'Radikal + Mnemonik + Kata Majemuk Alami + Pengulangan Berjeda FSRS di seluruh 2.136 Kanji Joyo & 92 Kana.' : 'Radicals + Mnemonics + Real Vocabulary + FSRS Spaced Repetition across all 2,136 Jōyō Kanji & 92 Kana.'}
+            {language === 'id' ? 'Radikal + Mnemonik + Kata Majemuk Alami + Ulasan Pintar di seluruh 2.136 Kanji Joyo & 92 Kana.' : 'Radicals + Mnemonics + Real Vocabulary + Smart Review across all 2,136 Jōyō Kanji & 92 Kana.'}
           </p>
         </div>
 
         {/* Primary Type Pills */}
-        <div className="flex items-center gap-1.5 bg-washi-100 dark:bg-sumi-850 p-1.5 rounded-xl border border-washi-300 dark:border-sumi-750 self-start md:self-auto overflow-x-auto flex-nowrap max-w-full">
+        <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 bg-washi-100 dark:bg-sumi-850 p-1.5 rounded-xl border border-washi-300 dark:border-sumi-750 self-stretch sm:self-start md:self-auto w-full sm:w-auto max-w-full">
           <button
             onClick={() => handleCategoryChange('HIRAGANA')}
-            className={`shrink-0 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+            className={`min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-center ${
               category === 'HIRAGANA'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            {renderFurigana('{平仮名|ひらがな} (Hiragana • 46)')}
+            <span className="sm:hidden">{language === 'id' ? 'Hiragana' : 'Hiragana'}</span>
+            <span className="hidden sm:inline">{renderFurigana('{平仮名|ひらがな} (Hiragana • 46)')}</span>
           </button>
           <button
             onClick={() => handleCategoryChange('KATAKANA')}
-            className={`shrink-0 min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
+            className={`min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-center ${
               category === 'KATAKANA'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            {renderFurigana('{片仮名|かたかな} (Katakana • 46)')}
+            <span className="sm:hidden">{language === 'id' ? 'Katakana' : 'Katakana'}</span>
+            <span className="hidden sm:inline">{renderFurigana('{片仮名|かたかな} (Katakana • 46)')}</span>
           </button>
           <button
             data-testid="kanji-category-tab"
             onClick={() => handleCategoryChange('KANJI')}
-            className={`shrink-0 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-2 sm:px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
               category === 'KANJI'
                 ? 'bg-vermilion-500 text-white font-bold shadow-sm'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
             }`}
           >
-            <span>{renderFurigana(language === 'id' ? '{常用漢字|じょうようかんじ} (2.136 Kanji)' : '{常用漢字|じょうようかんじ} (2,136 Kanji)')}</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+            <span className="sm:hidden">{language === 'id' ? 'Kanji' : 'Kanji'}</span>
+            <span className="hidden sm:inline">{renderFurigana(language === 'id' ? '{常用漢字|じょうようかんじ} (2.136 Kanji)' : '{常用漢字|じょうようかんじ} (2,136 Kanji)')}</span>
+            <span className={`hidden sm:inline text-[10px] px-1.5 py-0.2 rounded-full ${
               category === 'KANJI' ? 'bg-white/20 text-white' : 'bg-vermilion-500/10 text-vermilion-600'
             }`}>
               {language === 'id' ? 'Lengkap' : 'Full'}
@@ -1064,14 +1067,14 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
         {/* Left Column: The 4-Step Kanji Mastery Formula (7 Columns on LG) */}
         <div className="lg:col-span-7 space-y-4">
           {/* Character Highlight Header */}
-          <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-vermilion-500/10 border border-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400 font-jp text-4xl font-bold flex items-center justify-center shadow-inner">
+          <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-4 sm:p-5 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-vermilion-500/10 border border-vermilion-500/20 text-vermilion-600 dark:text-vermilion-400 font-jp text-3xl sm:text-4xl font-bold flex items-center justify-center shadow-inner">
                   {kanjiData?.character || joyoDetail?.character || '字'}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-vermilion-500 text-white">
                       {kanjiData?.jlptLevel || joyoDetail?.jlptLevel || 'N5'}
                     </span>
@@ -1100,21 +1103,21 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 </div>
               </div>
 
-              {/* FSRS Sync Button */}
-              <div className="flex flex-col items-end gap-1.5">
+              {/* Save to Review Sync Button */}
+              <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2 sm:gap-1.5 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-washi-200 dark:border-sumi-800 shrink-0">
                 <button
                   onClick={handleScheduleSrs}
-                  className="px-3 py-1.5 rounded-lg bg-vermilion-500 hover:bg-vermilion-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
+                  className="px-3 py-2 sm:py-1.5 rounded-lg bg-vermilion-500 hover:bg-vermilion-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap min-h-[36px]"
                   title={
                     language === 'id'
-                      ? 'Jadwalkan langsung karakter ini ke dek pengulangan berjeda FSRS Anda'
-                      : 'Directly schedule this character into your active FSRS spaced repetition deck'
+                      ? 'Simpan karakter ini ke daftar ulasan pintar Anda'
+                      : 'Save this character to your Smart Review queue'
                   }
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{language === 'id' ? 'Tambah ke Dek FSRS' : 'Add to FSRS Deck'}</span>
+                  <span>{language === 'id' ? 'Simpan ke Ulasan' : 'Save to Review'}</span>
                 </button>
-                <div className="flex items-center gap-1 text-[11px] text-stone-500">
+                <div className="flex items-center gap-1 text-[11px] text-stone-500 whitespace-nowrap">
                   <span>{language === 'id' ? 'Ritme:' : 'Pace:'}</span>
                   <button
                     onClick={() => setSrsPacing(srsPacing === 'SUSTAINABLE' ? 'SPRINT' : 'SUSTAINABLE')}
@@ -1122,8 +1125,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                   >
                     {srsPacing === 'SUSTAINABLE'
                       ? language === 'id'
-                        ? 'Berkelanjutan (3–6/hari)'
-                        : 'Sustainable (3–6/day)'
+                        ? 'Santai (3–6/hari)'
+                        : 'Steady (3–6/day)'
                       : language === 'id'
                       ? 'Intensif (10–25/hari)'
                       : 'Sprint (10–25/day)'}
@@ -1179,7 +1182,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 }`}
               >
                 <span className="text-[10px] text-stone-400 font-mono">{language === 'id' ? 'LANGKAH 4' : 'STEP 4'}</span>
-                <span>{renderFurigana(language === 'id' ? 'Ulasan FSRS ({復習|ふくしゅう})' : 'FSRS{同期|どうき} (Repetition)')}</span>
+                <span>{renderFurigana(language === 'id' ? 'Ulasan ({復習|ふくしゅう})' : '{復習|ふくしゅう} (Review)')}</span>
               </button>
             </div>
 
@@ -1342,7 +1345,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 <div className="space-y-4 animate-fadeIn">
                   <div className="flex items-center gap-2 text-xs font-bold text-vermilion-600 dark:text-vermilion-400">
                     <Calendar className="w-4 h-4" />
-                    <span>{language === 'id' ? 'Langkah 4: Ulas dengan Pengulangan Berjeda Adaptif (FSRS)' : 'Step 4: Review with Adaptive Spaced Repetition (FSRS)'}</span>
+                    <span>{language === 'id' ? 'Langkah 4: Jadwalkan Ulasan Pintar' : 'Step 4: Schedule Smart Review'}</span>
                   </div>
                   <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
                     {language === 'id' ? 'Perkuat memori tepat sebelum kurva lupa terjadi. Pilih kecepatan belajar harian yang nyaman untuk Anda:' : 'Consolidate memory just before the forgetting curve triggers. Choose your sustainable daily pace:'}
@@ -1404,8 +1407,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                       <Calendar className="w-4 h-4" />
                       <span>
                         {language === 'id'
-                          ? `Daftarkan 「${kanjiData?.character || joyoDetail?.character}」 ke Dek Ulasan FSRS Sekarang`
-                          : `Enroll 「${kanjiData?.character || joyoDetail?.character}」 into FSRS Review Deck Now`}
+                          ? `Simpan 「${kanjiData?.character || joyoDetail?.character}」 ke Ulasan`
+                          : `Save 「${kanjiData?.character || joyoDetail?.character}」 to Review`}
                       </span>
                     </button>
                   </div>
@@ -1426,7 +1429,7 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
                 </span>
                 {kanjiData?.strokeMetadata?.length ? (
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-semibold border border-emerald-500/20">
-                    {language === 'id' ? 'Vektor Urutan Goresan' : 'Hitsujun Vector'}
+                    {language === 'id' ? 'Vektor Urutan Goresan' : 'Stroke Order Guide'}
                   </span>
                 ) : (
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-semibold border border-amber-500/20">
@@ -1620,8 +1623,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
               </h3>
               <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
                 {language === 'id'
-                  ? 'Karakter berhasil dikuasai sesuai urutan goresan standar (Hitsujun).'
-                  : 'Mastered accurately adhering to standard Japanese hitsujun.'}
+                  ? 'Karakter berhasil dikuasai sesuai urutan goresan standar.'
+                  : 'Mastered accurately with proper stroke order.'}
               </p>
             </div>
 
@@ -1655,8 +1658,8 @@ export const KanjiCanvasView: React.FC<KanjiCanvasViewProps> = ({
 
             <p className="text-[11px] text-stone-500 dark:text-stone-400 italic">
               {language === 'id'
-                ? 'Data latihan disimpan ke sesi dan antrean FSRS Anda. Tingkat kesiapan Anda pada dasbor kini bertambah.'
-                : 'Data persisted to practice sessions & FSRS queue. Your estimated readiness is updated on the dashboard.'}
+                ? 'Data latihan disimpan ke sesi dan daftar Ulasan Pintar Anda. Tingkat kesiapan pada dasbor kini bertambah.'
+                : 'Data persisted to practice sessions & Smart Review queue. Your estimated readiness is updated on the dashboard.'}
             </p>
 
             <div className="flex items-center gap-2 pt-2">

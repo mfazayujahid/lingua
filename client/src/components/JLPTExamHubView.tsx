@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { LevelCode, MasterExamPackageSummary } from '../../../shared/types';
-import { fetchExamPackages, fetchExamPackageById, BASE_URL, DEFAULT_EXAM_PACKAGES } from '../api';
+import { fetchExamPackages, fetchExamPackageById, BASE_URL, DEFAULT_EXAM_PACKAGES, apiFetch } from '../api';
 import {
   JLPT_LEVEL_SPECS,
   JLPTLevelTier,
@@ -68,7 +68,7 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
       setLoadingPacks(true);
       try {
         // Explicit query against /api/exams/packages?track=jlpt per contract
-        const aggregateRes = await fetch(`${BASE_URL}/exams/packages?track=jlpt`).catch(() => null);
+        const aggregateRes = await apiFetch(`${BASE_URL}/exams/packages?track=jlpt`).catch(() => null);
         if (aggregateRes && aggregateRes.ok) {
           const data = await aggregateRes.json();
           if (isMounted && Array.isArray(data?.packages) && data.packages.length > 0) {

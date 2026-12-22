@@ -397,8 +397,6 @@ export const AppContent: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-stone-400">
             <span>{t('footer.theme_label')}</span>
             <span>•</span>
-            <span>{t('footer.zero_synthetic')}</span>
-            <span>•</span>
             <span>KanjiVG © Ulrich Apel (CC BY-SA 3.0)</span>
           </div>
         </div>

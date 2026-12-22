@@ -825,10 +825,10 @@ export const LectureView: React.FC<LectureViewProps> = ({
       </div>
 
       {/* 4 Deep Study Tabs */}
-      <div className="flex border-b border-washi-300 dark:border-sumi-800 space-x-1 sm:space-x-3 overflow-x-auto">
+      <div className="flex flex-wrap sm:flex-nowrap border-b border-washi-300 dark:border-sumi-800 gap-x-1 sm:gap-x-3 gap-y-1 sm:overflow-x-auto">
         <button
           onClick={() => setActiveTab('overview')}
-          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
+          className={`pb-2.5 sm:pb-3 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'overview'
               ? isJapaneseTrack
                 ? 'border-vermilion-500 text-vermilion-600 dark:text-vermilion-400'
@@ -836,13 +836,14 @@ export const LectureView: React.FC<LectureViewProps> = ({
               : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>{isId ? '1. Materi & Strategi Utama' : '1. Core Material & Strategy'}</span>
+          <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">{isId ? '1. Strategi' : '1. Strategy'}</span>
+          <span className="hidden sm:inline">{isId ? '1. Materi & Strategi Utama' : '1. Core Material & Strategy'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('grammar')}
-          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
+          className={`pb-2.5 sm:pb-3 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'grammar'
               ? isJapaneseTrack
                 ? 'border-vermilion-500 text-vermilion-600 dark:text-vermilion-400'
@@ -850,8 +851,11 @@ export const LectureView: React.FC<LectureViewProps> = ({
               : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
           }`}
         >
-          <PenTool className="w-4 h-4" />
-          <span>
+          <PenTool className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">
+            {isId ? '2. Tata Bahasa' : '2. Grammar'}
+          </span>
+          <span className="hidden sm:inline">
             {isId
               ? `2. Fokus Tata Bahasa (${activeModule.grammarSpotlight.length})`
               : `2. Grammar Spotlight (${activeModule.grammarSpotlight.length})`}
@@ -860,7 +864,7 @@ export const LectureView: React.FC<LectureViewProps> = ({
 
         <button
           onClick={() => setActiveTab('vocab')}
-          className={`pb-3 px-3 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-2 transition-colors whitespace-nowrap ${
+          className={`pb-2.5 sm:pb-3 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'vocab'
               ? isJapaneseTrack
                 ? 'border-vermilion-500 text-vermilion-600 dark:text-vermilion-400'
@@ -868,8 +872,11 @@ export const LectureView: React.FC<LectureViewProps> = ({
               : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
           }`}
         >
-          <Languages className="w-4 h-4" />
-          <span>
+          <Languages className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">
+            {isId ? '3. Kosakata' : '3. Vocab'}
+          </span>
+          <span className="hidden sm:inline">
             {isId
               ? `3. Bank Kosakata & Kolokasi (${activeModule.vocabularyBank.length})`
               : `3. Vocabulary & Collocations (${activeModule.vocabularyBank.length})`}

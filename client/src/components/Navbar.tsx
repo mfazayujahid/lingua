@@ -250,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     key={item.id}
                     onClick={() => setActiveView(item.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative whitespace-nowrap shrink-0 ${
                       isActive
                         ? isJapaneseTrack
                           ? 'bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/30 shadow-xs'
@@ -273,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setMoreMenuOpen(prev => !prev)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                     isStudioActive
                       ? isJapaneseTrack
                         ? 'bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/30 shadow-xs'
@@ -340,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex items-center bg-stone-100 dark:bg-sumi-850 p-0.5 rounded-xl border border-washi-300 dark:border-sumi-700 shadow-inner">
                 <button
                   onClick={handleToggleTrackLanguage}
-                  className={`flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 sm:py-1 rounded-lg text-xs font-bold transition-all shadow-sm ${
+                  className={`flex items-center gap-0.5 sm:gap-1 min-h-[36px] sm:min-h-0 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-bold transition-all shadow-sm ${
                     isJapaneseTrack
                       ? 'bg-vermilion-500 text-white shadow-vermilion-500/20'
                       : 'bg-indigo-600 text-white shadow-indigo-600/20'
@@ -376,7 +376,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {isJapaneseTrack && (
                 <button
                   onClick={toggleFurigana}
-                  className={`flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 sm:py-1 rounded-xl text-xs font-semibold border transition-all ${
+                  className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 min-h-[36px] sm:min-h-0 rounded-xl text-xs font-semibold border transition-all ${
                     furiganaEnabled
                       ? 'bg-vermilion-500/10 border-vermilion-500 text-vermilion-600 dark:text-vermilion-400 shadow-xs'
                       : 'bg-washi-100 dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-500 hover:text-stone-800'
@@ -398,7 +398,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Language Toggle */}
                 <button
                   onClick={toggleLanguage}
-                  className="px-1 sm:px-2 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-vermilion-500 hover:bg-white dark:hover:bg-sumi-800 transition-all font-mono"
+                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 px-2 py-1 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-vermilion-500 hover:bg-white dark:hover:bg-sumi-800 transition-all font-mono flex items-center justify-center"
                   title={t('topbar.lang_tooltip')}
                   aria-label={language === 'id' ? 'Ganti Bahasa Antarmuka' : 'Toggle Interface Language'}
                 >
@@ -408,18 +408,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Theme Toggle */}
                 <button
                   onClick={toggleTheme}
-                  className="p-1 sm:p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white dark:hover:bg-sumi-800 transition-colors"
+                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white dark:hover:bg-sumi-800 transition-colors flex items-center justify-center"
                   title={theme === 'light' ? t('topbar.theme_tooltip_dark') : t('topbar.theme_tooltip_light')}
                   aria-label={language === 'id' ? 'Ganti Tema' : 'Toggle Theme'}
                 >
-                  {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
+                  {theme === 'light' ? <Moon className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400" />}
                 </button>
 
-                {/* Legal Disclaimer Modal */}
+                {/* Legal Disclaimer Modal (Desktop/Tablet only; available in footer on mobile) */}
                 {onOpenDisclaimer && (
                   <button
                     onClick={onOpenDisclaimer}
-                    className="p-1 sm:p-1.5 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-sumi-800 transition-colors"
+                    className="hidden sm:inline-flex p-1.5 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-sumi-800 transition-colors items-center justify-center"
                     title={language === 'id' ? 'Penafian Hukum & Merek (Fair Use)' : 'Legal Disclaimer & Fair Use'}
                     aria-label={language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer'}
                   >

@@ -49,8 +49,8 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       badgeId: 'Tahap 1 • Fondasi Huruf',
       titleEn: 'Kana Literacy: Hiragana & Katakana (92 Characters)',
       titleId: 'Literasi Kana: Hiragana & Katakana (92 Huruf)',
-            descEn: 'Master the 46 Hiragana and 46 Katakana syllables with official KanjiVG vector stroke tracing. Absolute foundation for all reading and grammar.',
-      descId: 'Kuasai 46 Hiragana dan 46 Katakana dengan guratan vektor kaligrafi KanjiVG standar. Fondasi mutlak untuk membaca dan tata bahasa Jepang.',
+      descEn: 'Master the 46 Hiragana and 46 Katakana syllables with guided vector stroke tracing. Absolute foundation for all reading and grammar.',
+      descId: 'Kuasai 46 Hiragana dan 46 Katakana dengan latihan guratan vektor terpandu. Fondasi mutlak untuk membaca dan tata bahasa Jepang.',
       targetEn: '46 Hiragana + 46 Katakana reading, writing & correct stroke order',
       targetId: '46 Hiragana + 46 Katakana: membaca, menulis & urutan goresan benar',
       actionEn: 'Launch Kana Studio ({平仮名|ひらがな}・{片仮名|かたかな})',
@@ -79,8 +79,8 @@ const DYNAMIC_ROADMAPS: Record<string, GuidedStageDef[]> = {
       badgeId: 'Tahap 3 • Kursus Pola Kanji',
       titleEn: 'Pattern-Based Daily Kanji (日, 木, 休, 時)',
       titleId: 'Kanji Harian Berbasis Pola (日, 木, 休, 時)',
-            descEn: 'Decode kanji through 5 stroke habits, LEGO radical blocks, Keisei-moji sound keys, contextual Kun/On rules, and FSRS memory lock-in.',
-      descId: 'Bedah kanji melalui 5 kebiasaan goresan, blok LEGO radikal, kunci bunyi Keisei-moji, aturan baca Kun/On kontekstual, dan kunci FSRS.',
+      descEn: 'Decode kanji through 5 stroke habits, LEGO radical blocks, sound-key families, contextual Kun/On rules, and Smart Review scheduling.',
+      descId: 'Bedah kanji melalui 5 kebiasaan goresan, blok LEGO radikal, keluarga kunci bunyi, aturan baca Kun/On kontekstual, dan jadwal Ulasan Pintar.',
       targetEn: 'Foundational Pattern Kanji (日, 木, 休, 時) + 5 stroke habits & LEGO chains',
       targetId: 'Kanji Pola Dasar (日, 木, 休, 時) + 5 kebiasaan goresan & rantai LEGO',
       actionEn: 'Open Pattern Kanji Course ({基本|きほん}{漢字|かんじ})',
@@ -818,18 +818,65 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   const currentStages = DYNAMIC_ROADMAPS[activeTrack] || DYNAMIC_ROADMAPS.jlpt_n5;
   const currentStageObj = currentStages[activeRoadmapStage - 1] || currentStages[0];
 
+  const formatTrackLabel = (track: LevelCode): string => {
+    const map: Record<string, string> = {
+      jlpt_n5: 'JLPT N5',
+      jlpt_n4: 'JLPT N4',
+      jlpt_n3: 'JLPT N3',
+      jlpt_n2: 'JLPT N2',
+      jlpt_n1: 'JLPT N1',
+      ielts_academic: 'IELTS Academic',
+      ielts_general: 'IELTS General Training'
+    };
+    return map[track] || track.replace(/_/g, ' ').toUpperCase();
+  };
+
+  const trackDisplayLabel = formatTrackLabel(activeTrack);
+
+  const completedCount = curriculum?.completedLessonsCount ?? completedLessonIds.size;
+  const totalCount = Math.max(1, curriculum?.totalLessonsCount || 9);
+  const computedPct = Math.min(100, Math.round((completedCount / totalCount) * 100));
+  const levelProgressPct =
+    completedCount > 0 && (!curriculum?.levelProgressPct || curriculum.levelProgressPct === 0)
+      ? computedPct
+      : Math.min(100, Math.round(curriculum?.levelProgressPct ?? computedPct));
+
+  const getCompactStageLabel = (stage: GuidedStageDef): string => {
+    const raw = (language === 'id' ? stage.badgeId : stage.badgeEn)
+      .replace(/^(Stage|Tahap)\s+\d+\s*[•·-]\s*/i, '')
+      .trim();
+    const shortMap: Record<string, { en: string; id: string }> = {
+      'Writing Foundation': { en: 'Kana', id: 'Kana' },
+      'Core Grammar & Vocab': { en: 'Grammar', id: 'Tata Bahasa' },
+      'Pattern Kanji Course': { en: 'Kanji', id: 'Kanji' },
+      'Action Verbs & Particles': { en: 'Verbs', id: 'Verba' },
+      'Contextual Reading': { en: 'Reading', id: 'Bacaan' },
+      'Star Drills & Exam Simulation': { en: 'Mock', id: 'Simulasi' },
+      'Fondasi Huruf': { en: 'Kana', id: 'Kana' },
+      'Tata Bahasa Dasar & Kosakata': { en: 'Grammar', id: 'Tata Bahasa' },
+      'Kursus Pola Kanji': { en: 'Kanji', id: 'Kanji' },
+      'Kata Kerja Tindakan & Partikel Kasus': { en: 'Verbs', id: 'Verba' },
+      'Pemahaman Membaca Kontekstual': { en: 'Reading', id: 'Bacaan' },
+      'Latihan Bintang & Simulasi Ujian': { en: 'Mock', id: 'Simulasi' }
+    };
+    const mapped = shortMap[raw];
+    if (mapped) return `${stage.stage}. ${language === 'id' ? mapped.id : mapped.en}`;
+    const firstWord = raw.split(/[\s&/•]+/)[0] || raw;
+    return `${stage.stage}. ${firstWord}`;
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn max-w-5xl mx-auto pb-12">
       {/* Header */}
       <div className="border-b border-washi-300 dark:border-sumi-800 pb-4">
-        <div className="flex items-center gap-1.5 text-vermilion-600 dark:text-vermilion-500 text-xs font-semibold mb-1">
+        <div className="flex items-center gap-1.5 text-vermilion-600 dark:text-vermilion-400 text-xs font-semibold mb-1">
           <Layers className="w-4 h-4" />
           <span>{t('curriculum.nav_title')}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex items-center gap-2">
+        <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex flex-wrap items-center gap-2">
           <span>{getLocalizedLevelTitle(level?.title ? level.title : t('curriculum.default_title'), language, activeTrack)}</span>
-          <span className="text-xs px-2.5 py-0.5 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-bold border border-vermilion-500/20">
-            {activeTrack.toUpperCase()}
+          <span className="text-xs px-2.5 py-0.5 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 font-bold border border-vermilion-500/20 whitespace-nowrap">
+            {trackDisplayLabel}
           </span>
         </h1>
         <p className="text-stone-600 dark:text-stone-400 text-xs mt-1">
@@ -844,76 +891,28 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
             {language === 'id' ? 'Kemajuan Materi Level Ini' : 'Active Level Progress'}
           </span>
           <span className="text-lg sm:text-xl font-extrabold text-stone-900 dark:text-stone-100 font-mono">
-            {curriculum?.levelProgressPct || 0}%
+            {levelProgressPct}%
           </span>
           <span className="text-xs text-stone-500 dark:text-stone-400 ml-2">
             {language === 'id'
-              ? `(${curriculum?.completedLessonsCount || 0} dari ${curriculum?.totalLessonsCount || 7} materi telah diselesaikan)`
-              : `(${curriculum?.completedLessonsCount || 0} of ${curriculum?.totalLessonsCount || 7} lessons completed)`}
+              ? `(${completedCount} dari ${totalCount} materi telah diselesaikan)`
+              : `(${completedCount} of ${totalCount} lessons completed)`}
           </span>
         </div>
         <div className="w-full sm:w-72 bg-washi-200 dark:bg-sumi-800 h-3 rounded-full overflow-hidden p-0.5 border border-washi-300 dark:border-sumi-750">
           <div
             className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-            style={{ width: `${Math.max(curriculum?.completedLessonsCount ? 5 : 0, curriculum?.levelProgressPct || 0)}%` }}
+            style={{ width: `${Math.max(completedCount ? 5 : 0, levelProgressPct)}%` }}
           />
         </div>
       </div>
 
-      {/* Track & Level Quick Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-3 sm:p-4 shadow-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-stone-500">{t('dashboard.jp_track')}</span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['jlpt_n5', 'jlpt_n4', 'jlpt_n3', 'jlpt_n2', 'jlpt_n1'] as LevelCode[]).map(lvl => (
-              <button
-                key={lvl}
-                onClick={() => onTrackChange && onTrackChange(lvl)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                  activeTrack === lvl
-                    ? 'bg-vermilion-500 text-white font-semibold shadow-sm'
-                    : 'bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-750'
-                }`}
-              >
-                {lvl.replace('jlpt_', '').toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-stone-500">{t('dashboard.ielts_track')}</span>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => onTrackChange && onTrackChange('ielts_academic')}
-              className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                activeTrack === 'ielts_academic'
-                  ? 'bg-vermilion-500 text-white font-semibold shadow-sm'
-                  : 'bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-750'
-              }`}
-            >
-              {t('dashboard.academic')}
-            </button>
-            <button
-              onClick={() => onTrackChange && onTrackChange('ielts_general')}
-              className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
-                activeTrack === 'ielts_general'
-                  ? 'bg-vermilion-500 text-white font-semibold shadow-sm'
-                  : 'bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 hover:bg-washi-300 dark:hover:bg-sumi-750'
-              }`}
-            >
-              {t('dashboard.general')}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Dynamic 6-Stage Guided Progressive Roadmap (Adapts to Active Level) */}
+      {/* Dynamic 6-Step Learning Path (Adapts to Active Level) */}
       <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-6 sm:p-7 shadow-sm space-y-6">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 text-xs font-bold mb-1.5">
             <Compass className="w-3.5 h-3.5" />
-            <span>{language === 'id' ? `Peta Panduan 6 Tahap (${activeTrack.toUpperCase()})` : `6-Stage Guided Corridor (${activeTrack.toUpperCase()})`}</span>
+            <span>{language === 'id' ? `Jalur Belajar 6 Langkah (${trackDisplayLabel})` : `6-Step Learning Path (${trackDisplayLabel})`}</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
             {language === 'id' ? 'Tahapan Progresif Belajar Terstruktur' : 'Structured Progressive Learning Roadmap'}
@@ -950,8 +949,11 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
                     {isActive && <span className="w-2 h-2 rounded-full bg-vermilion-500" />}
                   </div>
                 </div>
-                <span className="text-xs font-bold mt-2 line-clamp-1">
-                  {language === 'id' ? s.badgeId : s.badgeEn}
+                <span className="text-xs font-bold mt-2 line-clamp-1 sm:hidden">
+                  {getCompactStageLabel(s)}
+                </span>
+                <span className="hidden sm:block text-xs font-bold mt-2 line-clamp-1">
+                  {getCompactStageLabel(s)}
                 </span>
                 {isJapaneseTrack && s.japaneseSub && (
                   <span className="text-[10px] text-stone-500 dark:text-stone-400 font-jp line-clamp-1 mt-0.5">
