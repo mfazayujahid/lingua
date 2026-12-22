@@ -29,7 +29,9 @@ import {
   AlertTriangle,
   X,
   Check,
-  Award
+  Award,
+  Play,
+  Timer
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -261,7 +263,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   const [sessionId, setSessionId] = useState<string>('');
   const [timeRemaining, setTimeRemaining] = useState<number>(3600);
   const [initialDuration, setInitialDuration] = useState<number>(3600);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(isJapaneseTrack);
+  const [hasStarted, setHasStarted] = useState<boolean>(isJapaneseTrack);
   const [result, setResult] = useState<any>(null);
 
   // Phase 3 Multi-Mock Engine State
@@ -299,21 +302,50 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     loadPackages();
   }, [activeTrack]);
 
+  const resetToPreTestGate = () => {
+    setHasStarted(false);
+    setLoading(false);
+    setResult(null);
+    setItems([]);
+    setLessonInfo(null);
+    setAnswers({});
+    setFlaggedItems({});
+    setCurrentIdx(0);
+    setSessionId('');
+    setTabViolations(0);
+    setShowExitConfirmModal(false);
+    setShowFinishConfirmModal(false);
+    setShowTabWarningModal(false);
+    setReviewFilter('all');
+    const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
+    const selectedPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
+    const defaultDur = (selectedPkg?.totalDurationMinutes || 60) * 60;
+    setTimeRemaining(defaultDur);
+    setInitialDuration(defaultDur);
+  };
+
   useEffect(() => {
+    const nextIsJp = (activeTrack || 'jlpt_n5').startsWith('jlpt_');
     if (lessonId && lessonId !== 'les_n5_grammar_1') {
       setCurrentLessonId(lessonId);
     } else {
       setCurrentLessonId(defaultLessonId);
     }
+    if (!nextIsJp) {
+      resetToPreTestGate();
+    } else {
+      setHasStarted(true);
+    }
   }, [lessonId, activeTrack]);
 
   useEffect(() => {
+    if (!hasStarted) return;
     initExam(currentLessonId);
-  }, [currentLessonId]);
+  }, [currentLessonId, hasStarted]);
 
   // Tab switching / Proctoring violation detection (Strict Mode only)
   useEffect(() => {
-    if (loading || result || examMode !== 'strict') return;
+    if (!hasStarted || loading || result || examMode !== 'strict') return;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -340,7 +372,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       window.removeEventListener('blur', handleBlur);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [loading, result, examMode]);
+  }, [hasStarted, loading, result, examMode]);
 
   const initExam = async (idToLoad: string) => {
     setLoading(true);
@@ -470,7 +502,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
   // Timer countdown & Auto-submit
   useEffect(() => {
-    if (loading || result || timeRemaining <= 0) return;
+    if (!hasStarted || loading || result || timeRemaining <= 0) return;
     const timer = setInterval(() => {
       setTimeRemaining(prev => {
         if (prev <= 1) {
@@ -482,7 +514,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [loading, result, timeRemaining]);
+  }, [hasStarted, loading, result, timeRemaining]);
 
   const handleSelectAnswer = (itemId: string, opt: string) => {
     if (result) return;
@@ -781,16 +813,19 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
             {onNavigateBack && (
               <button
+                type="button"
                 onClick={() => {
-                  if (!result && items.length > 0 && answeredCount > 0) {
+                  if (hasStarted && !result && items.length > 0 && answeredCount > 0) {
                     setShowExitConfirmModal(true);
+                  } else if (hasStarted && isIELTSTrack) {
+                    resetToPreTestGate();
                   } else {
                     onNavigateBack();
                   }
                 }}
                 className="text-xs text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 font-semibold px-2 py-1"
               >
-                {t('exam.back_curriculum')}
+                {hasStarted && isIELTSTrack ? t('exam.back_to_gate') : t('exam.back_curriculum')}
               </button>
             )}
           </div>
@@ -832,7 +867,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 key={pkg.id || pkg.packNumber}
                 type="button"
                 onClick={() => {
-                  if (!result && items.length > 0 && answeredCount > 0 && pkg.packNumber !== selectedPackNumber) {
+                  if (hasStarted && !result && items.length > 0 && answeredCount > 0 && pkg.packNumber !== selectedPackNumber) {
                     setShowExitConfirmModal(true);
                     return;
                   }
@@ -899,7 +934,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
                     }`}>
                       {isSelected
-                        ? (examMode === 'strict' ? t('exam.start_official_exam') : t('exam.start_practice'))
+                        ? (!hasStarted
+                          ? t('exam.selected_pack_badge')
+                          : (examMode === 'strict' ? t('exam.start_official_exam') : t('exam.start_practice')))
                         : (language === 'id' ? 'Pilih' : 'Select')}
                     </span>
                   </div>
@@ -910,8 +947,109 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         </div>
       </div>
 
-      {/* Main Exam Interface */}
-      {loading ? (
+      {/* Pre-Test Start Gate (Matches JLPT "Mulai Simulasi" Flow) */}
+      {!hasStarted ? (() => {
+        const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
+        const selectedPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
+        const trackLabel = trackKey === 'ielts_general' ? 'IELTS General' : 'IELTS Academic';
+        const durationMin = selectedPkg?.totalDurationMinutes || 60;
+        const qCount = selectedPkg?.questionCount || 40;
+        return (
+          <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 text-xs font-bold tracking-wide">
+                <Award className="w-3.5 h-3.5 shrink-0" />
+                <span>{trackLabel} • {language === 'id' ? `Paket ${selectedPackNumber}` : `Pack ${selectedPackNumber}`}</span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
+                {selectedPkg ? (language === 'id' ? selectedPkg.titleId : selectedPkg.titleEn) : t('exam.pretest_title')}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-3xl">
+                {selectedPkg ? (language === 'id' ? selectedPkg.thematicFocusId : selectedPkg.thematicFocusEn) : t('exam.pretest_subtitle')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="bg-white dark:bg-sumi-850 rounded-xl p-3.5 border border-washi-200 dark:border-sumi-800 flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-washi-100 dark:bg-sumi-800 text-vermilion-500 shrink-0">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">{t('exam.pretest_duration')}</span>
+                  <span className="text-sm font-bold text-stone-900 dark:text-stone-100 font-mono">
+                    {durationMin} {language === 'id' ? 'Menit' : 'Minutes'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-sumi-850 rounded-xl p-3.5 border border-washi-200 dark:border-sumi-800 flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-washi-100 dark:bg-sumi-800 text-vermilion-500 shrink-0">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">{t('exam.pretest_questions')}</span>
+                  <span className="text-sm font-bold text-stone-900 dark:text-stone-100 font-mono">
+                    {qCount} {language === 'id' ? 'Soal' : 'Items'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-sumi-850 rounded-xl p-3.5 border border-washi-200 dark:border-sumi-800 flex items-center gap-3">
+                <div className={`p-2 rounded-lg shrink-0 ${
+                  examMode === 'strict'
+                    ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                }`}>
+                  {examMode === 'strict' ? <Timer className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-stone-400 block">{t('exam.pretest_mode')}</span>
+                  <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
+                    {examMode === 'strict' ? t('exam.strict_mode') : t('exam.practice_mode')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-washi-100 dark:bg-sumi-850 rounded-xl p-3.5 border border-washi-200 dark:border-sumi-800 flex items-start gap-2.5 text-xs text-stone-600 dark:text-stone-300">
+              <ShieldAlert className={`w-4 h-4 shrink-0 mt-0.5 ${examMode === 'strict' ? 'text-amber-500' : 'text-emerald-500'}`} />
+              <div className="space-y-1 leading-relaxed">
+                <p className="font-semibold text-stone-800 dark:text-stone-100">
+                  {t('exam.pretest_subtitle')}
+                </p>
+                <p className="text-stone-500 dark:text-stone-400">
+                  {examMode === 'strict' ? t('exam.pretest_strict_note') : t('exam.pretest_practice_note')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <button
+                type="button"
+                data-testid="ielts-start-simulation-btn"
+                onClick={() => {
+                  setHasStarted(true);
+                }}
+                className="flex-1 py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+              >
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>
+                  {t('exam.launch_btn')} ({trackLabel} • {language === 'id' ? 'Paket' : 'Pack'} {selectedPackNumber})
+                </span>
+              </button>
+              {onNavigateBack && (
+                <button
+                  type="button"
+                  onClick={onNavigateBack}
+                  className="py-3.5 px-5 rounded-xl bg-washi-200 dark:bg-sumi-800 hover:bg-washi-300 dark:hover:bg-sumi-700 text-stone-700 dark:text-stone-200 font-bold text-xs sm:text-sm transition-colors"
+                >
+                  {t('exam.back_curriculum')}
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })() : loading ? (
         <div className="py-20 text-center space-y-3 bg-white dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-8">
           <div className="w-8 h-8 border-2 border-vermilion-500 border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs text-stone-500">{language === 'id' ? 'Memuat sistem Computer-Delivered IELTS...' : 'Loading Computer-Delivered IELTS environment...'}</p>
