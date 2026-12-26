@@ -187,8 +187,15 @@ examsRouter.get('/packages/:packageId', (req: Request, res: Response) => {
     excludeGroupIds.length > 0 ||
     excludeQuestionIds.length > 0;
   const poolScope = String(req.query.poolScope || '').toLowerCase();
-  const drawCountRaw = req.query.drawCount ? Number(req.query.drawCount) : undefined;
-  const drawCount = drawCountRaw && Number.isFinite(drawCountRaw) && drawCountRaw > 0 ? Math.floor(drawCountRaw) : undefined;
+  const rawDrawCountParam = req.query.drawCount;
+  const parsedDrawCount =
+    typeof rawDrawCountParam === 'string' && rawDrawCountParam.trim() !== ''
+      ? Math.floor(Number(rawDrawCountParam))
+      : undefined;
+  const validDrawCount =
+    parsedDrawCount !== undefined && Number.isFinite(parsedDrawCount) && parsedDrawCount > 0
+      ? parsedDrawCount
+      : undefined;
 
   try {
     const row = db.prepare(`
@@ -231,6 +238,12 @@ examsRouter.get('/packages/:packageId', (req: Request, res: Response) => {
         excludeQuestionIds.length > 0;
 
       const sourcePool = useFullPool ? fullPool : baseQuestions;
+      const drawCount =
+        validDrawCount !== undefined
+          ? sourcePool.length > 0
+            ? Math.max(1, Math.min(validDrawCount, sourcePool.length))
+            : 0
+          : undefined;
       const targetCount = drawCount ?? baseQuestions.length;
 
       const assembled = assembleRandomizedExam(sourcePool as any, {
@@ -238,7 +251,7 @@ examsRouter.get('/packages/:packageId', (req: Request, res: Response) => {
         excludeGroupIds,
         excludeQuestionIds,
         drawCount: useFullPool ? targetCount : drawCount,
-        sectionDrawCounts: isGT && useFullPool && !drawCount ? { 1: 4, 2: 4, 3: 4 } : undefined,
+        sectionDrawCounts: isGT && useFullPool && drawCount === undefined ? { 1: 4, 2: 4, 3: 4 } : undefined,
         shuffleOptions,
         preserveSectionOrder: isJLPT || isGT ? true : false
       });

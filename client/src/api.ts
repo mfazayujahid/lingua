@@ -35,7 +35,9 @@ import { KANJI_SEEDS } from './data/kanjiSeeds';
 import { getCachedOrPreloadedVector, loadKanjiVgVector } from './lib/kanjiVgLoader';
 import {
   assembleRandomizedExam,
+  createSeededRng,
   generateSeedString,
+  shuffleQuestionOptions,
   stripOptionPrefix,
   extractOptionPrefix
 } from './lib/examRandomizer';
@@ -1821,6 +1823,122 @@ function buildSectionScriptForQuestions(
   };
 }
 
+function assembleCohesiveListeningSectionsOffline(
+  baseSections: ListeningBankPackage['sections'],
+  allPackages: ListeningBankPackage[],
+  opts: {
+    seed?: string;
+    excludeGroupIds?: string[];
+    shuffleOptions?: boolean;
+  }
+) {
+  const seed = opts.seed !== undefined && opts.seed !== '' ? String(opts.seed) : generateSeedString();
+  const rng = createSeededRng(seed);
+  const shuffleOptionsFlag = opts.shuffleOptions !== false;
+  const excludeGroupSet = new Set(opts.excludeGroupIds || []);
+
+  const poolSize = allPackages.reduce(
+    (sum, pkg) => sum + pkg.sections.reduce((s, sec) => s + sec.questions.length, 0),
+    0
+  );
+
+  const flatQuestions: Array<ListeningBankQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean }> = [];
+  const selectedGroupIds: string[] = [];
+  const seenGroupIds = new Set<string>();
+  let excludedFallbackUsed = false;
+
+  const sections = baseSections.map(baseSec => {
+    const secNum = baseSec.sectionNumber;
+    const candidates = allPackages
+      .map(pkg => {
+        const sec = pkg.sections.find(s => s.sectionNumber === secNum);
+        if (!sec || !Array.isArray(sec.questions) || sec.questions.length === 0) return null;
+        const normalizedQs = sec.questions.map((q, idx) => ({
+          item: {
+            ...q,
+            id: q.id || `${pkg.id}_q${q.questionNumber ?? idx + 1}`
+          },
+          originalIndex: idx
+        }));
+        const groupIds = Array.from(
+          new Set(
+            normalizedQs
+              .map(entry => entry.item.groupId)
+              .filter((g): g is string => typeof g === 'string' && g.trim().length > 0)
+          )
+        );
+        const isExcluded = groupIds.some(g => excludeGroupSet.has(g));
+        return { pkg, sec, normalizedQs, groupIds, isExcluded };
+      })
+      .filter((c): c is NonNullable<typeof c> => c !== null);
+
+    if (candidates.length === 0) {
+      return {
+        ...baseSec,
+        sourcePackageId: undefined as string | undefined,
+        audioScript: baseSec.audioScript ? baseSec.audioScript.slice() : [],
+        spatialMapConfig: baseSec.spatialMapConfig,
+        questions: [] as Array<ListeningBankQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean }>
+      };
+    }
+
+    const fresh = candidates.filter(c => !c.isExcluded);
+    const eligible = fresh.length > 0 ? fresh : candidates;
+    if (fresh.length === 0 && candidates.some(c => c.isExcluded)) {
+      excludedFallbackUsed = true;
+    }
+
+    const chosen = eligible.length === 1 ? eligible[0] : eligible[Math.floor(rng() * eligible.length)];
+
+    // Keep sub-blocks (e.g. q1_5, q6_10) strictly contiguous in chronological audio order (Q1-Q10)
+    const orderedQs = chosen.normalizedQs.slice().sort((a, b) => {
+      const qDiff = (a.item.questionNumber ?? a.originalIndex) - (b.item.questionNumber ?? b.originalIndex);
+      if (qDiff !== 0) return qDiff;
+      const gDiff = (a.item.groupOrder ?? a.originalIndex) - (b.item.groupOrder ?? b.originalIndex);
+      if (gDiff !== 0) return gDiff;
+      return a.originalIndex - b.originalIndex;
+    });
+
+    const sectionQuestions = orderedQs.map(entry => {
+      const q = entry.item;
+      if (q.groupId && !seenGroupIds.has(q.groupId)) {
+        seenGroupIds.add(q.groupId);
+        selectedGroupIds.push(q.groupId);
+      }
+      const processed = shuffleOptionsFlag
+        ? shuffleQuestionOptions(q as any, rng)
+        : {
+            ...q,
+            options: q.options ? q.options.slice() : q.options,
+            optionsShuffled: false
+          };
+      const hydrated = {
+        ...processed,
+        displayNumber: flatQuestions.length + 1
+      } as ListeningBankQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean };
+      flatQuestions.push(hydrated);
+      return hydrated;
+    });
+
+    return {
+      ...chosen.sec,
+      sourcePackageId: chosen.pkg.id,
+      audioScript: chosen.sec.audioScript ? chosen.sec.audioScript.slice() : [],
+      spatialMapConfig: chosen.sec.spatialMapConfig,
+      questions: sectionQuestions
+    };
+  });
+
+  return {
+    seed,
+    poolSize,
+    sections,
+    questions: flatQuestions,
+    selectedGroupIds,
+    excludedFallbackUsed
+  };
+}
+
 export async function fetchListeningPackageById(
   packageId = 'pkg_listening_01',
   opts: ExamRandomizeOptions = {}
@@ -1854,14 +1972,27 @@ export async function fetchListeningPackageById(
             LISTENING_MOCK_PACKAGES.find(p => p.id === rawPkg.id) || LISTENING_MOCK_PACKAGES[0];
           const enrichedSections = rawPkg.sections.map((sec: any) => {
             const secQs: ListeningBankQuestion[] = sec.questions || [];
-            const matchedMeta = buildSectionScriptForQuestions(sec.sectionNumber, secQs, baseFallback);
             const hasMixedSets =
               new Set(secQs.map(q => getListeningQuestionSetId(q.id, q.groupId))).size > 1;
             const firstSetId = secQs.length > 0 ? getListeningQuestionSetId(secQs[0].id, secQs[0].groupId) : 'pkg_listening_01';
-            const serverScriptMatchesFirst =
+            const serverScriptValid =
               Array.isArray(sec.audioScript) && sec.audioScript.length > 0;
+            const needsFallback = hasMixedSets || !serverScriptValid || !sec.sourcePackageId;
+            if (!needsFallback) {
+              return {
+                ...sec,
+                sourcePackageId: sec.sourcePackageId,
+                audioScript: sec.audioScript,
+                spatialMapConfig: sec.spatialMapConfig,
+                speakers: sec.speakers,
+                title: sec.title,
+                contextDescription: sec.contextDescription
+              };
+            }
+            const matchedMeta = buildSectionScriptForQuestions(sec.sectionNumber, secQs, baseFallback);
             return {
               ...sec,
+              sourcePackageId: sec.sourcePackageId || (!hasMixedSets ? firstSetId : undefined),
               title: firstSetId === 'pkg_listening_02' || hasMixedSets ? matchedMeta.title : (sec.title || matchedMeta.title),
               contextDescription:
                 firstSetId === 'pkg_listening_02' || hasMixedSets
@@ -1876,7 +2007,7 @@ export async function fetchListeningPackageById(
                   ? matchedMeta.spatialMapConfig
                   : (sec.spatialMapConfig || matchedMeta.spatialMapConfig),
               audioScript:
-                hasMixedSets || !serverScriptMatchesFirst
+                hasMixedSets || !serverScriptValid
                   ? matchedMeta.audioScript
                   : sec.audioScript
             };
@@ -1908,36 +2039,20 @@ export async function fetchListeningPackageById(
   );
 
   if (shouldRandomize) {
-    const assembled = assembleRandomizedExam(poolQuestions as any, {
+    const assembled = assembleCohesiveListeningSectionsOffline(basePkg.sections, sourcePkgs, {
       seed: seed || generateSeedString(),
       excludeGroupIds,
-      sectionDrawCounts: useAllSets ? { 1: 10, 2: 10, 3: 10, 4: 10 } : undefined,
-      shuffleOptions,
-      preserveSectionOrder: true
-    });
-    const assembledQs = assembled.questions as unknown as ListeningBankQuestion[];
-    const sections = basePkg.sections.map(sec => {
-      const secQs = assembledQs.filter(q => q.sectionNumber === sec.sectionNumber);
-      const matched = buildSectionScriptForQuestions(sec.sectionNumber, secQs, basePkg);
-      return {
-        ...sec,
-        title: matched.title,
-        contextDescription: matched.contextDescription,
-        speakers: matched.speakers,
-        spatialMapConfig: matched.spatialMapConfig,
-        audioScript: matched.audioScript,
-        questions: secQs
-      };
+      shuffleOptions
     });
     const offlinePkg = {
       ...basePkg,
-      totalQuestions: assembledQs.length,
-      poolSize: poolQuestions.length,
+      totalQuestions: assembled.questions.length,
+      poolSize: assembled.poolSize,
       seed: assembled.seed,
       selectedGroupIds: assembled.selectedGroupIds,
       excludedFallbackUsed: assembled.excludedFallbackUsed,
-      sections,
-      questions: assembledQs
+      sections: assembled.sections,
+      questions: assembled.questions
     };
     return { package: offlinePkg, ...offlinePkg };
   }
@@ -1945,6 +2060,7 @@ export async function fetchListeningPackageById(
   const flatQs: ListeningBankQuestion[] = [];
   const hydratedSections = basePkg.sections.map(sec => ({
     ...sec,
+    sourcePackageId: basePkg.id,
     questions: sec.questions.map(q => {
       const item = { ...q, id: q.id || `${basePkg.id}_q${q.questionNumber}`, displayNumber: flatQs.length + 1 };
       flatQs.push(item);

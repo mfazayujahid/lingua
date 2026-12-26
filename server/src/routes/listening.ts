@@ -1,8 +1,13 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/database';
 import { evaluateListeningPerformance } from '../algorithms/listening';
-import { assembleRandomizedExam, parseExcludeParam } from '../lib/examRandomizer';
-import { IeltsListeningPackage, ListeningQuestion } from '../types';
+import {
+  createSeededRng,
+  generateSeedString,
+  parseExcludeParam,
+  shuffleQuestionOptions
+} from '../lib/examRandomizer';
+import { IeltsListeningPackage, ListeningQuestion, ListeningSection } from '../types';
 
 export const listeningRouter = Router();
 
@@ -22,6 +27,126 @@ function loadAllListeningPackages(): IeltsListeningPackage[] {
     }
   }
   return result;
+}
+
+function assembleCohesiveListeningSections(
+  baseSections: ListeningSection[],
+  allPackages: IeltsListeningPackage[],
+  opts: {
+    seed?: string;
+    excludeGroupIds?: string[];
+    excludeQuestionIds?: string[];
+    shuffleOptions?: boolean;
+  }
+) {
+  const seed = opts.seed !== undefined && opts.seed !== '' ? String(opts.seed) : generateSeedString();
+  const rng = createSeededRng(seed);
+  const shuffleOptionsFlag = opts.shuffleOptions !== false;
+  const excludeGroupSet = new Set(opts.excludeGroupIds || []);
+  const excludeQuestionSet = new Set(opts.excludeQuestionIds || []);
+
+  const poolSize = allPackages.reduce(
+    (sum, pkg) => sum + pkg.sections.reduce((s, sec) => s + sec.questions.length, 0),
+    0
+  );
+
+  const flatQuestions: Array<ListeningQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean }> = [];
+  const selectedGroupIds: string[] = [];
+  const seenGroupIds = new Set<string>();
+  let excludedFallbackUsed = false;
+
+  const sections = baseSections.map(baseSec => {
+    const secNum = baseSec.sectionNumber;
+    const candidates = allPackages
+      .map(pkg => {
+        const sec = pkg.sections.find(s => s.sectionNumber === secNum);
+        if (!sec || !Array.isArray(sec.questions) || sec.questions.length === 0) return null;
+        const normalizedQs = sec.questions.map((q, idx) => ({
+          item: {
+            ...q,
+            id: q.id || `${pkg.id}_q${q.questionNumber ?? idx + 1}`
+          },
+          originalIndex: idx
+        }));
+        const groupIds = Array.from(
+          new Set(
+            normalizedQs
+              .map(entry => entry.item.groupId)
+              .filter((g): g is string => typeof g === 'string' && g.trim().length > 0)
+          )
+        );
+        const isExcluded =
+          groupIds.some(g => excludeGroupSet.has(g)) ||
+          normalizedQs.some(entry => excludeQuestionSet.has(entry.item.id));
+        return { pkg, sec, normalizedQs, groupIds, isExcluded };
+      })
+      .filter((c): c is NonNullable<typeof c> => c !== null);
+
+    if (candidates.length === 0) {
+      return {
+        ...baseSec,
+        sourcePackageId: undefined as string | undefined,
+        audioScript: baseSec.audioScript ? baseSec.audioScript.slice() : [],
+        spatialMapConfig: baseSec.spatialMapConfig,
+        questions: [] as Array<ListeningQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean }>
+      };
+    }
+
+    const fresh = candidates.filter(c => !c.isExcluded);
+    const eligible = fresh.length > 0 ? fresh : candidates;
+    if (fresh.length === 0 && candidates.some(c => c.isExcluded)) {
+      excludedFallbackUsed = true;
+    }
+
+    const chosen = eligible.length === 1 ? eligible[0] : eligible[Math.floor(rng() * eligible.length)];
+
+    // Keep sub-blocks (e.g. q1_5, q6_10) strictly contiguous in chronological audio order (Q1-Q10)
+    const orderedQs = chosen.normalizedQs.slice().sort((a, b) => {
+      const qDiff = (a.item.questionNumber ?? a.originalIndex) - (b.item.questionNumber ?? b.originalIndex);
+      if (qDiff !== 0) return qDiff;
+      const gDiff = (a.item.groupOrder ?? a.originalIndex) - (b.item.groupOrder ?? b.originalIndex);
+      if (gDiff !== 0) return gDiff;
+      return a.originalIndex - b.originalIndex;
+    });
+
+    const sectionQuestions = orderedQs.map(entry => {
+      const q = entry.item;
+      if (q.groupId && !seenGroupIds.has(q.groupId)) {
+        seenGroupIds.add(q.groupId);
+        selectedGroupIds.push(q.groupId);
+      }
+      const processed = shuffleOptionsFlag
+        ? shuffleQuestionOptions(q as any, rng)
+        : {
+            ...q,
+            options: q.options ? q.options.slice() : q.options,
+            optionsShuffled: false
+          };
+      const hydrated = {
+        ...processed,
+        displayNumber: flatQuestions.length + 1
+      } as ListeningQuestion & { displayNumber: number; canonicalAnswer?: string; optionsShuffled: boolean };
+      flatQuestions.push(hydrated);
+      return hydrated;
+    });
+
+    return {
+      ...chosen.sec,
+      sourcePackageId: chosen.pkg.id,
+      audioScript: chosen.sec.audioScript ? chosen.sec.audioScript.slice() : [],
+      spatialMapConfig: chosen.sec.spatialMapConfig,
+      questions: sectionQuestions
+    };
+  });
+
+  return {
+    seed,
+    poolSize,
+    sections,
+    questions: flatQuestions,
+    selectedGroupIds,
+    excludedFallbackUsed
+  };
 }
 
 /**
@@ -112,56 +237,23 @@ listeningRouter.get('/packages/:packageId', (req: Request, res: Response) => {
     if (randomizeFlag) {
       const useAllSets = poolScope === 'all' || excludeGroupIds.length > 0;
       const allPackages = useAllSets ? loadAllListeningPackages() : [packageData];
-      const poolQuestions: ListeningQuestion[] = [];
-      for (const p of allPackages) {
-        for (const s of p.sections) {
-          for (const q of s.questions) {
-            poolQuestions.push({
-              ...q,
-              id: q.id || `${p.id}_q${q.questionNumber}`
-            });
-          }
-        }
-      }
 
-      const assembled = assembleRandomizedExam(poolQuestions as any, {
+      const assembled = assembleCohesiveListeningSections(packageData.sections, allPackages, {
         seed: seedParam,
         excludeGroupIds,
         excludeQuestionIds,
-        sectionDrawCounts: useAllSets ? { 1: 10, 2: 10, 3: 10, 4: 10 } : undefined,
-        shuffleOptions,
-        preserveSectionOrder: true
-      });
-
-      const assembledQs = assembled.questions as unknown as ListeningQuestion[];
-      const sectionsWithRandomized = packageData.sections.map(sec => {
-        const secQs = assembledQs.filter(q => q.sectionNumber === sec.sectionNumber);
-        // Attach the script belonging to the package whose group appears in this section
-        let matchedScript = sec.audioScript;
-        if (useAllSets && secQs.length > 0) {
-          const firstId = secQs[0].id || '';
-          const srcPkg = allPackages.find(p =>
-            p.sections.some(ps => ps.questions.some(pq => pq.id === firstId))
-          );
-          const srcSec = srcPkg?.sections.find(ps => ps.sectionNumber === sec.sectionNumber);
-          if (srcSec?.audioScript) matchedScript = srcSec.audioScript;
-        }
-        return {
-          ...sec,
-          audioScript: matchedScript,
-          questions: secQs
-        };
+        shuffleOptions
       });
 
       const enriched = {
         ...packageData,
-        totalQuestions: assembledQs.length,
-        poolSize: poolQuestions.length,
+        totalQuestions: assembled.questions.length,
+        poolSize: assembled.poolSize,
         seed: assembled.seed,
         selectedGroupIds: assembled.selectedGroupIds,
         excludedFallbackUsed: assembled.excludedFallbackUsed,
-        sections: sectionsWithRandomized,
-        questions: assembledQs
+        sections: assembled.sections,
+        questions: assembled.questions
       };
 
       res.json({ package: enriched, ...enriched });
@@ -172,6 +264,7 @@ listeningRouter.get('/packages/:packageId', (req: Request, res: Response) => {
     const flatQuestions: ListeningQuestion[] = [];
     const hydratedSections = packageData.sections.map(sec => ({
       ...sec,
+      sourcePackageId: packageData.id,
       questions: sec.questions.map(q => {
         const hydrated: ListeningQuestion = {
           ...q,

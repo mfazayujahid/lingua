@@ -378,6 +378,94 @@ async function main() {
       assert.strictEqual(evalData.evaluation.rawScore, 40, `Expected 40/40 live listening eval, got ${evalData.evaluation.rawScore}`);
     });
 
+    await check('HTTP Live (P1): 10 seeds poolScope=all guarantee cohesive per-section set, matching audioScript/spatialMapConfig/sourcePackageId, and Set A+B coverage', async () => {
+      const seeds = [
+        'cohesive-01', 'cohesive-02', 'cohesive-03', 'cohesive-04', 'cohesive-05',
+        'cohesive-06', 'cohesive-07', 'cohesive-08', 'cohesive-09', 'cohesive-10'
+      ];
+      const pkgMap = new Map(LISTENING_PACKAGES_SEED.map(p => [p.id, p]));
+      let sawSetA = 0;
+      let sawSetB = 0;
+      const comboSignatures = new Set();
+
+      for (const seed of seeds) {
+        const res = await fetch(`http://localhost:5017/api/listening/packages/pkg_listening_01?seed=${encodeURIComponent(seed)}&poolScope=all`);
+        assert.strictEqual(res.status, 200, `seed ${seed}: HTTP ${res.status}`);
+        const data = await res.json();
+        assert.strictEqual(data.totalQuestions, 40, `seed ${seed}: expected 40 totalQuestions`);
+        assert.strictEqual(data.poolSize, 80, `seed ${seed}: expected poolSize 80`);
+        assert.strictEqual(data.sections.length, 4, `seed ${seed}: expected 4 sections`);
+        assertGroupContiguityAndOrder(data.questions, `P1 Listening ${seed}`);
+
+        const sigParts = [];
+        for (let secNum = 1; secNum <= 4; secNum++) {
+          const sec = data.sections.find(s => s.sectionNumber === secNum);
+          assert(sec, `seed ${seed}: missing section ${secNum}`);
+          assert.strictEqual(sec.questions.length, 10, `seed ${seed} S${secNum}: expected 10 questions`);
+
+          const allA = sec.questions.every(q => String(q.id || '').startsWith('lsn_a_'));
+          const allB = sec.questions.every(q => String(q.id || '').startsWith('lsn_b_'));
+          assert(allA || allB, `seed ${seed} S${secNum}: mixed sets detected! IDs=${sec.questions.map(q => q.id).join(',')}`);
+
+          const expectedPkgId = allA ? 'pkg_listening_01' : 'pkg_listening_02';
+          if (allA) sawSetA++;
+          if (allB) sawSetB++;
+          sigParts.push(allA ? 'A' : 'B');
+
+          assert.strictEqual(sec.sourcePackageId, expectedPkgId, `seed ${seed} S${secNum}: sourcePackageId mismatch (${sec.sourcePackageId} !== ${expectedPkgId})`);
+
+          const expectedQNums = sec.questions.map(q => q.questionNumber);
+          const sortedQNums = [...expectedQNums].sort((a, b) => a - b);
+          assert.deepStrictEqual(expectedQNums, sortedQNums, `seed ${seed} S${secNum}: questions not in chronological Q order`);
+
+          const srcPkg = pkgMap.get(expectedPkgId);
+          const srcSec = srcPkg.sections.find(s => s.sectionNumber === secNum);
+          assert(Array.isArray(sec.audioScript) && sec.audioScript.length > 0, `seed ${seed} S${secNum}: empty audioScript`);
+          assert.deepStrictEqual(sec.audioScript, srcSec.audioScript, `seed ${seed} S${secNum}: audioScript mismatch vs ${expectedPkgId}`);
+          assert.deepStrictEqual(sec.spatialMapConfig, srcSec.spatialMapConfig, `seed ${seed} S${secNum}: spatialMapConfig mismatch vs ${expectedPkgId}`);
+        }
+        comboSignatures.add(sigParts.join(''));
+      }
+
+      assert(sawSetA > 0, `Expected Set A to appear across 10 seeds, saw ${sawSetA}`);
+      assert(sawSetB > 0, `Expected Set B to appear across 10 seeds, saw ${sawSetB}`);
+      assert(comboSignatures.size >= 2, `Expected multiple distinct S1-S4 combinations across 10 seeds, got ${comboSignatures.size}`);
+
+      // Verify determinism on same seed
+      const d1 = await (await fetch('http://localhost:5017/api/listening/packages/pkg_listening_01?seed=cohesive-01&poolScope=all')).json();
+      const d2 = await (await fetch('http://localhost:5017/api/listening/packages/pkg_listening_01?seed=cohesive-01&poolScope=all')).json();
+      assert.deepStrictEqual(
+        d1.sections.map(s => s.sourcePackageId),
+        d2.sections.map(s => s.sourcePackageId),
+        'Same seed must select identical section sets'
+      );
+      assert.deepStrictEqual(d1.questions.map(q => q.id), d2.questions.map(q => q.id));
+
+      console.log(`   -> P1 coverage: SetA=${sawSetA}/40 sec, SetB=${sawSetB}/40 sec, unique combos=${comboSignatures.size} [${Array.from(comboSignatures).join(', ')}]`);
+    });
+
+    await check('HTTP Live (P3): /api/exams/packages drawCount validation & clamping edge cases', async () => {
+      const invalidCounts = ['NaN', 'abc', 'Infinity', '-5', '0'];
+      for (const bad of invalidCounts) {
+        const r = await fetch(`http://localhost:5017/api/exams/packages/jlpt_n5_mock_pack_01?seed=p3-test&drawCount=${encodeURIComponent(bad)}`);
+        assert.strictEqual(r.status, 200, `drawCount=${bad}: expected HTTP 200`);
+        const d = await r.json();
+        assert.strictEqual(d.totalQuestions, 12, `drawCount=${bad}: expected default 12 Qs, got ${d.totalQuestions}`);
+        assert.strictEqual(d.questions.length, 12, `drawCount=${bad}: questions.length mismatch`);
+      }
+
+      const rHuge = await fetch('http://localhost:5017/api/exams/packages/jlpt_n5_mock_pack_01?seed=p3-huge&drawCount=999');
+      assert.strictEqual(rHuge.status, 200);
+      const dHuge = await rHuge.json();
+      assert.strictEqual(dHuge.totalQuestions, dHuge.poolSize, `drawCount=999: expected clamped poolSize ${dHuge.poolSize}, got ${dHuge.totalQuestions}`);
+      assert.strictEqual(dHuge.questions.length, 36);
+
+      const rGtHuge = await fetch('http://localhost:5017/api/exams/packages/ielts_gen_mock_01?seed=p3-gt-huge&drawCount=999');
+      assert.strictEqual(rGtHuge.status, 200);
+      const dGtHuge = await rGtHuge.json();
+      assert.strictEqual(dGtHuge.totalQuestions, 36, `GT drawCount=999: expected clamped 36, got ${dGtHuge.totalQuestions}`);
+    });
+
     await check('HTTP Live: GET /api/exams/trajectory?track=ielts_academic works (fixed stray SQL paren bug)', async () => {
       const tr = await fetch('http://localhost:5017/api/exams/trajectory?track=ielts_academic&userId=user_001');
       assert.strictEqual(tr.status, 200);
