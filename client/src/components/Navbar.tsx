@@ -244,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl ${isJapaneseTrack ? 'bg-vermilion-500' : 'bg-indigo-600'} text-white flex items-center justify-center font-bold text-xs sm:text-base shadow-sm shrink-0`}>
                 {isJapaneseTrack ? '文' : 'EN'}
               </div>
-              <div className="flex flex-col min-w-0">
+              <div className={`${isStrictLocked ? 'hidden sm:flex' : 'flex'} flex-col min-w-0`}>
                 <span className="text-xs sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-0.5 truncate">
                   Lingua<span className={isJapaneseTrack ? 'text-vermilion-500 font-extrabold' : 'text-indigo-600 dark:text-indigo-400 font-extrabold'}>Mastery</span>
                 </span>
@@ -372,22 +372,27 @@ export const Navbar: React.FC<NavbarProps> = ({
               {isStrictLocked && strictLock && (
                 <div
                   data-testid="navbar-strict-lock-pill"
-                  className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg border text-[10px] sm:text-[11px] font-bold font-mono whitespace-nowrap shrink-0 ${
+                  className={`flex items-center justify-center gap-1 min-w-[28px] min-h-[28px] sm:min-w-0 sm:min-h-0 px-1.5 sm:px-2.5 py-1 rounded-lg border text-[10px] sm:text-[11px] font-bold font-mono whitespace-nowrap shrink-0 ${
                     strictLock.strikes > 0
                       ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
                       : 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
                   }`}
                   title={
                     language === 'id'
-                      ? 'Ujian Mode Ketat aktif — navigasi dikunci'
-                      : 'Strict Mode exam active — navigation locked'
+                      ? `Ujian Mode Ketat aktif — navigasi dikunci (${strictLock.strikes}/${strictLock.maxStrikes})`
+                      : `Strict Mode exam active — navigation locked (${strictLock.strikes}/${strictLock.maxStrikes})`
+                  }
+                  aria-label={
+                    language === 'id'
+                      ? `Ujian Mode Ketat terkunci, pelanggaran ${strictLock.strikes} dari ${strictLock.maxStrikes}`
+                      : `Strict Exam Locked, strikes ${strictLock.strikes} of ${strictLock.maxStrikes}`
                   }
                 >
-                  <Lock className="w-3 h-3 shrink-0" />
+                  <Lock className="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" />
                   <span className="hidden md:inline">
                     {language === 'id' ? 'Terkunci' : 'Locked'}
                   </span>
-                  <span>
+                  <span className="hidden sm:inline">
                     {strictLock.strikes}/{strictLock.maxStrikes}
                   </span>
                 </div>
