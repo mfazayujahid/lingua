@@ -20,6 +20,7 @@ import { JLPTExamRunnerView } from './components/JLPTExamRunnerView';
 import { JLPTFullExamPackage } from './data/jlptMockBank';
 import { LegalDisclaimerModal } from './components/LegalDisclaimerModal';
 import { OnboardingModal } from './components/OnboardingModal';
+import { StrictLockBridge } from './hooks/useStrictExamLock';
 import { UserLearningGoal } from './utils/nextStepEngine';
 import { STUDY_ACTIVITY_UPDATED_EVENT } from './utils/studyActivity';
 import { Scale } from 'lucide-react';
@@ -53,6 +54,7 @@ export const AppContent: React.FC = () => {
   });
   const [jlptActiveExam, setJlptActiveExam] = useState<{ pkg: JLPTFullExamPackage; mode: 'strict' | 'practice' } | null>(null);
   const [jlptShowLessonDrill, setJlptShowLessonDrill] = useState<boolean>(false);
+  const [strictLock, setStrictLock] = useState<StrictLockBridge | null>(null);
   const [isDisclaimerOpen, setIsDisclaimerOpen] = useState<boolean>(false);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(() => {
     try {
@@ -87,6 +89,10 @@ export const AppContent: React.FC = () => {
       mode?: string;
     }
   ) => {
+    if (strictLock?.active) {
+      strictLock.onNavAttempt(view);
+      return;
+    }
     if (view === 'kanji' && options) {
       let parsedPhase: number | undefined;
       if (options.mode && options.mode.startsWith('pattern_phase_')) {
@@ -269,13 +275,24 @@ export const AppContent: React.FC = () => {
         setActiveView={handleNavigate}
         activeTrack={activeTrack}
         onTrackChange={(newTrack) => {
+          if (strictLock?.active) {
+            strictLock.onNavAttempt(newTrack);
+            return;
+          }
           setJlptActiveExam(null);
           setJlptShowLessonDrill(false);
           handleTrackChange(newTrack);
         }}
         srsDueCount={srsDueCount}
         streakDays={dashboardData?.user?.streakDays || 0}
-        onOpenDisclaimer={() => setIsDisclaimerOpen(true)}
+        onOpenDisclaimer={() => {
+          if (strictLock?.active) {
+            strictLock.onNavAttempt(language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer');
+            return;
+          }
+          setIsDisclaimerOpen(true);
+        }}
+        strictLock={strictLock}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-8 pb-24 lg:pb-8">
@@ -330,12 +347,14 @@ export const AppContent: React.FC = () => {
                 activeTrack={activeTrack}
                 onNavigateBack={() => setJlptShowLessonDrill(false)}
                 onSelectExam={(id) => setCurrentExamLessonId(id)}
+                onStrictLockChange={setStrictLock}
               />
             ) : jlptActiveExam ? (
               <JLPTExamRunnerView
                 examPackage={jlptActiveExam.pkg}
                 mode={jlptActiveExam.mode}
                 onExitToHub={() => setJlptActiveExam(null)}
+                onStrictLockChange={setStrictLock}
               />
             ) : (
               <JLPTExamHubView
@@ -350,6 +369,7 @@ export const AppContent: React.FC = () => {
               activeTrack={activeTrack}
               onNavigateBack={() => setActiveView('curriculum')}
               onSelectExam={(id) => setCurrentExamLessonId(id)}
+              onStrictLockChange={setStrictLock}
             />
           )
         )}
@@ -363,7 +383,7 @@ export const AppContent: React.FC = () => {
         )}
 
         {activeView === 'listening' && (
-          <ListeningStudioView activeTrack={activeTrack} />
+          <ListeningStudioView activeTrack={activeTrack} onStrictLockChange={setStrictLock} />
         )}
 
         {activeView === 'kanji' && (
@@ -388,8 +408,12 @@ export const AppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Footer (Visible & Non-Occluded across Mobile and Desktop) */}
-      <footer className="border-t border-washi-300 dark:border-sumi-850 bg-washi-50 dark:bg-sumi-900 py-6 pb-24 lg:pb-6 text-center text-xs text-stone-500 transition-colors">
+      {/* Footer (Dimmed & Locked during active Strict Mode exams) */}
+      <footer
+        className={`border-t border-washi-300 dark:border-sumi-850 bg-washi-50 dark:bg-sumi-900 py-6 pb-24 lg:pb-6 text-center text-xs text-stone-500 transition-colors ${
+          strictLock?.active ? 'opacity-60' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex flex-col sm:flex-row items-center gap-2">
             <div className="flex items-center gap-2">
@@ -397,8 +421,19 @@ export const AppContent: React.FC = () => {
               <span>{t('footer.brand_desc')}</span>
             </div>
             <button
-              onClick={() => setIsDisclaimerOpen(true)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500 hover:text-vermilion-600 dark:hover:text-vermilion-400 underline underline-offset-2 transition-colors ml-0 sm:ml-2"
+              onClick={() => {
+                if (strictLock?.active) {
+                  strictLock.onNavAttempt(language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer');
+                  return;
+                }
+                setIsDisclaimerOpen(true);
+              }}
+              aria-disabled={strictLock?.active || undefined}
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500 transition-colors ml-0 sm:ml-2 ${
+                strictLock?.active
+                  ? 'cursor-not-allowed opacity-70'
+                  : 'hover:text-vermilion-600 dark:hover:text-vermilion-400 underline underline-offset-2'
+              }`}
             >
               <Scale className="w-3.5 h-3.5" />
               <span>{language === 'id' ? 'Penafian Hukum & Merek (Fair Use)' : 'Legal Disclaimer & Fair Use'}</span>

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFurigana } from '../context/FuriganaContext';
+import { StrictExamSummary } from '../hooks/useStrictExamLock';
 
 type ExtendedScoreEval = JLPTDetailedScoreResult['questionEvaluations'][number] & {
   displayNumber?: number;
@@ -24,6 +25,8 @@ type ExtendedScoreEval = JLPTDetailedScoreResult['questionEvaluations'][number] 
 
 interface JLPTScorecardModalProps {
   result: JLPTDetailedScoreResult;
+  strictSummary?: StrictExamSummary | null;
+  examMode?: 'strict' | 'practice';
   onCloseToHub: () => void;
   onRetake: () => void;
   onNewRandomSet?: () => void;
@@ -32,6 +35,8 @@ interface JLPTScorecardModalProps {
 
 export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
   result,
+  strictSummary,
+  examMode,
   onCloseToHub,
   onRetake,
   onNewRandomSet,
@@ -178,6 +183,33 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               <span>
                 {language === 'id' ? 'Durasi Pengerjaan:' : 'Time Spent:'} {formatTime(result.timeSpentSeconds)}
               </span>
+              {examMode === 'strict' && strictSummary && (
+                <>
+                  <span>•</span>
+                  <span
+                    data-testid="jlpt-scorecard-proctoring-badge"
+                    className={`px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 ${
+                      strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                        ? 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-400/40'
+                        : strictSummary.strikes > 0
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/40'
+                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/40'
+                    }`}
+                  >
+                    {strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                      ? language === 'id'
+                        ? `Dikumpulkan otomatis: ${strictSummary.strikes}/${strictSummary.maxStrikes} peringatan Mode Ketat`
+                        : `Auto-submitted: ${strictSummary.strikes}/${strictSummary.maxStrikes} strict-mode warnings`
+                      : strictSummary.strikes > 0
+                      ? language === 'id'
+                        ? `${strictSummary.strikes}/${strictSummary.maxStrikes} peringatan`
+                        : `${strictSummary.strikes}/${strictSummary.maxStrikes} warnings`
+                      : language === 'id'
+                      ? 'Bersih · 0 peringatan'
+                      : 'Clean · 0 warnings'}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 

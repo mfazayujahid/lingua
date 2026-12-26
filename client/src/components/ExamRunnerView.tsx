@@ -41,12 +41,20 @@ import {
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  useStrictExamLock,
+  StrictLockBridge,
+  StrictExamSummary,
+  requestBrowserFullscreen
+} from '../hooks/useStrictExamLock';
+import { StrictViolationModal, StrictLockToast } from './StrictViolationModal';
 
 interface ExamRunnerViewProps {
   lessonId?: string;
   activeTrack?: LevelCode;
   onNavigateBack?: () => void;
   onSelectExam?: (lessonId: string) => void;
+  onStrictLockChange?: (bridge: StrictLockBridge | null) => void;
 }
 
 interface ExamPresetItem {
@@ -248,7 +256,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   lessonId,
   activeTrack = 'jlpt_n5',
   onNavigateBack,
-  onSelectExam
+  onSelectExam,
+  onStrictLockChange
 }) => {
   const { renderFurigana, stripFurigana } = useFurigana();
   const { t, language } = useLanguage();
@@ -284,11 +293,22 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   const [fontSizeLevel, setFontSizeLevel] = useState<'sm' | 'base' | 'lg'>('base');
   const [showExitConfirmModal, setShowExitConfirmModal] = useState<boolean>(false);
   const [showFinishConfirmModal, setShowFinishConfirmModal] = useState<boolean>(false);
-  const [showTabWarningModal, setShowTabWarningModal] = useState<boolean>(false);
-  const [tabViolations, setTabViolations] = useState<number>(0);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct' | 'flagged'>('all');
 
   const passageScrollRef = useRef<HTMLDivElement>(null);
+  const handleSubmitRef = useRef<((isAbandoned?: boolean, explicitSummary?: StrictExamSummary) => Promise<void>) | null>(null);
+
+  const isStrictActive = hasStarted && !loading && !result && examMode === 'strict';
+  const strictLock = useStrictExamLock({
+    active: isStrictActive,
+    language: language === 'id' ? 'id' : 'en',
+    onAutoSubmit: (summary) => {
+      if (handleSubmitRef.current) {
+        void handleSubmitRef.current(false, summary);
+      }
+    },
+    onBridgeChange: onStrictLockChange
+  });
 
   const isFullMockExam = currentLessonId.includes('mock') || currentLessonId === 'les_ia_mock_full_1' || items.length >= 12;
   const isIELTSTrack = !isJapaneseTrack;
@@ -320,10 +340,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     setFlaggedItems({});
     setCurrentIdx(0);
     setSessionId('');
-    setTabViolations(0);
+    strictLock.reset();
     setShowExitConfirmModal(false);
     setShowFinishConfirmModal(false);
-    setShowTabWarningModal(false);
     setReviewFilter('all');
     const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
     const selectedPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
@@ -352,47 +371,15 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     if (pendingSeedOverride) setPendingSeedOverride(undefined);
   }, [currentLessonId, hasStarted]);
 
-  // Tab switching / Proctoring violation detection (Strict Mode only)
-  useEffect(() => {
-    if (!hasStarted || loading || result || examMode !== 'strict') return;
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        setTabViolations(prev => {
-          const next = prev + 1;
-          setShowTabWarningModal(true);
-          return next;
-        });
-      }
-    };
-
-    const handleBlur = () => {
-      setTabViolations(prev => {
-        const next = prev + 1;
-        setShowTabWarningModal(true);
-        return next;
-      });
-    };
-
-    window.addEventListener('blur', handleBlur);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener('blur', handleBlur);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [hasStarted, loading, result, examMode]);
-
   const initExam = async (idToLoad: string, explicitSeed?: string) => {
     setLoading(true);
     setResult(null);
     setAnswers({});
     setFlaggedItems({});
     setCurrentIdx(0);
-    setTabViolations(0);
+    strictLock.reset();
     setShowExitConfirmModal(false);
     setShowFinishConfirmModal(false);
-    setShowTabWarningModal(false);
 
     const activeSeed = explicitSeed || generateSeedString();
     const excludeGroupIds = getSeenGroupIds(activeTrack || 'ielts_academic');
@@ -617,8 +604,10 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     setFlaggedItems(prev => ({ ...prev, [itemId]: !prev[itemId] }));
   };
 
-  const handleSubmit = async (isAbandoned = false) => {
+  const handleSubmit = async (isAbandoned = false, explicitSummary?: StrictExamSummary) => {
     if (result) return;
+    strictLock.exitFullscreenSafely();
+    const strictSummary = explicitSummary || (examMode === 'strict' ? strictLock.getSummary() : null);
     try {
       const timeSpent = Math.max(1, initialDuration - timeRemaining);
       const totalCount = items.length || 1;
@@ -763,6 +752,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         console.warn('Failed to record exam attempt for trajectory', err);
       }
 
+      if (strictSummary) {
+        finalResult.strictSummary = strictSummary;
+      }
       setResult(finalResult);
       setShowFinishConfirmModal(false);
       setShowExitConfirmModal(false);
@@ -770,6 +762,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       console.error('Failed to submit exam', err);
     }
   };
+  handleSubmitRef.current = handleSubmit;
 
   const handleConfirmDisqualificationExit = () => {
     handleSubmit(true); // Abandon test -> Score 0, Band 0.0
@@ -854,37 +847,17 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-16 animate-fadeIn">
-      {/* Tab Switch Warning Modal */}
-      {showTabWarningModal && !result && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-sumi-900 border-2 border-amber-500 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scaleUp">
-            <div className="flex items-center gap-3 text-amber-600 dark:text-amber-400">
-              <ShieldAlert className="w-8 h-8 shrink-0" />
-              <div>
-                <h3 className="font-bold text-base text-stone-900 dark:text-stone-100">
-                  {language === 'id' ? 'Peringatan Pengawasan Ujian!' : 'Proctoring Integrity Warning!'}
-                </h3>
-                <span className="text-xs font-mono font-bold text-amber-600">
-                  {language === 'id' ? `Pelanggaran Ke-${tabViolations}` : `Violation #${tabViolations}`}
-                </span>
-              </div>
-            </div>
-            <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-              {language === 'id'
-                ? 'Terdeteksi bahwa Anda berpindah tab atau meninggalkan jendela browser. Pada tes Computer-Delivered IELTS resmi, meninggalkan jendela ujian merupakan pelanggaran protokol yang dapat mengakibatkan diskualifikasi seketika.'
-                : 'Navigation away from the exam window was detected. Under official Computer-Delivered IELTS conditions, leaving the test interface is recorded as a serious testing irregularity.'}
-            </p>
-            <div className="pt-2">
-              <button
-                onClick={() => setShowTabWarningModal(false)}
-                className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-all shadow-sm"
-              >
-                {language === 'id' ? 'Saya Mengerti & Kembali ke Ujian' : 'I Understand & Return to Exam'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <StrictViolationModal
+        open={strictLock.violationModalOpen}
+        strikes={strictLock.strikes}
+        maxStrikes={strictLock.maxStrikes}
+        reason={strictLock.lastReason}
+        navLabel={strictLock.lastNavLabel}
+        autoSubmitting={strictLock.autoSubmitting}
+        language={language === 'id' ? 'id' : 'en'}
+        onDismiss={strictLock.dismissWarning}
+      />
+      <StrictLockToast message={strictLock.inlineToast} />
 
       {/* Disqualification / Abandon Exit Confirmation Modal */}
       {showExitConfirmModal && !result && (
@@ -1250,6 +1223,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 type="button"
                 data-testid="ielts-start-simulation-btn"
                 onClick={() => {
+                  if (examMode === 'strict') requestBrowserFullscreen();
                   setPendingSeedOverride(generateSeedString());
                   setHasStarted(true);
                 }}
@@ -1264,6 +1238,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 type="button"
                 data-testid="ielts-new-random-set-btn"
                 onClick={() => {
+                  if (examMode === 'strict') requestBrowserFullscreen();
                   setPendingSeedOverride(generateSeedString());
                   setHasStarted(true);
                 }}
@@ -1683,6 +1658,32 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     ? (language === 'id' ? 'Sesi ujian ini dibatalkan secara prematur sebelum batas waktu berakhir. Skor dicatat sebagai Band 0.0.' : 'Test session was prematurely exited before conclusion. Recorded as Band 0.0.')
                     : (language === 'id' ? 'Skor Band dihitung menggunakan matriks konversi resmi Cambridge IELTS Academic (Skala 1.0 – 9.0).' : 'Band Score derived using the official Cambridge IELTS Academic conversion matrix (Scale 1.0 – 9.0).')}
                 </p>
+                {result.strictSummary && (
+                  <div className="pt-1">
+                    <span
+                      data-testid="exam-scorecard-proctoring-badge"
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                        result.strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                          ? 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-400/50'
+                          : result.strictSummary.strikes > 0
+                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/50'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/50'
+                      }`}
+                    >
+                      {result.strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                        ? language === 'id'
+                          ? `Dikumpulkan otomatis: ${result.strictSummary.strikes}/${result.strictSummary.maxStrikes} peringatan Mode Ketat`
+                          : `Auto-submitted: ${result.strictSummary.strikes}/${result.strictSummary.maxStrikes} strict-mode warnings`
+                        : result.strictSummary.strikes > 0
+                        ? language === 'id'
+                          ? `${result.strictSummary.strikes}/${result.strictSummary.maxStrikes} peringatan Mode Ketat`
+                          : `${result.strictSummary.strikes}/${result.strictSummary.maxStrikes} strict-mode warnings`
+                        : language === 'id'
+                        ? 'Bersih · 0 peringatan'
+                        : 'Clean · 0 warnings'}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Band Score & Metrics Banner */}

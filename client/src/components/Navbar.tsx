@@ -23,8 +23,10 @@ import {
   ChevronDown,
   ChevronUp,
   Sparkles,
-  X
+  X,
+  Lock
 } from 'lucide-react';
+import { StrictLockBridge } from '../hooks/useStrictExamLock';
 
 interface NavbarProps {
   activeView: string;
@@ -34,6 +36,7 @@ interface NavbarProps {
   srsDueCount: number;
   streakDays: number;
   onOpenDisclaimer?: () => void;
+  strictLock?: StrictLockBridge | null;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -43,8 +46,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   onTrackChange,
   srsDueCount,
   streakDays,
-  onOpenDisclaimer
+  onOpenDisclaimer,
+  strictLock
 }) => {
+  const isStrictLocked = Boolean(strictLock?.active);
+  const interceptOrRun = (label: string, action: () => void) => {
+    if (isStrictLocked && strictLock) {
+      setMoreMenuOpen(false);
+      setMobileStudioSheetOpen(false);
+      strictLock.onNavAttempt(label);
+      return;
+    }
+    action();
+  };
   const { theme, toggleTheme } = useTheme();
   const { furiganaEnabled, toggleFurigana } = useFurigana();
   const { language, toggleLanguage, t } = useLanguage();
@@ -83,22 +97,24 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [moreMenuOpen, mobileStudioSheetOpen]);
 
-  // Close sheets whenever track or view changes externally
+  // Close sheets whenever track or strict lock changes externally
   useEffect(() => {
     setMobileStudioSheetOpen(false);
     setMoreMenuOpen(false);
-  }, [activeTrack]);
+  }, [activeTrack, isStrictLocked]);
 
   // Toggle between Japanese and English tracks
   const handleToggleTrackLanguage = () => {
-    setMobileStudioSheetOpen(false);
-    setMoreMenuOpen(false);
-    if (isJapaneseTrack) {
-      onTrackChange('ielts_academic');
-      if (activeView === 'kanji') setActiveView('dashboard');
-    } else {
-      onTrackChange('jlpt_n5');
-    }
+    interceptOrRun(isJapaneseTrack ? 'IELTS Track' : 'JLPT Track', () => {
+      setMobileStudioSheetOpen(false);
+      setMoreMenuOpen(false);
+      if (isJapaneseTrack) {
+        onTrackChange('ielts_academic');
+        if (activeView === 'kanji') setActiveView('dashboard');
+      } else {
+        onTrackChange('jlpt_n5');
+      }
+    });
   };
 
   // Primary links visible directly in the desktop top header (4 primary tabs + Studio & Latihan dropdown)
@@ -219,8 +235,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Left: Brand Identity */}
             <button
               type="button"
-              className="flex items-center space-x-1 sm:space-x-2 cursor-pointer shrink-0 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 rounded-xl"
-              onClick={() => setActiveView('dashboard')}
+              aria-disabled={isStrictLocked || undefined}
+              className={`flex items-center space-x-1 sm:space-x-2 shrink-0 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 rounded-xl ${
+                isStrictLocked ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+              onClick={() => interceptOrRun('LinguaMastery', () => setActiveView('dashboard'))}
             >
               <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl ${isJapaneseTrack ? 'bg-vermilion-500' : 'bg-indigo-600'} text-white flex items-center justify-center font-bold text-xs sm:text-base shadow-sm shrink-0`}>
                 {isJapaneseTrack ? '文' : 'EN'}
@@ -249,8 +268,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 return (
                   <button
                     key={item.id}
-                    onClick={() => setActiveView(item.id)}
+                    aria-disabled={isStrictLocked || undefined}
+                    onClick={() => interceptOrRun(item.label, () => setActiveView(item.id))}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 relative whitespace-nowrap shrink-0 ${
+                      isStrictLocked ? 'opacity-55 cursor-not-allowed' : ''
+                    } ${
                       isActive
                         ? isJapaneseTrack
                           ? 'bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/30 shadow-xs'
@@ -272,8 +294,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Studios Dropdown Menu */}
               <div className="relative" ref={menuRef}>
                 <button
-                  onClick={() => setMoreMenuOpen(prev => !prev)}
+                  aria-disabled={isStrictLocked || undefined}
+                  onClick={() =>
+                    interceptOrRun(
+                      language === 'id' ? 'Studio & Latihan' : 'More Practice',
+                      () => setMoreMenuOpen(prev => !prev)
+                    )
+                  }
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                    isStrictLocked ? 'opacity-55 cursor-not-allowed' : ''
+                  } ${
                     isStudioActive
                       ? isJapaneseTrack
                         ? 'bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/30 shadow-xs'
@@ -299,8 +329,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           key={item.id}
                           onClick={() => {
-                            setActiveView(item.id);
-                            setMoreMenuOpen(false);
+                            interceptOrRun(item.label, () => {
+                              setActiveView(item.id);
+                              setMoreMenuOpen(false);
+                            });
                           }}
                           className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2.5 transition-colors ${
                             isActive
@@ -335,16 +367,42 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Right: Consolidated Controls (Responsive & Mobile-Optimized) */}
             <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+
+              {/* Active Strict Mode Lock Indicator Pill */}
+              {isStrictLocked && strictLock && (
+                <div
+                  data-testid="navbar-strict-lock-pill"
+                  className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-lg border text-[10px] sm:text-[11px] font-bold font-mono whitespace-nowrap shrink-0 ${
+                    strictLock.strikes > 0
+                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
+                      : 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
+                  }`}
+                  title={
+                    language === 'id'
+                      ? 'Ujian Mode Ketat aktif — navigasi dikunci'
+                      : 'Strict Mode exam active — navigation locked'
+                  }
+                >
+                  <Lock className="w-3 h-3 shrink-0" />
+                  <span className="hidden md:inline">
+                    {language === 'id' ? 'Terkunci' : 'Locked'}
+                  </span>
+                  <span>
+                    {strictLock.strikes}/{strictLock.maxStrikes}
+                  </span>
+                </div>
+              )}
               
               {/* Program & Level Pill Selector */}
-              <div className="flex items-center bg-stone-100 dark:bg-sumi-850 p-0.5 rounded-xl border border-washi-300 dark:border-sumi-700 shadow-inner">
+              <div className={`flex items-center bg-stone-100 dark:bg-sumi-850 p-0.5 rounded-xl border border-washi-300 dark:border-sumi-700 shadow-inner ${isStrictLocked ? 'opacity-55' : ''}`}>
                 <button
                   onClick={handleToggleTrackLanguage}
+                  aria-disabled={isStrictLocked || undefined}
                   className={`flex items-center gap-0.5 sm:gap-1 min-h-[36px] sm:min-h-0 px-1.5 sm:px-2 py-1 rounded-lg text-xs font-bold transition-all shadow-sm ${
                     isJapaneseTrack
                       ? 'bg-vermilion-500 text-white shadow-vermilion-500/20'
                       : 'bg-indigo-600 text-white shadow-indigo-600/20'
-                  }`}
+                  } ${isStrictLocked ? 'cursor-not-allowed' : ''}`}
                   title={isJapaneseTrack ? t('topbar.switch_to_en') : t('topbar.switch_to_jp')}
                   aria-label={isJapaneseTrack ? t('topbar.switch_to_en') : t('topbar.switch_to_jp')}
                 >
@@ -354,8 +412,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <select
                   value={activeTrack}
-                  onChange={(e) => onTrackChange(e.target.value as LevelCode)}
-                  className="bg-transparent text-stone-800 dark:text-stone-200 text-xs font-semibold px-0.5 sm:px-2 py-0.5 sm:py-1 rounded-lg focus:outline-none cursor-pointer max-w-[50px] sm:max-w-none"
+                  aria-disabled={isStrictLocked || undefined}
+                  onChange={(e) => {
+                    const nextTrack = e.target.value as LevelCode;
+                    interceptOrRun(
+                      language === 'id' ? 'Pilihan Tingkat' : 'Level Selector',
+                      () => onTrackChange(nextTrack)
+                    );
+                  }}
+                  className={`bg-transparent text-stone-800 dark:text-stone-200 text-xs font-semibold px-0.5 sm:px-2 py-0.5 sm:py-1 rounded-lg focus:outline-none max-w-[50px] sm:max-w-none ${
+                    isStrictLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+                  }`}
                   aria-label={language === 'id' ? 'Pilih Tingkat Target' : 'Select Target Level'}
                 >
                   <optgroup label={language === 'id' ? '🇯🇵 JLPT (Bahasa Jepang)' : '🇯🇵 JLPT (Japanese)'}>
@@ -375,8 +442,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Japanese Furigana Toggle */}
               {isJapaneseTrack && (
                 <button
-                  onClick={toggleFurigana}
+                  aria-disabled={isStrictLocked || undefined}
+                  onClick={() => interceptOrRun('Furigana', toggleFurigana)}
                   className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 min-h-[36px] sm:min-h-0 rounded-xl text-xs font-semibold border transition-all ${
+                    isStrictLocked ? 'opacity-55 cursor-not-allowed' : ''
+                  } ${
                     furiganaEnabled
                       ? 'bg-vermilion-500/10 border-vermilion-500 text-vermilion-600 dark:text-vermilion-400 shadow-xs'
                       : 'bg-washi-100 dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-500 hover:text-stone-800'
@@ -394,11 +464,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
 
               {/* Preferences Group: Language, Theme, & Legal in a clean pill */}
-              <div className="flex items-center bg-stone-100 dark:bg-sumi-850 p-0.5 rounded-xl border border-washi-300 dark:border-sumi-700">
+              <div className={`flex items-center bg-stone-100 dark:bg-sumi-850 p-0.5 rounded-xl border border-washi-300 dark:border-sumi-700 ${isStrictLocked ? 'opacity-55' : ''}`}>
                 {/* Language Toggle */}
                 <button
-                  onClick={toggleLanguage}
-                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 px-2 py-1 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-vermilion-500 hover:bg-white dark:hover:bg-sumi-800 transition-all font-mono flex items-center justify-center"
+                  aria-disabled={isStrictLocked || undefined}
+                  onClick={() =>
+                    interceptOrRun(
+                      language === 'id' ? 'Bahasa Antarmuka' : 'Language Toggle',
+                      toggleLanguage
+                    )
+                  }
+                  className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 px-2 py-1 rounded-lg text-xs font-bold text-stone-700 dark:text-stone-300 hover:text-vermilion-500 hover:bg-white dark:hover:bg-sumi-800 transition-all font-mono flex items-center justify-center ${
+                    isStrictLocked ? 'cursor-not-allowed' : ''
+                  }`}
                   title={t('topbar.lang_tooltip')}
                   aria-label={language === 'id' ? 'Ganti Bahasa Antarmuka' : 'Toggle Interface Language'}
                 >
@@ -407,8 +485,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {/* Theme Toggle */}
                 <button
-                  onClick={toggleTheme}
-                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white dark:hover:bg-sumi-800 transition-colors flex items-center justify-center"
+                  aria-disabled={isStrictLocked || undefined}
+                  onClick={() =>
+                    interceptOrRun(
+                      language === 'id' ? 'Pengaturan Tema' : 'Theme Toggle',
+                      toggleTheme
+                    )
+                  }
+                  className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-white dark:hover:bg-sumi-800 transition-colors flex items-center justify-center ${
+                    isStrictLocked ? 'cursor-not-allowed' : ''
+                  }`}
                   title={theme === 'light' ? t('topbar.theme_tooltip_dark') : t('topbar.theme_tooltip_light')}
                   aria-label={language === 'id' ? 'Ganti Tema' : 'Toggle Theme'}
                 >
@@ -418,8 +504,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {/* Legal Disclaimer Modal (Desktop/Tablet only; available in footer on mobile) */}
                 {onOpenDisclaimer && (
                   <button
-                    onClick={onOpenDisclaimer}
-                    className="hidden sm:inline-flex p-1.5 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-sumi-800 transition-colors items-center justify-center"
+                    aria-disabled={isStrictLocked || undefined}
+                    onClick={() =>
+                      interceptOrRun(
+                        language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer',
+                        onOpenDisclaimer
+                      )
+                    }
+                    className={`hidden sm:inline-flex p-1.5 rounded-lg text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-white dark:hover:bg-sumi-800 transition-colors items-center justify-center ${
+                      isStrictLocked ? 'cursor-not-allowed' : ''
+                    }`}
                     title={language === 'id' ? 'Penafian Hukum & Merek (Fair Use)' : 'Legal Disclaimer & Fair Use'}
                     aria-label={language === 'id' ? 'Penafian Hukum' : 'Legal Disclaimer'}
                   >
@@ -497,8 +591,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     data-testid={`mobile-studio-item-${item.id}`}
                     onClick={() => {
-                      setActiveView(item.id);
-                      setMobileStudioSheetOpen(false);
+                      interceptOrRun(item.label, () => {
+                        setActiveView(item.id);
+                        setMobileStudioSheetOpen(false);
+                      });
                     }}
                     className={`w-full min-h-[52px] text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 ${
                       isActive
@@ -565,7 +661,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               data-testid={isTrigger ? 'mobile-studio-trigger' : `mobile-nav-${item.id}`}
               aria-expanded={isTrigger ? mobileStudioSheetOpen : undefined}
               aria-controls={isTrigger ? 'mobile-studio-sheet' : undefined}
+              aria-disabled={isStrictLocked || undefined}
               onClick={() => {
+                if (isStrictLocked) {
+                  interceptOrRun(item.label, () => {});
+                  return;
+                }
                 if (isTrigger) {
                   setMobileStudioSheetOpen(prev => !prev);
                 } else {
@@ -574,6 +675,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }
               }}
               className={`flex flex-col items-center justify-center flex-1 min-w-[48px] min-h-[48px] py-1 px-0.5 rounded-xl transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vermilion-500 ${
+                isStrictLocked ? 'opacity-55 cursor-not-allowed' : ''
+              } ${
                 isActive
                   ? isJapaneseTrack
                     ? 'text-vermilion-600 dark:text-vermilion-400 font-bold bg-vermilion-500/8'

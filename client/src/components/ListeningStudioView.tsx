@@ -9,6 +9,13 @@ import {
 } from '../api';
 import { generateSeedString } from '../lib/examRandomizer';
 import {
+  useStrictExamLock,
+  StrictLockBridge,
+  StrictExamSummary,
+  requestBrowserFullscreen
+} from '../hooks/useStrictExamLock';
+import { StrictViolationModal, StrictLockToast } from './StrictViolationModal';
+import {
   ListeningScriptLine,
   ListeningBankQuestion,
   LISTENING_MOCK_PACKAGES
@@ -35,6 +42,7 @@ import {
 
 interface ListeningStudioViewProps {
   activeTrack?: LevelCode;
+  onStrictLockChange?: (bridge: StrictLockBridge | null) => void;
 }
 
 export type ListeningBatteryMode = 'full_simulation' | 'social_survival' | 'academic_focus';
@@ -905,7 +913,10 @@ const SECTION_AUDIO_SCRIPTS: Record<number, AudioScriptLine[]> = {
   ]
 };
 
-export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ activeTrack = 'ielts_academic' }) => {
+export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({
+  activeTrack = 'ielts_academic',
+  onStrictLockChange
+}) => {
   const { t, language } = useLanguage();
 
   // Navigation & Workflow Stage
@@ -953,6 +964,19 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
 
   // Scorecard Evaluation Results
   const [evaluationResult, setEvaluationResult] = useState<any>(null);
+  const handleSubmitTestRef = useRef<((explicitSummary?: StrictExamSummary) => Promise<void>) | null>(null);
+
+  const isStrictActive = examType === 'exam' && stage === 'listening_stream';
+  const strictLock = useStrictExamLock({
+    active: isStrictActive,
+    language: language === 'id' ? 'id' : 'en',
+    onAutoSubmit: (summary) => {
+      if (handleSubmitTestRef.current) {
+        void handleSubmitTestRef.current(summary);
+      }
+    },
+    onBridgeChange: onStrictLockChange
+  });
   const [reviewFilter, setReviewFilter] = useState<'all' | 'mistakes'>('all');
 
   const loadListeningSet = async (explicitSeed?: string, resetToSelect = false) => {
@@ -1231,6 +1255,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
 
   // Start Streaming Session
   const handleStartListening = () => {
+    if (examType === 'exam') {
+      requestBrowserFullscreen();
+    }
     const startSec = selectedBattery === 'academic_focus' ? 3 : 1;
     setActiveSection(startSec as 1 | 2 | 3 | 4);
     activeSectionRef.current = startSec as 1 | 2 | 3 | 4;
@@ -1245,7 +1272,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
   };
 
   // Submit and Calculate Official Band Diagnostics (ID-based)
-  const handleSubmitTest = async () => {
+  const handleSubmitTest = async (explicitSummary?: StrictExamSummary) => {
+    strictLock.exitFullscreenSafely();
+    const strictSummary = explicitSummary || (examType === 'exam' ? strictLock.getSummary() : null);
     setIsPlaying(false);
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
@@ -1264,7 +1293,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
 
     try {
       const res = await evaluateListening(payload);
-      setEvaluationResult(res);
+      setEvaluationResult(strictSummary ? { ...res, strictSummary } : res);
       setStage('scorecard');
     } catch (err) {
       console.warn('API error, computing local deterministic scorecard', err);
@@ -1309,11 +1338,13 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
         cefrLevel: overallBand >= 8.5 ? 'C2 Mastery' : overallBand >= 7.0 ? 'C1 Effective Operational' : 'B2 Vantage',
         sectionScores,
         answers,
-        accentVulnerabilities: []
+        accentVulnerabilities: [],
+        strictSummary
       });
       setStage('scorecard');
     }
   };
+  handleSubmitTestRef.current = handleSubmitTest;
 
 
   // Synchronize refs with state
@@ -1998,7 +2029,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 </button>
 
                 <button
-                  onClick={handleSubmitTest}
+                  onClick={() => handleSubmitTest()}
                   data-testid="submit-listening-test"
                   className="px-4 py-2 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs shadow-sm transition-all shrink-0"
                 >
@@ -2410,6 +2441,32 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   ? 'Rincian diagnostik sesuai tabel konversi skor mentah ke Band resmi Cambridge Assessment English.'
                   : 'Diagnostic breakdown matching official Cambridge Assessment English raw-to-band conversion.'}
               </p>
+              {evaluationResult.strictSummary && (
+                <div className="pt-1">
+                  <span
+                    data-testid="listening-scorecard-proctoring-badge"
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                      evaluationResult.strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                        ? 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-400/50'
+                        : evaluationResult.strictSummary.strikes > 0
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/50'
+                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/50'
+                    }`}
+                  >
+                    {evaluationResult.strictSummary.autoSubmittedReason === 'strict_max_strikes'
+                      ? language === 'id'
+                        ? `Dikumpulkan otomatis: ${evaluationResult.strictSummary.strikes}/${evaluationResult.strictSummary.maxStrikes} peringatan Mode Ketat`
+                        : `Auto-submitted: ${evaluationResult.strictSummary.strikes}/${evaluationResult.strictSummary.maxStrikes} strict-mode warnings`
+                      : evaluationResult.strictSummary.strikes > 0
+                      ? language === 'id'
+                        ? `${evaluationResult.strictSummary.strikes}/${evaluationResult.strictSummary.maxStrikes} peringatan Mode Ketat`
+                        : `${evaluationResult.strictSummary.strikes}/${evaluationResult.strictSummary.maxStrikes} strict-mode warnings`
+                      : language === 'id'
+                      ? 'Bersih · 0 peringatan'
+                      : 'Clean · 0 warnings'}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Overall Band Card */}
@@ -2612,6 +2669,18 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           </div>
         </div>
       )}
+
+      <StrictViolationModal
+        open={strictLock.violationModalOpen}
+        strikes={strictLock.strikes}
+        maxStrikes={strictLock.maxStrikes}
+        reason={strictLock.lastReason}
+        navLabel={strictLock.lastNavLabel}
+        autoSubmitting={strictLock.autoSubmitting}
+        language={language === 'id' ? 'id' : 'en'}
+        onDismiss={strictLock.dismissWarning}
+      />
+      <StrictLockToast message={strictLock.inlineToast} />
     </div>
   );
 };

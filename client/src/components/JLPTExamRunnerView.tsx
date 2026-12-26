@@ -38,17 +38,29 @@ import {
 import { useFurigana } from '../context/FuriganaContext';
 import { stripFurigana, maskBracketTargetFurigana } from '../../../shared/furigana';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  useStrictExamLock,
+  StrictLockBridge,
+  StrictExamSummary
+} from '../hooks/useStrictExamLock';
+import {
+  StrictViolationModal,
+  StrictLockToast,
+  StrictFullscreenPill
+} from './StrictViolationModal';
 
 interface JLPTExamRunnerViewProps {
   examPackage: RandomizedJLPTExamPackage;
   mode: 'strict' | 'practice';
   onExitToHub: () => void;
+  onStrictLockChange?: (bridge: StrictLockBridge | null) => void;
 }
 
 export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
   examPackage,
   mode,
-  onExitToHub
+  onExitToHub,
+  onStrictLockChange
 }) => {
   const { furiganaEnabled, toggleFurigana, renderFurigana } = useFurigana();
   const { t, language } = useLanguage();
@@ -92,8 +104,22 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [scoreResult, setScoreResult] = useState<JLPTDetailedScoreResult | null>(null);
+  const [strictSummary, setStrictSummary] = useState<StrictExamSummary | null>(null);
 
   const audioTimerRef = useRef<number | null>(null);
+  const handleFinalSubmitRef = useRef<((auto?: boolean, summary?: StrictExamSummary) => Promise<void>) | null>(null);
+
+  const isStrictActive = mode === 'strict' && !scoreResult && !submitting;
+  const strictLock = useStrictExamLock({
+    active: isStrictActive,
+    language: language === 'id' ? 'id' : 'en',
+    onAutoSubmit: (summary) => {
+      if (handleFinalSubmitRef.current) {
+        void handleFinalSubmitRef.current(true, summary);
+      }
+    },
+    onBridgeChange: onStrictLockChange
+  });
 
   // Sync active package only when caller passes a different package reference
   useEffect(() => {
@@ -460,10 +486,12 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     );
   };
 
-  const handleFinalSubmit = async (_autoSubmitted = false) => {
+  const handleFinalSubmit = async (_autoSubmitted = false, explicitSummary?: StrictExamSummary) => {
     if (submitting) return;
     setSubmitting(true);
     setShowSubmitConfirm(false);
+    strictLock.exitFullscreenSafely();
+    setStrictSummary(explicitSummary || (mode === 'strict' ? strictLock.getSummary() : null));
     stopSpeechSynthesis();
 
     // Local canonical ID-based evaluation
@@ -542,8 +570,11 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
       setScoreResult(enrichedEval);
     }
   };
+  handleFinalSubmitRef.current = handleFinalSubmit;
 
   const resetAttemptUi = (nextPkg: RandomizedJLPTExamPackage, nextSeed: string) => {
+    strictLock.reset();
+    setStrictSummary(null);
     setActivePkg(nextPkg);
     setAttemptSeed(nextSeed);
     setScoreResult(null);
@@ -655,7 +686,12 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     return (
       <JLPTScorecardModal
         result={scoreResult}
-        onCloseToHub={onExitToHub}
+        strictSummary={strictSummary}
+        examMode={mode}
+        onCloseToHub={() => {
+          strictLock.exitFullscreenSafely();
+          onExitToHub();
+        }}
         onRetake={handleRetake}
         onNewRandomSet={handleNewRandomSet}
         loadingNewSet={loadingNewSet}
@@ -754,6 +790,14 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
               <Clock className="w-3.5 h-3.5 text-vermilion-500" />
               <span>{mode === 'strict' ? formatTimer(sessionSecondsLeft) : formatTimer(totalElapsedSec)}</span>
             </div>
+
+            {mode === 'strict' && (
+              <StrictFullscreenPill
+                isFullscreen={strictLock.isFullscreen}
+                onEnterFullscreen={strictLock.requestFullscreen}
+                language={language === 'id' ? 'id' : 'en'}
+              />
+            )}
 
             {/* New Random Set CTA in Runner Header */}
             <button
@@ -1418,6 +1462,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
               </button>
               <button
                 onClick={() => {
+                  strictLock.exitFullscreenSafely();
                   stopSpeechSynthesis();
                   onExitToHub();
                 }}
@@ -1429,6 +1474,18 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
           </div>
         </div>
       )}
+
+      <StrictViolationModal
+        open={strictLock.violationModalOpen}
+        strikes={strictLock.strikes}
+        maxStrikes={strictLock.maxStrikes}
+        reason={strictLock.lastReason}
+        navLabel={strictLock.lastNavLabel}
+        autoSubmitting={strictLock.autoSubmitting}
+        language={language === 'id' ? 'id' : 'en'}
+        onDismiss={strictLock.dismissWarning}
+      />
+      <StrictLockToast message={strictLock.inlineToast} />
     </div>
   );
 };
