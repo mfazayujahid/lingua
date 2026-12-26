@@ -10,7 +10,9 @@ import {
   DEFAULT_EXAM_PACKAGES,
   getSeenGroupIds,
   recordSeenGroupIds,
-  matchCanonicalOptionAnswer
+  matchCanonicalOptionAnswer,
+  formatTrackBadge,
+  normalizeIeltsQuestionsByPart
 } from '../api';
 import { recordLocalStudyActivity } from '../utils/studyActivity';
 import { LevelCode, MasterExamPackageSummary } from '../../../shared/types';
@@ -426,21 +428,36 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         });
         const pkgData = pkgRes?.package || pkgRes;
         if (pkgData && Array.isArray(pkgData.questions) && pkgData.questions.length > 0) {
-          loadedItems = pkgData.questions.map((it: any, idx: number) => ({
-            ...it,
-            id: it.id || `${targetPkgId}_q${idx + 1}`,
-            displayNumber: it.displayNumber ?? idx + 1,
-            passageText: it.passageText || it.passage_text,
-            itemType: it.itemType || it.item_type,
-            options: Array.isArray(it.options)
-              ? it.options
-              : (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : []),
-            correctAnswer: it.correctAnswer ?? (typeof it.correct_answer_json === 'string' ? JSON.parse(it.correct_answer_json) : '')
-          }));
+          loadedItems = normalizeIeltsQuestionsByPart(
+            pkgData.questions.map((it: any, idx: number) => ({
+              ...it,
+              id: it.id || `${targetPkgId}_q${idx + 1}`,
+              displayNumber: it.displayNumber ?? idx + 1,
+              passageText: it.passageText || it.passage_text,
+              itemType: it.itemType || it.item_type,
+              options: Array.isArray(it.options)
+                ? it.options
+                : (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : []),
+              correctAnswer: it.correctAnswer ?? (typeof it.correct_answer_json === 'string' ? JSON.parse(it.correct_answer_json) : '')
+            }))
+          );
+          const drawnPackTokens = new Set(
+            loadedItems
+              .map(it => {
+                const m = String(it.passageId || it.groupId || it.id || '').match(/_p(\d+)_|_s\d+_([a-z])|mock_0?(\d+)/i);
+                return m ? (m[1] || m[2] || m[3]) : it.lessonId;
+              })
+              .filter(Boolean)
+          );
+          const spansMultiplePacks =
+            pkgData.poolScope === 'all' ||
+            drawnPackTokens.size > 1 ||
+            Boolean(pkgData.seed);
           loadedLessonInfo = {
             id: pkgData.id || targetPkgId,
             title: language === 'id' ? (pkgData.titleId || pkgData.titleEn) : (pkgData.titleEn || pkgData.titleId),
-            estimatedMinutes: pkgData.totalDurationMinutes || 60
+            estimatedMinutes: pkgData.totalDurationMinutes || 60,
+            isRandomizedSet: spansMultiplePacks
           };
           resolvedSeed = pkgData.seed || activeSeed;
           loadedGroupIds = pkgData.selectedGroupIds || [];
@@ -508,20 +525,28 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
           });
           const pkgData = pkgRes?.package || pkgRes;
           if (pkgData && Array.isArray(pkgData.questions)) {
-            loadedItems = pkgData.questions.map((it: any, idx: number) => ({
+            const rawFallbackItems = pkgData.questions.map((it: any, idx: number) => ({
               ...it,
               displayNumber: it.displayNumber ?? idx + 1
             }));
+            loadedItems = isJapaneseTrack
+              ? rawFallbackItems
+              : normalizeIeltsQuestionsByPart(rawFallbackItems);
             loadedLessonInfo = {
               id: pkgData.id || fallbackId,
               title: language === 'id' ? (pkgData.titleId || pkgData.titleEn) : (pkgData.titleEn || pkgData.titleId),
-              estimatedMinutes: pkgData.totalDurationMinutes || 60
+              estimatedMinutes: pkgData.totalDurationMinutes || 60,
+              isRandomizedSet: !isJapaneseTrack
             };
             resolvedSeed = pkgData.seed || activeSeed;
             loadedGroupIds = pkgData.selectedGroupIds || [];
             loadedFallbackUsed = Boolean(pkgData.excludedFallbackUsed);
           }
         }
+      }
+
+      if (!isJapaneseTrack && loadedItems.length > 0) {
+        loadedItems = normalizeIeltsQuestionsByPart(loadedItems);
       }
 
       if (loadedGroupIds.length === 0) {
@@ -805,6 +830,24 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       : `Passage ${info.part} · Q${range}`;
   }, [currentItem, groupRangeMap, language]);
 
+  const formattedTrackBadge = formatTrackBadge(trackKey);
+
+  const getCompactPackTitle = (pkg: MasterExamPackageSummary): string => {
+    const level = String(pkg.levelCode || trackKey || '').toLowerCase();
+    const num = pkg.packNumber;
+    if (level.includes('general')) {
+      return language === 'id' ? `Paket General ${num}` : `General Set ${num}`;
+    }
+    if (level.includes('academic') || level.includes('ielts')) {
+      return language === 'id' ? `Paket Akademik ${num}` : `Academic Set ${num}`;
+    }
+    if (level.startsWith('jlpt_')) {
+      const tier = level.replace('jlpt_', '').toUpperCase();
+      return language === 'id' ? `Paket JLPT ${tier} ${num}` : `JLPT ${tier} Set ${num}`;
+    }
+    return language === 'id' ? (pkg.titleId || `Paket ${num}`) : (pkg.titleEn || `Set ${num}`);
+  };
+
   const answeredCount = items.filter(it => answers[it.id] !== undefined && String(answers[it.id]).trim() !== '').length;
   const unansweredCount = items.length - answeredCount;
   const flaggedCount = items.filter(it => flaggedItems[it.id]).length;
@@ -984,8 +1027,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
               </button>
             </div>
 
-            <span className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/20">
-              {trackKey.toUpperCase()}
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/20">
+              {formattedTrackBadge}
             </span>
 
             {onNavigateBack && (
@@ -1072,8 +1115,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     </span>
                   </div>
 
-                  <h4 className="font-bold text-xs text-stone-900 dark:text-stone-100 line-clamp-1">
-                    {language === 'id' ? pkg.titleId : pkg.titleEn}
+                  <h4 className="font-bold text-xs text-stone-900 dark:text-stone-100 truncate">
+                    {getCompactPackTitle(pkg)}
                   </h4>
 
                   <p className="text-[10px] text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
@@ -1105,7 +1148,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                       </span>
                     )}
 
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${
                       isSelected
                         ? 'bg-vermilion-500 text-white'
                         : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400'
@@ -1113,7 +1156,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                       {isSelected
                         ? (!hasStarted
                           ? t('exam.selected_pack_badge')
-                          : (examMode === 'strict' ? t('exam.start_official_exam') : t('exam.start_practice')))
+                          : (language === 'id' ? 'Aktif' : 'Active'))
                         : (language === 'id' ? 'Pilih' : 'Select')}
                     </span>
                   </div>
@@ -1128,7 +1171,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       {!hasStarted ? (() => {
         const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
         const selectedPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
-        const trackLabel = trackKey === 'ielts_general' ? 'IELTS General' : 'IELTS Academic';
+        const trackLabel = formattedTrackBadge;
         const durationMin = selectedPkg?.totalDurationMinutes || 60;
         const qCount = selectedPkg?.totalQuestions ?? selectedPkg?.questionCount ?? (trackKey === 'ielts_general' ? 12 : 40);
         return (
@@ -1136,10 +1179,12 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 text-xs font-bold tracking-wide">
                 <Award className="w-3.5 h-3.5 shrink-0" />
-                <span>{trackLabel} • {language === 'id' ? `Paket ${selectedPackNumber}` : `Pack ${selectedPackNumber}`}</span>
+                <span>{trackLabel} • {selectedPkg ? getCompactPackTitle(selectedPkg) : (language === 'id' ? `Paket ${selectedPackNumber}` : `Set ${selectedPackNumber}`)}</span>
               </div>
               <h3 className="text-lg sm:text-xl font-extrabold text-stone-900 dark:text-stone-100 tracking-tight">
-                {selectedPkg ? (language === 'id' ? selectedPkg.titleId : selectedPkg.titleEn) : t('exam.pretest_title')}
+                {selectedPkg
+                  ? `${trackLabel} — ${getCompactPackTitle(selectedPkg)}`
+                  : t('exam.pretest_title')}
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed max-w-3xl">
                 {selectedPkg ? (language === 'id' ? selectedPkg.thematicFocusId : selectedPkg.thematicFocusEn) : t('exam.pretest_subtitle')}
@@ -1217,6 +1262,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
               </button>
               <button
                 type="button"
+                data-testid="ielts-new-random-set-btn"
                 onClick={() => {
                   setPendingSeedOverride(generateSeedString());
                   setHasStarted(true);
@@ -1253,9 +1299,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         <div className="space-y-4">
           {/* Top Bar: Official CD-IELTS Header */}
           <div className="bg-stone-900 text-white rounded-2xl p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3 border border-stone-800">
-            <div className="flex items-center gap-3">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <div>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <div className="min-w-0">
                 <span className="text-[10px] font-mono tracking-widest text-emerald-400 font-bold uppercase block">
                   {language === 'id'
                     ? isFullMockExam
@@ -1265,13 +1311,31 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     ? 'Official Computer-Delivered IELTS Simulation'
                     : 'Standardized Exam Battery'}
                 </span>
-                <h2 className="text-xs sm:text-sm font-bold text-white tracking-wide">
-                  {localizeExamTitle(lessonInfo?.title || '', language)}
+                <h2 className="text-xs sm:text-sm font-bold text-white tracking-wide truncate">
+                  {isIELTSTrack && lessonInfo?.isRandomizedSet
+                    ? `${formattedTrackBadge} · ${language === 'id' ? 'Paket Acak' : 'Randomized Set'}`
+                    : localizeExamTitle(lessonInfo?.title || '', language)}
                 </h2>
+                {isIELTSTrack && lessonInfo?.isRandomizedSet && currentItem?.passageTitle && (
+                  <p className="text-[11px] text-stone-300 truncate max-w-xl mt-0.5">
+                    {renderWithFuriganaIfJapanese(currentItem.passageTitle)}
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* New Random Set CTA in Runner / Results Header */}
+              <button
+                type="button"
+                data-testid="ielts-runner-new-random-set-btn"
+                onClick={() => initExam(currentLessonId, generateSeedString())}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/40 font-bold text-xs transition-all flex items-center gap-1.5"
+              >
+                <Shuffle className="w-3.5 h-3.5 shrink-0" />
+                <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+              </button>
+
               {/* Strict Proctoring Pill */}
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-800 border border-stone-700 text-stone-300 text-[11px] font-mono">
                 <ShieldAlert className="w-3.5 h-3.5 text-emerald-400" />
@@ -1330,8 +1394,12 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     }`}
                   >
                     {language === 'id'
-                      ? `Bagian ${dp.part} (Soal ${dp.startIdx + 1}–${dp.endIdx + 1})`
-                      : `Part ${dp.part} (Q${dp.startIdx + 1}–${dp.endIdx + 1})`}
+                      ? (dp.startIdx === dp.endIdx
+                          ? `Bagian ${dp.part} (Soal ${dp.startIdx + 1})`
+                          : `Bagian ${dp.part} (Soal ${dp.startIdx + 1}–${dp.endIdx + 1})`)
+                      : (dp.startIdx === dp.endIdx
+                          ? `Part ${dp.part} (Q${dp.startIdx + 1})`
+                          : `Part ${dp.part} (Q${dp.startIdx + 1}–${dp.endIdx + 1})`)}
                   </button>
                 ))}
               </div>

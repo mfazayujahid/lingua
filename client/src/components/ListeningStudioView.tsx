@@ -1979,6 +1979,25 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                 )}
 
                 <button
+                  type="button"
+                  data-testid="listening-runner-new-random-set-btn"
+                  disabled={loadingPackage}
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && window.speechSynthesis) {
+                      window.speechSynthesis.cancel();
+                    }
+                    setIsPlaying(false);
+                    isPlayingRef.current = false;
+                    setCurrentSpeaker(null);
+                    void loadListeningSet(generateSeedString(), false);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0 disabled:opacity-60"
+                >
+                  <Shuffle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+                </button>
+
+                <button
                   onClick={handleSubmitTest}
                   data-testid="submit-listening-test"
                   className="px-4 py-2 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs shadow-sm transition-all shrink-0"

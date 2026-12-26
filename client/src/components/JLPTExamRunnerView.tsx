@@ -32,7 +32,8 @@ import {
   Eye,
   Grid,
   Lock,
-  Link2
+  Link2,
+  Shuffle
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
 import { stripFurigana, maskBracketTargetFurigana } from '../../../shared/furigana';
@@ -662,6 +663,9 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     );
   }
 
+  const stripNumericOptionLabel = (optionText: string): string =>
+    String(optionText || '').replace(/^\s*[1-9]\s*(?:[:：\.．]\s+(?=\S)|[:：]\s*(?=[^\d\s])|[\)）]\s*)/, '');
+
   const answeredCount = questions.filter(q => Boolean(answers[q.id])).length;
   const flaggedCount = questions.filter(q => Boolean(flagged[q.id])).length;
   const currentPassage = currentQuestion?.passageId
@@ -750,6 +754,22 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
               <Clock className="w-3.5 h-3.5 text-vermilion-500" />
               <span>{mode === 'strict' ? formatTimer(sessionSecondsLeft) : formatTimer(totalElapsedSec)}</span>
             </div>
+
+            {/* New Random Set CTA in Runner Header */}
+            <button
+              type="button"
+              data-testid="jlpt-runner-new-random-set-btn"
+              onClick={() => void handleNewRandomSet()}
+              disabled={loadingNewSet}
+              className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60"
+            >
+              <Shuffle className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {loadingNewSet
+                  ? (language === 'id' ? 'Memuat...' : 'Loading...')
+                  : (language === 'id' ? 'Acak Paket Baru' : 'New Random Set')}
+              </span>
+            </button>
 
             {/* Optical Mark Sheet Drawer Trigger */}
             <button
@@ -1146,7 +1166,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                         {idx + 1}
                       </span>
                       <span className="font-jp text-sm sm:text-base font-medium text-stone-900 dark:text-stone-100">
-                        {renderText(opt)}
+                        {renderText(stripNumericOptionLabel(opt))}
                       </span>
                     </button>
                   );

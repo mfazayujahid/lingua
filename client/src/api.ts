@@ -106,6 +106,117 @@ export function clearSeenGroupIds(key: string): void {
   }
 }
 
+export function formatTrackBadge(track?: string): string {
+  const norm = String(track || '').trim().toLowerCase();
+  const map: Record<string, string> = {
+    ielts_academic: 'IELTS Academic',
+    ielts_general: 'IELTS General',
+    jlpt_n5: 'JLPT N5',
+    jlpt_n4: 'JLPT N4',
+    jlpt_n3: 'JLPT N3',
+    jlpt_n2: 'JLPT N2',
+    jlpt_n1: 'JLPT N1'
+  };
+  if (map[norm]) return map[norm];
+  if (norm.startsWith('jlpt_')) return `JLPT ${norm.slice(5).toUpperCase()}`;
+  if (norm.startsWith('ielts_')) {
+    const sub = norm.slice(6);
+    return `IELTS ${sub.charAt(0).toUpperCase()}${sub.slice(1)}`;
+  }
+  return norm
+    .split('_')
+    .filter(Boolean)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+export function normalizeIeltsQuestionsByPart<
+  T extends {
+    id?: string;
+    passagePart?: number;
+    sectionNumber?: number;
+    passageId?: string;
+    groupId?: string;
+    groupOrder?: number;
+    displayNumber?: number;
+  }
+>(questions: readonly T[]): Array<T & { displayNumber: number }> {
+  if (!Array.isArray(questions) || questions.length === 0) return [];
+
+  // Bucket strictly by passagePart (1 -> 2 -> 3), preserving contiguous passageId & groupId sub-blocks
+  const partMap = new Map<number, Array<{ item: T; originalIndex: number }>>();
+  questions.forEach((item, originalIndex) => {
+    const partNum = Number(item.passagePart || item.sectionNumber || 1);
+    const safePart = Number.isFinite(partNum) && partNum > 0 ? partNum : 1;
+    const list = partMap.get(safePart) || [];
+    list.push({ item, originalIndex });
+    partMap.set(safePart, list);
+  });
+
+  const sortedParts = Array.from(partMap.keys()).sort((a, b) => a - b);
+  const ordered: Array<T & { displayNumber: number }> = [];
+
+  for (const part of sortedParts) {
+    const partEntries = partMap.get(part) || [];
+    // Keep same passageId contiguous within each part, preserving first-seen order
+    const passageOrder: string[] = [];
+    const passageBuckets = new Map<string, Array<{ item: T; originalIndex: number }>>();
+
+    for (const entry of partEntries) {
+      const pKey = entry.item.passageId && entry.item.passageId.trim().length > 0
+        ? `pas:${entry.item.passageId.trim()}`
+        : `part:${part}`;
+      if (!passageBuckets.has(pKey)) {
+        passageBuckets.set(pKey, []);
+        passageOrder.push(pKey);
+      }
+      passageBuckets.get(pKey)!.push(entry);
+    }
+
+    for (const pKey of passageOrder) {
+      const pEntries = passageBuckets.get(pKey) || [];
+      // Keep linked groupId sub-blocks contiguous & ordered by groupOrder inside each passage
+      const groupOrderKeys: string[] = [];
+      const groupBuckets = new Map<string, Array<{ item: T; originalIndex: number }>>();
+
+      for (const entry of pEntries) {
+        const gKey = entry.item.groupId && entry.item.groupId.trim().length > 0
+          ? `grp:${entry.item.groupId.trim()}`
+          : `item:${entry.item.id || entry.originalIndex}`;
+        if (!groupBuckets.has(gKey)) {
+          groupBuckets.set(gKey, []);
+          groupOrderKeys.push(gKey);
+        }
+        groupBuckets.get(gKey)!.push(entry);
+      }
+
+      for (const gKey of groupOrderKeys) {
+        const gEntries = groupBuckets.get(gKey) || [];
+        gEntries.sort((a, b) => {
+          const ao = typeof a.item.groupOrder === 'number' && Number.isFinite(a.item.groupOrder)
+            ? a.item.groupOrder
+            : a.originalIndex;
+          const bo = typeof b.item.groupOrder === 'number' && Number.isFinite(b.item.groupOrder)
+            ? b.item.groupOrder
+            : b.originalIndex;
+          if (ao !== bo) return ao - bo;
+          return a.originalIndex - b.originalIndex;
+        });
+        for (const entry of gEntries) {
+          ordered.push({
+            ...entry.item,
+            passagePart: part,
+            sectionNumber: entry.item.sectionNumber ?? part,
+            displayNumber: ordered.length + 1
+          });
+        }
+      }
+    }
+  }
+
+  return ordered;
+}
+
 export interface ExamRandomizeOptions {
   seed?: string;
   excludeGroupIds?: string[];
@@ -2339,8 +2450,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_acad_mock_01',
       levelCode: 'ielts_academic',
       packNumber: 1,
-      titleEn: 'IELTS Academic Official Simulation Pack 1',
-      titleId: 'Simulasi Resmi IELTS Akademik Paket 1',
+      titleEn: 'Academic Set 1',
+      titleId: 'Paket Akademik 1',
       thematicFocusEn: 'Chronometry, Trophic Cascades & Bilingualism',
       thematicFocusId: 'Kronometri, Kaskade Trofik & Kedwibahasaan',
       difficultyTier: 'diagnostic',
@@ -2353,8 +2464,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_acad_mock_02',
       levelCode: 'ielts_academic',
       packNumber: 2,
-      titleEn: 'IELTS Academic Official Simulation Pack 2',
-      titleId: 'Simulasi Resmi IELTS Akademik Paket 2',
+      titleEn: 'Academic Set 2',
+      titleId: 'Paket Akademik 2',
       thematicFocusEn: 'Deep Tunnel Sewerage, Oceanic Paleoclimatology & High-Frequency Trading',
       thematicFocusId: 'Sistem Terowongan Pembuangan Dalam, Paleoklimatologi Laut & Perdagangan Frekuensi Tinggi',
       difficultyTier: 'standard',
@@ -2367,8 +2478,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_acad_mock_03',
       levelCode: 'ielts_academic',
       packNumber: 3,
-      titleEn: 'IELTS Academic Official Simulation Pack 3',
-      titleId: 'Simulasi Resmi IELTS Akademik Paket 3',
+      titleEn: 'Academic Set 3',
+      titleId: 'Paket Akademik 3',
       thematicFocusEn: 'Maize Domestication, Linguistic Relativity & Epigenetic Inheritance',
       thematicFocusId: 'Domestikasi Jagung Purba, Relativitas Linguistik & Warisan Epigenetika',
       difficultyTier: 'challenging',
@@ -2381,8 +2492,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_acad_mock_04',
       levelCode: 'ielts_academic',
       packNumber: 4,
-      titleEn: 'IELTS Academic Official Simulation Pack 4',
-      titleId: 'Simulasi Resmi IELTS Akademik Paket 4',
+      titleEn: 'Academic Set 4',
+      titleId: 'Paket Akademik 4',
       thematicFocusEn: 'Acoustic Ecology, Ancient Metallurgical Networks & Cognitive Neuromorphic AI',
       thematicFocusId: 'Ekologi Akustik, Jaringan Metalurgi Kuno & AI Neuromorfik Kognitif',
       difficultyTier: 'advanced',
@@ -2395,8 +2506,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_acad_mock_05',
       levelCode: 'ielts_academic',
       packNumber: 5,
-      titleEn: 'IELTS Academic Official Simulation Pack 5',
-      titleId: 'Simulasi Resmi IELTS Akademik Paket 5',
+      titleEn: 'Academic Set 5',
+      titleId: 'Paket Akademik 5',
       thematicFocusEn: 'Antarctic Glaciology, Urban Microclimate Thermodynamics & Quantum Metrology',
       thematicFocusId: 'Glasiologi Antartika, Termodinamika Perkotaan & Metrologi Kuantum',
       difficultyTier: 'mastery',
@@ -2411,8 +2522,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_gt_mock_01',
       levelCode: 'ielts_general',
       packNumber: 1,
-      titleEn: 'IELTS General Training Mock Exam Pack 1',
-      titleId: 'Simulasi Resmi IELTS General Training Paket 1',
+      titleEn: 'General Set 1',
+      titleId: 'Paket General 1',
       thematicFocusEn: 'DSE Workplace Ergonomics & Emergency HVAC Protocols',
       thematicFocusId: 'Ergonomi Tempat Kerja DSE & Protokol Darurat HVAC',
       difficultyTier: 'diagnostic',
@@ -2425,8 +2536,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_gt_mock_02',
       levelCode: 'ielts_general',
       packNumber: 2,
-      titleEn: 'IELTS General Training Mock Exam Pack 2',
-      titleId: 'Simulasi Resmi IELTS General Training Paket 2',
+      titleEn: 'General Set 2',
+      titleId: 'Paket General 2',
       thematicFocusEn: 'Statutory Parental Leave Entitlements & HR Grievances',
       thematicFocusId: 'Hak Cuti Orang Tua Resmi & Prosedur Pengaduan HR',
       difficultyTier: 'standard',
@@ -2439,8 +2550,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_gt_mock_03',
       levelCode: 'ielts_general',
       packNumber: 3,
-      titleEn: 'IELTS General Training Mock Exam Pack 3',
-      titleId: 'Simulasi Resmi IELTS General Training Paket 3',
+      titleEn: 'General Set 3',
+      titleId: 'Paket General 3',
       thematicFocusEn: 'Municipal Waste Sorting By-Laws & Public Transit Circulars',
       thematicFocusId: 'Peraturan Pemilahan Sampah Kotamadya & Edaran Transit Publik',
       difficultyTier: 'challenging',
@@ -2453,8 +2564,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_gt_mock_04',
       levelCode: 'ielts_general',
       packNumber: 4,
-      titleEn: 'IELTS General Training Mock Exam Pack 4',
-      titleId: 'Simulasi Resmi IELTS General Training Paket 4',
+      titleEn: 'General Set 4',
+      titleId: 'Paket General 4',
       thematicFocusEn: 'Commercial Tenancy Lease Agreements & Workplace Mediation',
       thematicFocusId: 'Perjanjian Sewa Komersial & Mediasi Tempat Kerja',
       difficultyTier: 'advanced',
@@ -2467,8 +2578,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       id: 'ielts_gt_mock_05',
       levelCode: 'ielts_general',
       packNumber: 5,
-      titleEn: 'IELTS General Training Mock Exam Pack 5',
-      titleId: 'Simulasi Resmi IELTS General Training Paket 5',
+      titleEn: 'General Set 5',
+      titleId: 'Paket General 5',
       thematicFocusEn: 'Occupational Safety Regulations & Environmental Compliance',
       thematicFocusId: 'Regulasi Keselamatan Kerja & Kepatuhan Lingkungan',
       difficultyTier: 'mastery',
@@ -3016,10 +3127,37 @@ export async function fetchExamPackageById(
         const data = await res.json();
         const pkg = data.package || data;
         if (pkg && Array.isArray(pkg.questions) && pkg.questions.length > 0) {
+          const normalizedQuestions = meta.isJLPT
+            ? pkg.questions
+            : normalizeIeltsQuestionsByPart(pkg.questions);
+          let normalizedPassages = pkg.passages;
+          if (!meta.isJLPT) {
+            const pMap = new Map<string, any>();
+            for (const q of normalizedQuestions as any[]) {
+              const pKey = q.passageId || `part_${q.passagePart || q.sectionNumber || 1}`;
+              if (!pMap.has(pKey) && (q.passageText || q.passage_text)) {
+                const textVal = String(q.passageText || q.passage_text || '');
+                pMap.set(pKey, {
+                  id: q.passageId,
+                  partNumber: q.passagePart || q.sectionNumber || 1,
+                  title: q.passageTitle || pKey,
+                  titleId: q.passageTitle || pKey,
+                  wordCount: textVal.trim().split(/\s+/).length,
+                  text: textVal
+                });
+              }
+            }
+            if (pMap.size > 0) {
+              normalizedPassages = Array.from(pMap.values()).sort((a, b) => a.partNumber - b.partNumber);
+            }
+          }
           const normalized = {
             ...pkg,
-            totalQuestions: pkg.questions.length,
-            questionCount: pkg.questions.length
+            questions: normalizedQuestions,
+            passages: normalizedPassages,
+            poolScope,
+            totalQuestions: normalizedQuestions.length,
+            questionCount: normalizedQuestions.length
           };
           return { package: normalized, ...normalized };
         }
@@ -3087,16 +3225,27 @@ export async function fetchExamPackageById(
     ? IELTS_GENERAL_FALLBACK_POOL
     : IELTS_ACADEMIC_FALLBACK_POOL;
   const targetCount = opts.drawCount || (meta.isGT ? 12 : (meta.packNumber === 1 ? 40 : 24));
+  const ieltsSectionDrawCounts: Record<number, number> | undefined =
+    meta.isGT && !opts.drawCount
+      ? { 1: 4, 2: 4, 3: 4 }
+      : targetCount >= 6
+        ? (() => {
+            const p1 = Math.floor(targetCount / 3);
+            const p2 = Math.floor(targetCount / 3);
+            const p3 = targetCount - p1 - p2;
+            return { 1: p1, 2: p2, 3: p3 };
+          })()
+        : undefined;
 
   const assembled = assembleRandomizedExam(fullPool as any, {
     seed: effectiveSeed,
     excludeGroupIds,
     drawCount: targetCount,
-    sectionDrawCounts: meta.isGT && !opts.drawCount ? { 1: 4, 2: 4, 3: 4 } : undefined,
+    sectionDrawCounts: ieltsSectionDrawCounts,
     shuffleOptions,
-    preserveSectionOrder: meta.isGT ? true : false
+    preserveSectionOrder: true
   });
-  const assembledQs = assembled.questions as any[];
+  const assembledQs = normalizeIeltsQuestionsByPart(assembled.questions as any[]);
   const passageMap = new Map<string, any>();
   for (const q of assembledQs) {
     const pKey = q.passageId || `part_${q.passagePart || q.sectionNumber || 1}`;
@@ -3124,6 +3273,7 @@ export async function fetchExamPackageById(
     totalQuestions: assembledQs.length,
     questionCount: assembledQs.length,
     poolSize: fullPool.length,
+    poolScope,
     seed: assembled.seed,
     selectedGroupIds: assembled.selectedGroupIds,
     excludedFallbackUsed: assembled.excludedFallbackUsed,

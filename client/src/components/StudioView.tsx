@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { evaluateWritingEssay, fetchModelAnswer, fetchWritingPrompt } from '../api';
+import { evaluateWritingEssay, fetchModelAnswer, fetchWritingPrompt, formatTrackBadge } from '../api';
 import { LevelCode, WritingEvaluationResult } from '../../../shared/types';
 import {
   PenTool,
@@ -247,8 +247,8 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
         <div className="w-8 h-8 border-2 border-vermilion-500 border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-sm text-stone-500 dark:text-stone-400">
           {language === 'id'
-            ? `Memuat petunjuk penulisan untuk ${activeTrack.toUpperCase()}...`
-            : `Loading composition prompts for ${activeTrack.toUpperCase()}...`}
+            ? `Memuat petunjuk penulisan untuk ${formatTrackBadge(activeTrack)}...`
+            : `Loading composition prompts for ${formatTrackBadge(activeTrack)}...`}
         </p>
       </div>
     );
@@ -286,7 +286,7 @@ const JapaneseStudioWorkspace: React.FC<{ activeTrack: LevelCode }> = ({
           <h1 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight flex items-center gap-2">
             <span>{t('studio.header_title')}</span>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-500 border border-vermilion-500/20 font-semibold">
-              {language === 'id' ? (LEVEL_BADGES_ID[activeTrack] || promptConfig?.badge || activeTrack.toUpperCase()) : (promptConfig?.badge || activeTrack.toUpperCase())}
+              {language === 'id' ? (LEVEL_BADGES_ID[activeTrack] || promptConfig?.badge || formatTrackBadge(activeTrack)) : (promptConfig?.badge || formatTrackBadge(activeTrack))}
             </span>
           </h1>
           <p className="text-stone-600 dark:text-stone-400 text-xs mt-1">

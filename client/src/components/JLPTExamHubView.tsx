@@ -27,7 +27,8 @@ import {
   Layers,
   Eye,
   Timer,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Shuffle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFurigana } from '../context/FuriganaContext';
@@ -555,18 +556,31 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => handleLaunchExam(true)}
-            disabled={launching}
-            className="w-full min-h-[48px] py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 disabled:opacity-60 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-          >
-            <Play className="w-4 h-4 fill-current shrink-0" />
-            <span>
-              {launching
-                ? language === 'id' ? 'Mempersiapkan Lembar Ujian...' : 'Preparing Exam Booklet...'
-                : `${t('jlpt_exam.launch_btn')} (${currentSpec.label} • ${language === 'id' ? 'Paket' : 'Pack'} ${selectedPackNumber})`}
-            </span>
-          </button>
+          <div className="space-y-2.5">
+            <button
+              onClick={() => handleLaunchExam(true)}
+              disabled={launching}
+              className="w-full min-h-[48px] py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 disabled:opacity-60 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              <Play className="w-4 h-4 fill-current shrink-0" />
+              <span>
+                {launching
+                  ? language === 'id' ? 'Mempersiapkan Lembar Ujian...' : 'Preparing Exam Booklet...'
+                  : `${t('jlpt_exam.launch_btn')} (${currentSpec.label} • ${language === 'id' ? 'Paket' : 'Pack'} ${selectedPackNumber})`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="jlpt-hub-new-random-set-btn"
+              onClick={() => handleLaunchExam(true)}
+              disabled={launching}
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/50 disabled:opacity-60 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
+            >
+              <Shuffle className="w-4 h-4 shrink-0" />
+              <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

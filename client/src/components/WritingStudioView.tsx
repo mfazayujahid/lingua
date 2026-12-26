@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   fetchWritingPrompts,
-  evaluateWritingSubmission
+  evaluateWritingSubmission,
+  formatTrackBadge
 } from '../api';
 import {
   LevelCode,
@@ -260,8 +261,8 @@ export const WritingStudioView: React.FC<WritingStudioViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/20">
-              {activeTrack.toUpperCase()}
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-vermilion-500/10 text-vermilion-600 dark:text-vermilion-400 border border-vermilion-500/20">
+              {formatTrackBadge(activeTrack)}
             </span>
             {onNavigateBack && (
               <button
