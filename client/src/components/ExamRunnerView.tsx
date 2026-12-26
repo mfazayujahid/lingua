@@ -406,7 +406,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
       const isIeltsMockPack =
         idToLoad.startsWith('ielts_acad_mock_') ||
-        idToLoad.startsWith('ielts_gt_mock_') ||
+        idToLoad.startsWith('ielts_gen_mock_') ||
         idToLoad === 'les_ia_mock_full_1';
       const isJlptMockPack = idToLoad.startsWith('jlpt_') && idToLoad.includes('mock');
 
@@ -416,7 +416,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         setSelectedPackNumber(packNum);
         const targetPkgId =
           idToLoad === 'les_ia_mock_full_1'
-            ? (activeTrack === 'ielts_general' ? `ielts_gt_mock_0${packNum}` : `ielts_acad_mock_0${packNum}`)
+            ? (activeTrack === 'ielts_general' ? `ielts_gen_mock_0${packNum}` : `ielts_acad_mock_0${packNum}`)
             : idToLoad;
 
         const pkgRes = await fetchExamPackageById(targetPkgId, {
@@ -515,7 +515,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         if (!loadedItems || loadedItems.length === 0) {
           const fallbackId = isJapaneseTrack
             ? `${activeTrack}_mock_pack_0${selectedPackNumber}`
-            : (activeTrack === 'ielts_general' ? `ielts_gt_mock_0${selectedPackNumber}` : `ielts_acad_mock_0${selectedPackNumber}`);
+            : (activeTrack === 'ielts_general' ? `ielts_gen_mock_0${selectedPackNumber}` : `ielts_acad_mock_0${selectedPackNumber}`);
           const pkgRes = await fetchExamPackageById(fallbackId, {
             seed: activeSeed,
             excludeGroupIds,

@@ -2519,7 +2519,7 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
   ],
   ielts_general: [
     {
-      id: 'ielts_gt_mock_01',
+      id: 'ielts_gen_mock_01',
       levelCode: 'ielts_general',
       packNumber: 1,
       titleEn: 'General Set 1',
@@ -2533,7 +2533,7 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       totalQuestions: 12
     },
     {
-      id: 'ielts_gt_mock_02',
+      id: 'ielts_gen_mock_02',
       levelCode: 'ielts_general',
       packNumber: 2,
       titleEn: 'General Set 2',
@@ -2547,7 +2547,7 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       totalQuestions: 12
     },
     {
-      id: 'ielts_gt_mock_03',
+      id: 'ielts_gen_mock_03',
       levelCode: 'ielts_general',
       packNumber: 3,
       titleEn: 'General Set 3',
@@ -2561,7 +2561,7 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       totalQuestions: 12
     },
     {
-      id: 'ielts_gt_mock_04',
+      id: 'ielts_gen_mock_04',
       levelCode: 'ielts_general',
       packNumber: 4,
       titleEn: 'General Set 4',
@@ -2575,7 +2575,7 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       totalQuestions: 12
     },
     {
-      id: 'ielts_gt_mock_05',
+      id: 'ielts_gen_mock_05',
       levelCode: 'ielts_general',
       packNumber: 5,
       titleEn: 'General Set 5',
@@ -3050,7 +3050,7 @@ function resolveLevelFromPackageId(packageId: string): {
     else if (lower.includes('n4')) tier = 'n4';
     return { levelCode: `jlpt_${tier}`, packNumber, isJLPT: true, isGT: false, tier };
   }
-  if (lower.includes('gt') || lower.includes('general') || lower.includes('les_ig')) {
+  if (lower.includes('gt') || lower.includes('general') || lower.includes('ielts_gen') || lower.includes('les_ig')) {
     return { levelCode: 'ielts_general', packNumber, isJLPT: false, isGT: true, tier: 'n5' };
   }
   return { levelCode: 'ielts_academic', packNumber, isJLPT: false, isGT: false, tier: 'n5' };
