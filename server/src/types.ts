@@ -385,9 +385,24 @@ export interface ListeningDistractorAnalysis {
   trapType?: 'spelling' | 'date_shift' | 'currency' | 'subtraction' | 'rejection' | 'cardinal_direction' | 'voice_attribution' | 'negation' | 'technical_term' | 'plural_morphology' | string;
 }
 
+export interface ListeningScriptEntry {
+  speaker: string;
+  role: string;
+  text: string;
+  lang: string;
+  accent: ListeningAccentCode | string;
+  timestampSec?: number;
+  questionRef?: number;
+}
+
 export interface ListeningQuestion {
+  id?: string;
   questionNumber: number; // 1 to 40
+  displayNumber?: number;
   sectionNumber: number; // 1, 2, 3, 4
+  groupId?: string;
+  groupOrder?: number;
+  groupTitle?: string;
   type: 
     | 'form_completion' 
     | 'note_completion' 
@@ -398,10 +413,15 @@ export interface ListeningQuestion {
     | 'voice_attribution' 
     | 'summary_completion';
   prompt: string;
+  promptId?: string;
   instruction?: string;
   wordLimit?: string; // e.g. "NO MORE THAN TWO WORDS AND/OR A NUMBER", "ONE WORD ONLY"
-  options?: string[]; // for multiple choice or matching labels A-H
+  wordLimitId?: string;
+  options?: Array<string | { key?: string; id?: string; text?: string; labelEn?: string; labelId?: string; label?: string }>;
+  attributionSpeakers?: string[];
   correctAnswer: string;
+  canonicalAnswer?: string;
+  optionsShuffled?: boolean;
   acceptedAnswers: string[];
   audioTimestampSeconds?: number;
   distractorAnalysis?: ListeningDistractorAnalysis;
@@ -415,6 +435,7 @@ export interface ListeningSection {
   audioUrl: string;
   durationSeconds: number;
   speakers: ListeningSpeaker[];
+  audioScript?: ListeningScriptEntry[];
   timecodes?: ListeningTimecodes;
   spatialMapConfig?: SpatialMapConfig;
   voiceAttributionItems?: number[];
@@ -442,7 +463,9 @@ export interface ListeningSubmission {
 }
 
 export interface QuestionEvaluationDetail {
+  questionId?: string;
   questionNumber: number;
+  displayNumber?: number;
   sectionNumber: number;
   userAnswer: string;
   correctAnswer: string;
@@ -530,6 +553,7 @@ export interface ExamDistractorAnalysis {
 export interface ExamQuestionItem {
   id: string;
   questionNumber: number;
+  displayNumber?: number;
   sectionNumber: number;
   itemType: 'mcq' | 'tfng' | 'matching_headings' | 'sentence_completion' | 'star_sentence' | 'summary_completion' | 'cloze' | 'chokai_audio' | string;
   prompt: string;
@@ -537,8 +561,14 @@ export interface ExamQuestionItem {
   passageTitle?: string;
   passageText?: string;
   passageId?: string;
+  groupId?: string;
+  groupOrder?: number;
+  groupTitle?: string;
   stimulusText?: string;
   audioUrl?: string;
+  audioScriptJp?: string;
+  audioSpeakers?: string;
+  audioDurationSec?: number;
   sessionNumber?: number;
   mondaiNumber?: number;
   mondaiTitleJp?: string;
@@ -548,9 +578,14 @@ export interface ExamQuestionItem {
   starPosition?: 1 | 2 | 3 | 4;
   options?: string[];
   correctAnswer: string | number | string[];
+  canonicalAnswer?: string;
+  optionsShuffled?: boolean;
   acceptedAnswers?: string[];
   explanation: string;
   explanationId?: string;
+  trapType?: string;
+  trapNoteId?: string;
+  trapNoteEn?: string;
   distractorAnalysis?: ExamDistractorAnalysis;
 }
 
@@ -656,6 +691,7 @@ export interface JLPTSectionalScore {
 }
 
 export interface JLPTQuestionEvaluation {
+  questionId?: string;
   questionNumber: number;
   userAnswer: string;
   correctAnswer: string;
@@ -804,6 +840,7 @@ export interface ExamSubmissionPayload {
 }
 
 export interface QuestionDistractorAudit {
+  questionId?: string;
   questionNumber: number;
   sectionNumber: number;
   userAnswer: string;

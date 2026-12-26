@@ -40,42 +40,59 @@ export function extractChoiceIndex(val: any): string | null {
 
 /**
  * Checks whether the user's provided answer matches the authentic correct answer.
- * Handles numeric indices, full text options, trimmed tokens, and accepted alternative answers.
+ * Grades by canonical option value/text/key (NEVER positional numeric index prefix when text is present).
  */
-export function checkAnswerCorrect(userAns: any, correctAns: any, acceptedAnswers?: any[]): boolean {
+export function checkAnswerCorrect(
+  userAns: any,
+  correctAns: any,
+  acceptedAnswers?: any[],
+  opts?: { allowBareNumericIndex?: boolean; canonicalAnswer?: string }
+): boolean {
   if (userAns === undefined || userAns === null || String(userAns).trim() === '') {
     return false;
   }
 
   const uStr = stripFurigana(String(userAns)).trim();
-  const cStr = stripFurigana(String(correctAns)).trim();
+  const cSource = opts?.canonicalAnswer ? opts.canonicalAnswer : correctAns;
+  const cStr = stripFurigana(String(cSource)).trim();
 
-  // 1. Direct index equality (e.g. '1' === '1: はあく' or 2 === 2)
-  const uIdx = extractChoiceIndex(userAns);
-  const cIdx = extractChoiceIndex(correctAns);
-  if (uIdx && cIdx && uIdx === cIdx) {
-    return true;
-  }
-
-  // 2. Direct string equality (case-insensitive)
+  // 1. Direct canonical string equality (case-insensitive)
   if (uStr.toLowerCase() === cStr.toLowerCase()) {
     return true;
   }
 
-  // 3. Normalized token equality
+  // 2. Normalized option body equality (strips "1: ", "2. ", "A. " prefixes so shuffled order never breaks grading!)
   const uNorm = normalizeToken(userAns);
-  const cNorm = normalizeToken(correctAns);
+  const cNorm = normalizeToken(cSource);
   if (uNorm.length > 0 && cNorm.length > 0 && uNorm === cNorm) {
     return true;
   }
 
-  // 4. Accepted answers list
+  // 3. Also compare against raw correctAns body if canonicalAnswer differed
+  const rawCNorm = normalizeToken(correctAns);
+  if (uNorm.length > 0 && rawCNorm.length > 0 && uNorm === rawCNorm) {
+    return true;
+  }
+
+  // 4. Legacy fallback: ONLY match bare single-digit key ("1".."4") when explicitly allowed (unshuffled legacy call)
+  if (opts?.allowBareNumericIndex && /^[1-4]$/.test(uStr)) {
+    const cIdx = extractChoiceIndex(correctAns);
+    if (cIdx && uStr === cIdx) {
+      return true;
+    }
+  }
+
+  // 5. Accepted answers list (canonical text matching)
   if (acceptedAnswers && Array.isArray(acceptedAnswers)) {
     for (const acc of acceptedAnswers) {
-      const aIdx = extractChoiceIndex(acc);
-      if (uIdx && aIdx && uIdx === aIdx) return true;
-      if (uStr.toLowerCase() === stripFurigana(String(acc)).trim().toLowerCase()) return true;
-      if (uNorm.length > 0 && normalizeToken(acc) === uNorm) return true;
+      const aStr = stripFurigana(String(acc)).trim();
+      if (uStr.toLowerCase() === aStr.toLowerCase()) return true;
+      const aNorm = normalizeToken(acc);
+      if (uNorm.length > 0 && aNorm.length > 0 && uNorm === aNorm) return true;
+      if (opts?.allowBareNumericIndex && /^[1-4]$/.test(uStr)) {
+        const aIdx = extractChoiceIndex(acc);
+        if (aIdx && uStr === aIdx) return true;
+      }
     }
   }
 
@@ -91,7 +108,8 @@ export function evaluateJLPTSubmission(
   pkg: JLPTExamPackageData | ExamPackageContent,
   answers: Record<string | number, string | number> = {},
   timeSpentSeconds: number = 0,
-  userId: string = 'user_001'
+  userId: string = 'user_001',
+  opts?: { allowBareNumericIndex?: boolean }
 ): JLPTScoringResult {
   const normLevel = String(pkg.levelCode || 'n5').toLowerCase();
   const isLowerLevel = normLevel.includes('n5') || normLevel.includes('n4');
@@ -133,9 +151,15 @@ export function evaluateJLPTSubmission(
 
     sectionCounts[category].total++;
 
-    // Retrieve candidate answer by questionNumber or ID
-    const userAns = answers[qNum] ?? answers[String(qNum)] ?? (q.id ? answers[q.id] : undefined);
-    const isCorrect = checkAnswerCorrect(userAns, q.correctAnswer, q.acceptedAnswers);
+    // Canonical answer lookup: answers[q.id] FIRST, numeric fallback for legacy callers
+    const userAns =
+      q.id && answers[q.id] !== undefined
+        ? answers[q.id]
+        : answers[qNum] ?? answers[String(qNum)];
+    const isCorrect = checkAnswerCorrect(userAns, q.correctAnswer, q.acceptedAnswers, {
+      allowBareNumericIndex: opts?.allowBareNumericIndex && !(q as any).optionsShuffled,
+      canonicalAnswer: (q as any).canonicalAnswer
+    });
 
     if (isCorrect) {
       rawScore++;
@@ -143,6 +167,7 @@ export function evaluateJLPTSubmission(
     }
 
     questionEvaluations.push({
+      questionId: q.id,
       questionNumber: qNum,
       userAnswer: userAns !== undefined && userAns !== null ? String(userAns) : '',
       correctAnswer: String(q.correctAnswer),

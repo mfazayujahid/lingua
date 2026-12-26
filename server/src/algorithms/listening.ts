@@ -286,7 +286,7 @@ export function getCefrDetails(band: number): { cefrLevel: string; descriptor: s
  */
 export function evaluateListeningPerformance(
   pkg: IeltsListeningPackage,
-  answers: Record<number, string> = {}
+  answers: Record<string | number, string> = {}
 ): ListeningEvaluationResult {
   // Collect all 40 questions from all sections
   const allQuestions: ListeningQuestion[] = [];
@@ -318,6 +318,7 @@ export function evaluateListeningPerformance(
   const accentStats: Record<string, { correct: number; total: number; name: string; section: number }> = {
     british_rp: { correct: 0, total: 0, name: 'British RP (Received Pronunciation)', section: 1 },
     australian: { correct: 0, total: 0, name: 'Australian English', section: 1 },
+    canadian: { correct: 0, total: 0, name: 'Canadian English', section: 1 },
     scottish: { correct: 0, total: 0, name: 'Scottish English', section: 2 },
     general_american: { correct: 0, total: 0, name: 'General American English', section: 3 }
   };
@@ -325,8 +326,37 @@ export function evaluateListeningPerformance(
   for (const question of allQuestions) {
     const qNum = question.questionNumber;
     const secNum = question.sectionNumber;
-    const userAns = (answers[qNum] || '').trim();
+    // Canonical lookup: answers[q.id] FIRST, numeric fallback for legacy callers
+    const rawAns =
+      question.id && answers[question.id] !== undefined
+        ? answers[question.id]
+        : answers[qNum] ?? answers[String(qNum)] ?? '';
+    const userAns = String(rawAns || '').trim();
     const targetAccent = (question.targetAccent || 'british_rp') as ListeningAccentCode;
+
+    // Resolve canonical option text for letter-keyed MCQ/voice_attribution options so shuffled options score identically
+    const extraAccepted: string[] = [...(question.acceptedAnswers || [])];
+    if (question.canonicalAnswer) {
+      extraAccepted.push(question.canonicalAnswer);
+    }
+    if (question.options && Array.isArray(question.options)) {
+      const keyUpper = String(question.correctAnswer).trim().toUpperCase();
+      for (const opt of question.options) {
+        if (typeof opt === 'object' && opt !== null) {
+          if (String(opt.key || opt.id || '').toUpperCase() === keyUpper) {
+            if (opt.text) extraAccepted.push(String(opt.text));
+            if (opt.labelEn) extraAccepted.push(String(opt.labelEn));
+            if (opt.labelId) extraAccepted.push(String(opt.labelId));
+          }
+        } else if (typeof opt === 'string') {
+          const m = opt.match(/^([A-H])[\.\:\)]\s*(.+)$/i);
+          if (m && m[1].toUpperCase() === keyUpper) {
+            extraAccepted.push(opt);
+            extraAccepted.push(m[2].trim());
+          }
+        }
+      }
+    }
 
     // Track totals
     if (sectionCounts[secNum]) {
@@ -340,7 +370,9 @@ export function evaluateListeningPerformance(
     if (userAns && isWordLimitViolated(userAns, question.wordLimit)) {
       wordLimitViolations++;
       questionResults.push({
+        questionId: question.id,
         questionNumber: qNum,
+        displayNumber: question.displayNumber,
         sectionNumber: secNum,
         userAnswer: userAns,
         correctAnswer: question.correctAnswer,
@@ -353,8 +385,8 @@ export function evaluateListeningPerformance(
       continue;
     }
 
-    // Step 2: Answer key matching
-    const isCorrect = matchesAnswerKey(userAns, question.correctAnswer, question.acceptedAnswers);
+    // Step 2: Answer key matching (canonical value / text / key)
+    const isCorrect = matchesAnswerKey(userAns, question.correctAnswer, extraAccepted);
 
     if (isCorrect) {
       rawScore++;
@@ -366,7 +398,9 @@ export function evaluateListeningPerformance(
       }
 
       questionResults.push({
+        questionId: question.id,
         questionNumber: qNum,
+        displayNumber: question.displayNumber,
         sectionNumber: secNum,
         userAnswer: userAns,
         correctAnswer: question.correctAnswer,
@@ -408,7 +442,9 @@ export function evaluateListeningPerformance(
       }
 
       questionResults.push({
+        questionId: question.id,
         questionNumber: qNum,
+        displayNumber: question.displayNumber,
         sectionNumber: secNum,
         userAnswer: userAns,
         correctAnswer: question.correctAnswer,

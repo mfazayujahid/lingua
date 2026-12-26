@@ -286,7 +286,7 @@ export function evaluateMockSubmission(
   timeSpentSeconds: number = 0,
   userId: string = 'user_001'
 ): ExamSubmissionEvaluationResult {
-  const totalQuestions = pkg.totalQuestions || pkg.questions.length || 40;
+  const totalQuestions = pkg.questions.length || pkg.totalQuestions || 0;
   let rawScore = 0;
   let distractorTrapFailures = 0;
   let spellingErrors = 0;
@@ -306,13 +306,19 @@ export function evaluateMockSubmission(
     }
     sectionalBreakdown[secKey].total++;
 
-    const rawUserAns = answers[qNum] ?? answers[String(qNum)] ?? answers[q.id] ?? '';
+    // Canonical answer lookup: answers[q.id] FIRST, numeric fallback only for legacy callers
+    const rawUserAns =
+      q.id && answers[q.id] !== undefined
+        ? answers[q.id]
+        : answers[qNum] ?? answers[String(qNum)] ?? '';
     const normUser = normalizeAnswerToken(rawUserAns);
-    const normCorrect = normalizeAnswerToken(q.correctAnswer);
+    const canonicalTarget = (q as any).canonicalAnswer || q.correctAnswer;
+    const normCorrect = normalizeAnswerToken(canonicalTarget);
+    const normRawCorrect = normalizeAnswerToken(q.correctAnswer);
 
-    // Check accepted answers if provided
-    let isCorrect = normUser === normCorrect;
-    if (!isCorrect && q.acceptedAnswers && q.acceptedAnswers.length > 0) {
+    // Check canonical value or accepted answers (NEVER positional array index)
+    let isCorrect = normUser.length > 0 && (normUser === normCorrect || normUser === normRawCorrect);
+    if (!isCorrect && normUser.length > 0 && q.acceptedAnswers && q.acceptedAnswers.length > 0) {
       isCorrect = q.acceptedAnswers.some(acc => normalizeAnswerToken(acc) === normUser);
     }
 
@@ -322,6 +328,7 @@ export function evaluateMockSubmission(
       sectionalBreakdown[secKey].score++;
 
       questionAudits.push({
+        questionId: q.id,
         questionNumber: qNum,
         sectionNumber: secNum,
         userAnswer: String(rawUserAns),
@@ -357,6 +364,7 @@ export function evaluateMockSubmission(
       }
 
       questionAudits.push({
+        questionId: q.id,
         questionNumber: qNum,
         sectionNumber: secNum,
         userAnswer: String(rawUserAns),

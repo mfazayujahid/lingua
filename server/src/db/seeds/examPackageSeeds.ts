@@ -130,8 +130,8 @@ export function seedExamPackages(db: BetterSqliteDatabase) {
       pkg.difficultyTier,
       pkg.totalDurationMinutes,
       pkg.passThresholdScore,
-      pkg.totalQuestions,
-      JSON.stringify(pkg)
+      pkg.questions.length,
+      JSON.stringify({ ...pkg, totalQuestions: pkg.questions.length })
     );
   }
 

@@ -353,6 +353,22 @@ export function initDatabase() {
       ON pattern_kanji_progress(user_id);
   `);
 
+  // Idempotent additive schema migrations for randomization metadata
+  const ensureColumn = (table: string, col: string, colDef: string) => {
+    try {
+      const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+      if (!cols.some(c => c.name === col)) {
+        db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${colDef}`);
+      }
+    } catch {
+      // Table not ready or column already exists
+    }
+  };
+
+  ensureColumn('exam_packages', 'pool_size', 'INTEGER');
+  ensureColumn('user_exam_attempts', 'seed_used', 'TEXT');
+  ensureColumn('listening_sessions', 'seed_used', 'TEXT');
+
   try {
     const unitExists = db.prepare('SELECT id FROM units WHERE id = ?').get('u_n5_vocab_1');
     if (unitExists) {
