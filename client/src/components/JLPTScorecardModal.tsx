@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { JLPTDetailedScoreResult } from '../data/jlptMockBank';
 import {
-  Award,
   AlertTriangle,
   CheckCircle2,
   XCircle,
@@ -10,21 +9,33 @@ import {
   Star,
   ShieldAlert,
   TrendingUp,
-  BookOpen
+  BookOpen,
+  Shuffle,
+  Volume2
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFurigana } from '../context/FuriganaContext';
+
+type ExtendedScoreEval = JLPTDetailedScoreResult['questionEvaluations'][number] & {
+  displayNumber?: number;
+  audioScriptJp?: string;
+  audioSpeakers?: string;
+};
 
 interface JLPTScorecardModalProps {
   result: JLPTDetailedScoreResult;
   onCloseToHub: () => void;
   onRetake: () => void;
+  onNewRandomSet?: () => void;
+  loadingNewSet?: boolean;
 }
 
 export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
   result,
   onCloseToHub,
-  onRetake
+  onRetake,
+  onNewRandomSet,
+  loadingNewSet = false
 }) => {
   const { t, language } = useLanguage();
   const { renderFurigana, stripFurigana } = useFurigana();
@@ -392,16 +403,27 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
 
         {/* Modal Action Footer */}
         <div className="flex flex-wrap items-center justify-end gap-3 pt-6 mt-6 border-t border-washi-300 dark:border-sumi-800">
+          {onNewRandomSet && (
+            <button
+              onClick={onNewRandomSet}
+              disabled={loadingNewSet}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center gap-2 transition-colors disabled:opacity-60"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+            </button>
+          )}
           <button
             onClick={onRetake}
-            className="px-4 py-2.5 rounded-xl border border-washi-300 dark:border-sumi-700 bg-white dark:bg-sumi-850 hover:bg-washi-200 dark:hover:bg-sumi-800 text-stone-800 dark:text-stone-200 font-bold text-xs flex items-center gap-2 transition-colors"
+            disabled={loadingNewSet}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-washi-300 dark:border-sumi-700 bg-white dark:bg-sumi-850 hover:bg-washi-200 dark:hover:bg-sumi-800 text-stone-800 dark:text-stone-200 font-bold text-xs flex items-center gap-2 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{t('jlpt_exam.retake_exam')}</span>
           </button>
           <button
             onClick={onCloseToHub}
-            className="px-5 py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-colors"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{t('jlpt_exam.close_report')}</span>
@@ -441,9 +463,11 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
         </div>
 
         <div className="space-y-3.5">
-          {filteredQuestions.map(q => (
+          {(filteredQuestions as ExtendedScoreEval[]).map((q, qIdx) => {
+            const shownNum = q.displayNumber ?? q.questionNumber ?? qIdx + 1;
+            return (
             <div
-              key={q.questionNumber}
+              key={q.questionId || `${shownNum}_${qIdx}`}
               className={`p-4 rounded-xl border space-y-2.5 ${
                 q.isCorrect
                   ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40'
@@ -453,7 +477,7 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-stone-800 dark:bg-stone-200 text-white dark:text-stone-900 text-xs font-bold">
-                    {language === 'id' ? `Soal ${q.questionNumber}` : `Q${q.questionNumber}`}
+                    {language === 'id' ? `Soal ${shownNum}` : `Q${shownNum}`}
                   </span>
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                     {q.sectionCategory === 'language_knowledge'
@@ -526,6 +550,22 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                 </div>
               )}
 
+              {/* Chokai Audio Transcript & Speakers (Bug 1 restored data) */}
+              {q.audioScriptJp && (
+                <div className="p-3 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-800/40 text-xs space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-indigo-700 dark:text-indigo-300">
+                    <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      {language === 'id' ? 'Transkrip Audio' : 'Audio Transcript'}
+                      {q.audioSpeakers ? <> • {renderFurigana(q.audioSpeakers)}</> : ''}
+                    </span>
+                  </div>
+                  <p className="font-jp text-stone-800 dark:text-stone-200 leading-relaxed whitespace-pre-line">
+                    {renderFurigana(q.audioScriptJp)}
+                  </p>
+                </div>
+              )}
+
               {/* Explanation Box */}
               <div className="p-3 rounded-lg bg-washi-100 dark:bg-sumi-850 border border-washi-200 dark:border-sumi-800 text-xs text-stone-700 dark:text-stone-300 space-y-1">
                 <div className="font-bold text-stone-900 dark:text-stone-100">
@@ -536,12 +576,13 @@ export const JLPTScorecardModal: React.FC<JLPTScorecardModalProps> = ({
                 </p>
                 {(q.trapNoteId || q.trapNoteEn) && (
                   <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium pt-1">
-                    {renderFurigana(language === 'id' ? `Catatan Jebakan: ${q.trapNoteId}` : `Distractor Trap: ${q.trapNoteEn}`)}
+                    {renderFurigana(language === 'id' ? `Catatan Jebakan: ${q.trapNoteId || q.trapNoteEn}` : `Distractor Trap: ${q.trapNoteEn || q.trapNoteId}`)}
                   </p>
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

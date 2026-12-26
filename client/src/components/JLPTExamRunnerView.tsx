@@ -1,11 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  JLPTFullExamPackage,
   JLPTQuestionItem,
   JLPTDetailedScoreResult,
   evaluateJLPTSubmissionLocally
 } from '../data/jlptMockBank';
-import { submitExamAttempt } from '../api';
+import { RandomizedJLPTExamPackage } from './JLPTExamHubView';
+import {
+  submitExamAttempt,
+  fetchExamPackageById,
+  getSeenGroupIds,
+  recordSeenGroupIds
+} from '../api';
+import { generateSeedString } from '../lib/examRandomizer';
 import { playJLPTChimeSound } from '../lib/sound';
 import { JLPTScorecardModal } from './JLPTScorecardModal';
 import {
@@ -18,23 +24,22 @@ import {
   Volume2,
   Play,
   CheckCircle2,
-  AlertCircle,
   BookOpen,
   FileText,
   Highlighter,
   X,
   Send,
   Eye,
-  Sparkles,
   Grid,
-  Lock
+  Lock,
+  Link2
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
 import { stripFurigana, maskBracketTargetFurigana } from '../../../shared/furigana';
 import { useLanguage } from '../context/LanguageContext';
 
 interface JLPTExamRunnerViewProps {
-  examPackage: JLPTFullExamPackage;
+  examPackage: RandomizedJLPTExamPackage;
   mode: 'strict' | 'practice';
   onExitToHub: () => void;
 }
@@ -47,31 +52,37 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
   const { furiganaEnabled, toggleFurigana, renderFurigana } = useFurigana();
   const { t, language } = useLanguage();
 
+  const [activePkg, setActivePkg] = useState<RandomizedJLPTExamPackage>(examPackage);
+  const [attemptSeed, setAttemptSeed] = useState<string>(
+    () => examPackage.seed || generateSeedString()
+  );
+  const [loadingNewSet, setLoadingNewSet] = useState<boolean>(false);
+
   const [currentIdx, setCurrentIdx] = useState<number>(0);
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [flagged, setFlagged] = useState<Record<number, boolean>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [markSheetOpen, setMarkSheetOpen] = useState<boolean>(false);
 
-  // Star Reordering slots per questionNumber: array of 4 (string | null)
-  const [starSlotsMap, setStarSlotsMap] = useState<Record<number, (string | null)[]>>({});
-  const [draggedChunk, setDraggedChunk] = useState<{ qNum: number; chunk: string; fromSlot?: number } | null>(null);
+  // Star Reordering slots strictly keyed by q.id: array of 4 (string | null)
+  const [starSlotsMap, setStarSlotsMap] = useState<Record<string, (string | null)[]>>({});
+  const [draggedChunk, setDraggedChunk] = useState<{ qId: string; chunk: string; fromSlot?: number } | null>(null);
 
   // Dokkai Mobile tab & highlighter
   const [mobileDokkaiTab, setMobileDokkaiTab] = useState<'passage' | 'question'>('question');
   const [highlighterColor, setHighlighterColor] = useState<'none' | 'yellow' | 'green'>('none');
   const [highlightedSnippets, setHighlightedSnippets] = useState<Record<string, { text: string; color: 'yellow' | 'green' }[]>>({});
 
-  // Chokai Listening Audio state
-  const [chokaiStatus, setChokaiStatus] = useState<Record<number, 'idle' | 'chime' | 'playing' | 'played'>>({});
+  // Chokai Listening Audio state keyed by q.id
+  const [chokaiStatus, setChokaiStatus] = useState<Record<string, 'idle' | 'chime' | 'playing' | 'played'>>({});
   const [audioCountdown, setAudioCountdown] = useState<number>(0);
-  const [showTranscriptMap, setShowTranscriptMap] = useState<Record<number, boolean>>({});
+  const [showTranscriptMap, setShowTranscriptMap] = useState<Record<string, boolean>>({});
 
-  // Practice mode explanation peek
-  const [revealedExplanation, setRevealedExplanation] = useState<Record<number, boolean>>({});
+  // Practice mode explanation peek keyed by q.id
+  const [revealedExplanation, setRevealedExplanation] = useState<Record<string, boolean>>({});
 
   // Timers
   const [activeSessionNum, setActiveSessionNum] = useState<number>(examPackage.sessions[0]?.sessionNumber || 1);
-  const initialSessionSec = (examPackage.sessions[0]?.durationMinutes || examPackage.totalDurationMinutes) * 60;
+  const initialSessionSec = (activePkg.sessions[0]?.durationMinutes || activePkg.totalDurationMinutes) * 60;
   const [sessionSecondsLeft, setSessionSecondsLeft] = useState<number>(initialSessionSec);
   const [totalElapsedSec, setTotalElapsedSec] = useState<number>(0);
 
@@ -83,8 +94,56 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
 
   const audioTimerRef = useRef<number | null>(null);
 
-  const questions = examPackage.questions;
+  // Sync active package only when caller passes a different package reference
+  useEffect(() => {
+    setActivePkg(examPackage);
+    setAttemptSeed(examPackage.seed || generateSeedString());
+  }, [examPackage]);
+
+  // Persist seen groupIds for anti-repeat rotation on next attempt
+  useEffect(() => {
+    const groups = activePkg.selectedGroupIds && activePkg.selectedGroupIds.length > 0
+      ? activePkg.selectedGroupIds
+      : Array.from(new Set(activePkg.questions.map(q => q.groupId).filter((g): g is string => Boolean(g))));
+    if (groups.length > 0) {
+      recordSeenGroupIds(activePkg.levelCode, groups, Boolean(activePkg.excludedFallbackUsed));
+    }
+  }, [activePkg.id, attemptSeed]);
+
+  const questions = activePkg.questions;
   const currentQuestion: JLPTQuestionItem | undefined = questions[currentIdx];
+
+  // Build plain-language linked-set range badges from shared groupId
+  const groupRangeMap = useMemo(() => {
+    const map = new Map<string, { start: number; end: number; count: number }>();
+    questions.forEach((q, idx) => {
+      if (!q.groupId) return;
+      const num = q.displayNumber ?? idx + 1;
+      const existing = map.get(q.groupId);
+      if (!existing) {
+        map.set(q.groupId, { start: num, end: num, count: 1 });
+      } else {
+        existing.start = Math.min(existing.start, num);
+        existing.end = Math.max(existing.end, num);
+        existing.count += 1;
+      }
+    });
+    return map;
+  }, [questions]);
+
+  const getLinkedSetBadge = (q: JLPTQuestionItem): string | null => {
+    if (!q.groupId) return null;
+    const info = groupRangeMap.get(q.groupId);
+    if (!info || info.count < 2) return null;
+    const rangeStr = `${info.start}–${info.end}`;
+    if (q.sectionCategory === 'reading' || q.passageId) {
+      return language === 'id' ? `Bacaan · Soal ${rangeStr}` : `Reading · Q${rangeStr}`;
+    }
+    if (q.sectionCategory === 'listening' || q.itemType === 'chokai_audio') {
+      return language === 'id' ? `Audio · Soal ${rangeStr}` : `Listening · Q${rangeStr}`;
+    }
+    return language === 'id' ? `Set terkait · Soal ${rangeStr}` : `Linked set · Q${rangeStr}`;
+  };
 
   // Reset audio on question change
   useEffect(() => {
@@ -138,7 +197,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   };
 
-  const policyAllowsFurigana = examPackage.furiganaPolicy !== 'none';
+  const policyAllowsFurigana = activePkg.furiganaPolicy !== 'none';
   const effectiveFuriganaEnabled = policyAllowsFurigana && furiganaEnabled;
 
   const renderText = (txt: string): React.ReactNode => {
@@ -171,15 +230,15 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     });
   };
 
-  const handleSelectOption = (qNum: number, optionValue: string) => {
+  const handleSelectOption = (qId: string, optionValue: string) => {
     setAnswers(prev => ({
       ...prev,
-      [qNum]: optionValue
+      [qId]: optionValue
     }));
   };
 
-  const handleMarkSheetBubbleClick = (qIdx: number, qNum: number, optionValue: string) => {
-    handleSelectOption(qNum, optionValue);
+  const handleMarkSheetBubbleClick = (qIdx: number, qId: string, optionValue: string) => {
+    handleSelectOption(qId, optionValue);
     setCurrentIdx(qIdx);
     const targetQ = questions[qIdx];
     if (targetQ && targetQ.sessionNumber !== activeSessionNum) {
@@ -200,42 +259,41 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     if (firstIdxInSession !== -1) {
       setActiveSessionNum(sessNum);
       setCurrentIdx(firstIdxInSession);
-      const sessSpec = examPackage.sessions.find(s => s.sessionNumber === sessNum);
+      const sessSpec = activePkg.sessions.find(s => s.sessionNumber === sessNum);
       if (sessSpec && mode === 'strict') {
         setSessionSecondsLeft(sessSpec.durationMinutes * 60);
       }
     }
   };
 
-  const toggleFlag = (qNum: number) => {
-    setFlagged(prev => ({ ...prev, [qNum]: !prev[qNum] }));
+  const toggleFlag = (qId: string) => {
+    setFlagged(prev => ({ ...prev, [qId]: !prev[qId] }));
   };
 
-  // Star Reordering Helpers
-  const getSlotsForQuestion = (qNum: number): (string | null)[] => {
-    return starSlotsMap[qNum] || [null, null, null, null];
+  // Star Reordering Helpers keyed by q.id
+  const getSlotsForQuestion = (qId: string): (string | null)[] => {
+    return starSlotsMap[qId] || [null, null, null, null];
   };
 
   const updateStarSlots = (q: JLPTQuestionItem, nextSlots: (string | null)[]) => {
-    setStarSlotsMap(prev => ({ ...prev, [q.questionNumber]: nextSlots }));
+    setStarSlotsMap(prev => ({ ...prev, [q.id]: nextSlots }));
     const starIdx = (q.starPosition || 3) - 1;
     const starValue = nextSlots[starIdx];
     if (starValue) {
-      handleSelectOption(q.questionNumber, starValue);
+      handleSelectOption(q.id, starValue);
     } else {
       setAnswers(prev => {
         const copy = { ...prev };
-        delete copy[q.questionNumber];
+        delete copy[q.id];
         return copy;
       });
     }
   };
 
   const handleTapChunk = (q: JLPTQuestionItem, chunk: string) => {
-    const slots = [...getSlotsForQuestion(q.questionNumber)];
+    const slots = [...getSlotsForQuestion(q.id)];
     const existingIdx = slots.indexOf(chunk);
     if (existingIdx !== -1) {
-      // Remove from slot back to tray
       slots[existingIdx] = null;
       updateStarSlots(q, slots);
       return;
@@ -248,23 +306,21 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
   };
 
   const handleClearSlot = (q: JLPTQuestionItem, slotIdx: number) => {
-    const slots = [...getSlotsForQuestion(q.questionNumber)];
+    const slots = [...getSlotsForQuestion(q.id)];
     if (!slots[slotIdx]) return;
     slots[slotIdx] = null;
     updateStarSlots(q, slots);
   };
 
   const handleDropOnSlot = (q: JLPTQuestionItem, targetSlotIdx: number) => {
-    if (!draggedChunk || draggedChunk.qNum !== q.questionNumber) return;
-    const slots = [...getSlotsForQuestion(q.questionNumber)];
+    if (!draggedChunk || draggedChunk.qId !== q.id) return;
+    const slots = [...getSlotsForQuestion(q.id)];
 
     if (draggedChunk.fromSlot !== undefined) {
-      // Swap or move between slots
       const prevContent = slots[targetSlotIdx];
       slots[targetSlotIdx] = draggedChunk.chunk;
       slots[draggedChunk.fromSlot] = prevContent;
     } else {
-      // From unassigned tray
       const prevIdx = slots.indexOf(draggedChunk.chunk);
       if (prevIdx !== -1) slots[prevIdx] = null;
       slots[targetSlotIdx] = draggedChunk.chunk;
@@ -277,9 +333,9 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     updateStarSlots(q, [null, null, null, null]);
   };
 
-  // Chokai Audio Player with Official Chime
+  // Chokai Audio Player with Official Chime (keyed by q.id)
   const handlePlayChokai = (q: JLPTQuestionItem) => {
-    const currentStatus = chokaiStatus[q.questionNumber] || 'idle';
+    const currentStatus = chokaiStatus[q.id] || 'idle';
     if (mode === 'strict' && (currentStatus === 'played' || currentStatus === 'playing' || currentStatus === 'chime')) {
       return;
     }
@@ -287,7 +343,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     stopSpeechSynthesis();
     if (audioTimerRef.current) window.clearInterval(audioTimerRef.current);
 
-    setChokaiStatus(prev => ({ ...prev, [q.questionNumber]: 'chime' }));
+    setChokaiStatus(prev => ({ ...prev, [q.id]: 'chime' }));
     playJLPTChimeSound();
 
     const duration = q.audioDurationSec || 24;
@@ -295,7 +351,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
 
     // Start speech 1.4s after official chime completes
     window.setTimeout(() => {
-      setChokaiStatus(prev => ({ ...prev, [q.questionNumber]: 'playing' }));
+      setChokaiStatus(prev => ({ ...prev, [q.id]: 'playing' }));
 
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(stripFurigana(q.audioScriptJp || q.prompt));
@@ -306,7 +362,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
         if (jpVoice) utter.voice = jpVoice;
 
         utter.onend = () => {
-          setChokaiStatus(prev => ({ ...prev, [q.questionNumber]: 'played' }));
+          setChokaiStatus(prev => ({ ...prev, [q.id]: 'played' }));
           if (audioTimerRef.current) {
             window.clearInterval(audioTimerRef.current);
             audioTimerRef.current = null;
@@ -314,7 +370,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
           setAudioCountdown(0);
         };
         utter.onerror = () => {
-          setChokaiStatus(prev => ({ ...prev, [q.questionNumber]: 'played' }));
+          setChokaiStatus(prev => ({ ...prev, [q.id]: 'played' }));
         };
         window.speechSynthesis.speak(utter);
       }
@@ -327,7 +383,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
               window.clearInterval(audioTimerRef.current);
               audioTimerRef.current = null;
             }
-            setChokaiStatus(st => ({ ...st, [q.questionNumber]: 'played' }));
+            setChokaiStatus(st => ({ ...st, [q.id]: 'played' }));
             return 0;
           }
           return prev - 1;
@@ -403,45 +459,61 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
     );
   };
 
-  const handleFinalSubmit = async (autoSubmitted = false) => {
+  const handleFinalSubmit = async (_autoSubmitted = false) => {
     if (submitting) return;
     setSubmitting(true);
     setShowSubmitConfirm(false);
     stopSpeechSynthesis();
 
-    const localEval = evaluateJLPTSubmissionLocally(examPackage, answers, totalElapsedSec);
+    // Local canonical ID-based evaluation
+    const rawLocalEval = evaluateJLPTSubmissionLocally(activePkg, answers, totalElapsedSec);
+    const byId = new Map(activePkg.questions.map((q, idx) => [q.id, { q, displayNumber: q.displayNumber ?? idx + 1 }]));
+    const enrichedEval: JLPTDetailedScoreResult = {
+      ...rawLocalEval,
+      questionEvaluations: rawLocalEval.questionEvaluations.map((ev, idx) => {
+        const meta = byId.get(ev.questionId);
+        return {
+          ...ev,
+          questionNumber: meta?.displayNumber ?? idx + 1,
+          displayNumber: meta?.displayNumber ?? idx + 1,
+          audioScriptJp: meta?.q.audioScriptJp,
+          audioSpeakers: meta?.q.audioSpeakers,
+          trapNoteId: ev.trapNoteId || meta?.q.trapNoteId,
+          trapNoteEn: ev.trapNoteEn || meta?.q.trapNoteEn
+        } as JLPTDetailedScoreResult['questionEvaluations'][number];
+      })
+    };
 
-    // Build payload compatible with POST /api/exams/submit
     const sectionalPayload: Record<string, { correct: number; total: number; percentage: number }> = {
       languageKnowledge: {
-        correct: localEval.sectionalScores.languageKnowledge.raw,
-        total: localEval.sectionalScores.languageKnowledge.total,
+        correct: enrichedEval.sectionalScores.languageKnowledge.raw,
+        total: enrichedEval.sectionalScores.languageKnowledge.total,
         percentage:
-          localEval.sectionalScores.languageKnowledge.total > 0
+          enrichedEval.sectionalScores.languageKnowledge.total > 0
             ? Math.round(
-                (localEval.sectionalScores.languageKnowledge.raw /
-                  localEval.sectionalScores.languageKnowledge.total) *
+                (enrichedEval.sectionalScores.languageKnowledge.raw /
+                  enrichedEval.sectionalScores.languageKnowledge.total) *
                   100
               )
             : 0
       },
       reading: {
-        correct: localEval.sectionalScores.reading.raw,
-        total: localEval.sectionalScores.reading.total,
+        correct: enrichedEval.sectionalScores.reading.raw,
+        total: enrichedEval.sectionalScores.reading.total,
         percentage:
-          localEval.sectionalScores.reading.total > 0
+          enrichedEval.sectionalScores.reading.total > 0
             ? Math.round(
-                (localEval.sectionalScores.reading.raw / localEval.sectionalScores.reading.total) * 100
+                (enrichedEval.sectionalScores.reading.raw / enrichedEval.sectionalScores.reading.total) * 100
               )
             : 0
       },
       listening: {
-        correct: localEval.sectionalScores.listening.raw,
-        total: localEval.sectionalScores.listening.total,
+        correct: enrichedEval.sectionalScores.listening.raw,
+        total: enrichedEval.sectionalScores.listening.total,
         percentage:
-          localEval.sectionalScores.listening.total > 0
+          enrichedEval.sectionalScores.listening.total > 0
             ? Math.round(
-                (localEval.sectionalScores.listening.raw / localEval.sectionalScores.listening.total) * 100
+                (enrichedEval.sectionalScores.listening.raw / enrichedEval.sectionalScores.listening.total) * 100
               )
             : 0
       }
@@ -449,35 +521,132 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
 
     try {
       await submitExamAttempt({
-        packageId: examPackage.id,
-        levelCode: examPackage.levelCode,
-        packNumber: examPackage.packNumber,
-        rawScore: localEval.rawScore,
-        totalQuestions: localEval.totalQuestions,
-        scaledScore: localEval.scaledScore,
-        passed: localEval.overallPassed,
+        packageId: activePkg.id,
+        levelCode: activePkg.levelCode,
+        packNumber: activePkg.packNumber,
+        rawScore: enrichedEval.rawScore,
+        totalQuestions: enrichedEval.totalQuestions,
+        scaledScore: enrichedEval.scaledScore,
+        passed: enrichedEval.overallPassed,
         sectionalBreakdown: sectionalPayload,
-        timeSpentSeconds: totalElapsedSec
+        timeSpentSeconds: totalElapsedSec,
+        seed: attemptSeed,
+        questionIds: activePkg.questions.map(q => q.id),
+        answers
       });
     } catch (err) {
       console.warn('Exam submission remote sync notice:', err);
     } finally {
       setSubmitting(false);
-      setScoreResult(localEval);
+      setScoreResult(enrichedEval);
     }
   };
 
-  const handleRetake = () => {
+  const resetAttemptUi = (nextPkg: RandomizedJLPTExamPackage, nextSeed: string) => {
+    setActivePkg(nextPkg);
+    setAttemptSeed(nextSeed);
     setScoreResult(null);
     setAnswers({});
     setFlagged({});
     setStarSlotsMap({});
     setChokaiStatus({});
+    setShowTranscriptMap({});
     setRevealedExplanation({});
     setCurrentIdx(0);
     setTotalElapsedSec(0);
-    setActiveSessionNum(examPackage.sessions[0]?.sessionNumber || 1);
-    setSessionSecondsLeft(initialSessionSec);
+    const firstSess = nextPkg.sessions[0]?.sessionNumber || 1;
+    setActiveSessionNum(firstSess);
+    setSessionSecondsLeft((nextPkg.sessions[0]?.durationMinutes || nextPkg.totalDurationMinutes) * 60);
+  };
+
+  const handleNewRandomSet = async () => {
+    if (loadingNewSet) return;
+    setLoadingNewSet(true);
+    try {
+      const freshSeed = generateSeedString();
+      const excludeGroupIds = getSeenGroupIds(activePkg.levelCode);
+      const remote = await fetchExamPackageById(activePkg.id, {
+        seed: freshSeed,
+        excludeGroupIds,
+        shuffleOptions: true,
+        poolScope: 'all',
+        randomize: true
+      });
+      const pkgData = remote?.package || remote;
+      if (pkgData && Array.isArray(pkgData.questions) && pkgData.questions.length > 0) {
+        const mergedQuestions = pkgData.questions.map((q: any, idx: number) => ({
+          id: q.id || `${activePkg.id}_q${idx + 1}`,
+          questionNumber: q.questionNumber || idx + 1,
+          displayNumber: q.displayNumber || idx + 1,
+          sessionNumber: q.sessionNumber || 1,
+          mondaiNumber: q.mondaiNumber || 1,
+          mondaiTitleJp: q.mondaiTitleJp || `{問題|もんだい}${idx + 1}`,
+          mondaiTitleId: q.mondaiTitleId || `Soal ${idx + 1}`,
+          mondaiTitleEn: q.mondaiTitleEn || `Question ${idx + 1}`,
+          sectionCategory:
+            q.sectionCategory ||
+            (q.itemType === 'chokai_audio'
+              ? 'listening'
+              : q.passageId || q.sectionNumber === 2
+                ? 'reading'
+                : 'language_knowledge'),
+          itemType: q.itemType || 'mcq',
+          prompt: q.prompt,
+          stimulusText: q.stimulusText,
+          passageId: q.passageId || (q.passagePart ? `pas_${q.passagePart}` : undefined),
+          groupId: q.groupId,
+          groupOrder: q.groupOrder,
+          groupTitle: q.groupTitle,
+          audioScriptJp: q.audioScriptJp,
+          audioSpeakers: q.audioSpeakers,
+          audioDurationSec: q.audioDurationSec || 25,
+          scrambledChunks: q.scrambledChunks || (q.itemType === 'star_sentence' ? q.options : undefined),
+          starPosition: q.starPosition || 3,
+          options: q.options || [],
+          correctAnswer: String(q.correctAnswer),
+          canonicalAnswer: q.canonicalAnswer,
+          optionsShuffled: Boolean(q.optionsShuffled),
+          explanation: q.explanation || '',
+          explanationId: q.explanationId || q.explanation || '',
+          trapType: q.trapType || q.distractorAnalysis?.trapType,
+          trapNoteId: q.trapNoteId || q.distractorAnalysis?.explanationId,
+          trapNoteEn: q.trapNoteEn || q.distractorAnalysis?.correctExplanation
+        }));
+        const mergedPassages =
+          Array.isArray(pkgData.passages) && pkgData.passages.length > 0
+            ? pkgData.passages.map((p: any, pIdx: number) => ({
+                id: p.id || `pas_${p.partNumber || pIdx + 1}`,
+                partNumber: p.partNumber || pIdx + 1,
+                passageType: p.passageType || 'medium',
+                titleJp: p.titleJp || p.title || '',
+                titleEn: p.titleEn || p.title || '',
+                titleId: p.titleId || p.title || '',
+                textJp: p.textJp || p.text || '',
+                textB: p.textB
+              }))
+            : activePkg.passages;
+        resetAttemptUi(
+          {
+            ...activePkg,
+            passages: mergedPassages,
+            questions: mergedQuestions,
+            poolSize: pkgData.poolSize ?? activePkg.poolSize,
+            seed: pkgData.seed || freshSeed,
+            selectedGroupIds: pkgData.selectedGroupIds || [],
+            excludedFallbackUsed: Boolean(pkgData.excludedFallbackUsed)
+          },
+          pkgData.seed || freshSeed
+        );
+      } else {
+        resetAttemptUi(activePkg, freshSeed);
+      }
+    } finally {
+      setLoadingNewSet(false);
+    }
+  };
+
+  const handleRetake = () => {
+    void handleNewRandomSet();
   };
 
   // If completed, render the Official JLPT Score Report (合否結果通知書)
@@ -487,16 +656,20 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
         result={scoreResult}
         onCloseToHub={onExitToHub}
         onRetake={handleRetake}
+        onNewRandomSet={handleNewRandomSet}
+        loadingNewSet={loadingNewSet}
       />
     );
   }
 
-  const answeredCount = Object.keys(answers).length;
-  const flaggedCount = Object.values(flagged).filter(Boolean).length;
+  const answeredCount = questions.filter(q => Boolean(answers[q.id])).length;
+  const flaggedCount = questions.filter(q => Boolean(flagged[q.id])).length;
   const currentPassage = currentQuestion?.passageId
-    ? examPackage.passages.find(p => p.id === currentQuestion.passageId)
+    ? activePkg.passages.find(p => p.id === currentQuestion.passageId)
     : undefined;
   const isDokkaiSplit = Boolean(currentPassage);
+  const currentDisplayNum = currentQuestion?.displayNumber ?? currentIdx + 1;
+  const linkedSetBadge = currentQuestion ? getLinkedSetBadge(currentQuestion) : null;
 
   return (
     <div className="max-w-7xl mx-auto pb-16 space-y-4 animate-fadeIn relative">
@@ -514,12 +687,12 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
             </button>
 
             <span className="px-2.5 py-1 rounded-lg bg-vermilion-500 text-white text-xs font-extrabold tracking-wide">
-              JLPT {examPackage.tier.toUpperCase()}
+              JLPT {activePkg.tier.toUpperCase()}
             </span>
 
             {/* Session Switcher Pills */}
             <div className="hidden md:flex items-center gap-1 bg-washi-200 dark:bg-sumi-800 p-1 rounded-lg">
-              {examPackage.sessions.map(sess => (
+              {activePkg.sessions.map(sess => (
                 <button
                   key={sess.sessionNumber}
                   onClick={() => handleSessionSwitch(sess.sessionNumber)}
@@ -722,25 +895,31 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
             >
               {/* Mondai Header & Flag Button */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-3.5">
-                <div>
+                <div className="space-y-1">
                   <div className="font-jp text-xs font-bold text-vermilion-600 dark:text-vermilion-400">
                     {renderText(currentQuestion.mondaiTitleJp)}
                   </div>
-                  <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">
-                    {language === 'id' ? currentQuestion.mondaiTitleId : currentQuestion.mondaiTitleEn}
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
+                    <span>{language === 'id' ? currentQuestion.mondaiTitleId : currentQuestion.mondaiTitleEn}</span>
+                    {linkedSetBadge && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                        <Link2 className="w-3 h-3 shrink-0" />
+                        <span>{linkedSetBadge}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <button
-                  onClick={() => toggleFlag(currentQuestion.questionNumber)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all ${
-                    flagged[currentQuestion.questionNumber]
+                  onClick={() => toggleFlag(currentQuestion.id)}
+                  className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 transition-all ${
+                    flagged[currentQuestion.id]
                       ? 'bg-amber-100 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-300'
                       : 'bg-washi-100 dark:bg-sumi-850 border-washi-300 dark:border-sumi-700 text-stone-600 dark:text-stone-400 hover:border-amber-400'
                   }`}
                 >
-                  <Flag className={`w-3.5 h-3.5 ${flagged[currentQuestion.questionNumber] ? 'fill-amber-500 text-amber-500' : ''}`} />
-                  <span>{flagged[currentQuestion.questionNumber] ? t('jlpt_exam.flagged_btn') : t('jlpt_exam.flag_btn')}</span>
+                  <Flag className={`w-3.5 h-3.5 ${flagged[currentQuestion.id] ? 'fill-amber-500 text-amber-500' : ''}`} />
+                  <span>{flagged[currentQuestion.id] ? t('jlpt_exam.flagged_btn') : t('jlpt_exam.flag_btn')}</span>
                 </button>
               </div>
 
@@ -772,13 +951,13 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                   {/* Waveform Indicator + Play Control */}
                   <div className="flex flex-wrap items-center gap-3">
                     {(() => {
-                      const st = chokaiStatus[currentQuestion.questionNumber] || 'idle';
+                      const st = chokaiStatus[currentQuestion.id] || 'idle';
                       const locked = mode === 'strict' && (st === 'chime' || st === 'playing' || st === 'played');
                       return (
                         <button
                           onClick={() => handlePlayChokai(currentQuestion)}
                           disabled={locked}
-                          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                          className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
                             locked
                               ? 'bg-stone-300 dark:bg-sumi-800 text-stone-500 cursor-not-allowed'
                               : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
@@ -801,7 +980,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                     {/* Animated Waveform Bars */}
                     <div className="flex items-center gap-1 h-6">
                       {[3, 6, 9, 5, 8, 10, 4, 7, 5, 3].map((h, idx) => {
-                        const isPlaying = chokaiStatus[currentQuestion.questionNumber] === 'playing';
+                        const isPlaying = chokaiStatus[currentQuestion.id] === 'playing';
                         return (
                           <span
                             key={idx}
@@ -820,20 +999,20 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                         onClick={() =>
                           setShowTranscriptMap(prev => ({
                             ...prev,
-                            [currentQuestion.questionNumber]: !prev[currentQuestion.questionNumber]
+                            [currentQuestion.id]: !prev[currentQuestion.id]
                           }))
                         }
                         className="ml-auto text-xs font-semibold text-indigo-600 dark:text-indigo-400 underline"
                       >
-                        {showTranscriptMap[currentQuestion.questionNumber]
+                        {showTranscriptMap[currentQuestion.id]
                           ? language === 'id' ? 'Sembunyikan Transkrip' : 'Hide Script'
                           : language === 'id' ? 'Tampilkan Transkrip Audio' : 'Show Script'}
                       </button>
                     )}
                   </div>
 
-                  {mode === 'practice' && showTranscriptMap[currentQuestion.questionNumber] && currentQuestion.audioScriptJp && (
-                    <div className="p-3 rounded-lg bg-white/80 dark:bg-sumi-900 font-jp text-xs leading-relaxed text-stone-800 dark:text-stone-200 border border-indigo-200 dark:border-sumi-700">
+                  {mode === 'practice' && showTranscriptMap[currentQuestion.id] && currentQuestion.audioScriptJp && (
+                    <div className="p-3 rounded-lg bg-white/80 dark:bg-sumi-900 font-jp text-xs leading-relaxed text-stone-800 dark:text-stone-200 border border-indigo-200 dark:border-sumi-700 whitespace-pre-line">
                       {renderText(currentQuestion.audioScriptJp)}
                     </div>
                   )}
@@ -844,7 +1023,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
               <div className="space-y-2">
                 <div className="flex items-start gap-2.5">
                   <span className="px-2 py-0.5 rounded bg-stone-900 dark:bg-stone-200 text-white dark:text-stone-900 text-xs font-extrabold shrink-0 mt-1">
-                    {language === 'id' ? `No. ${currentQuestion.questionNumber}` : `Q${currentQuestion.questionNumber}`}
+                    {language === 'id' ? `No. ${currentDisplayNum}` : `Q${currentDisplayNum}`}
                   </span>
                   <div className="font-jp text-base sm:text-lg font-semibold leading-[1.9] text-stone-900 dark:text-stone-100 whitespace-pre-line">
                     {renderQuestionPrompt(currentQuestion)}
@@ -871,7 +1050,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
 
                   {/* 4 Target Sentence Slots */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {getSlotsForQuestion(currentQuestion.questionNumber).map((slotVal, slotIdx) => {
+                    {getSlotsForQuestion(currentQuestion.id).map((slotVal, slotIdx) => {
                       const isStarTarget = slotIdx + 1 === (currentQuestion.starPosition || 3);
                       return (
                         <div
@@ -891,7 +1070,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                           draggable={Boolean(slotVal)}
                           onDragStart={() =>
                             slotVal &&
-                            setDraggedChunk({ qNum: currentQuestion.questionNumber, chunk: slotVal, fromSlot: slotIdx })
+                            setDraggedChunk({ qId: currentQuestion.id, chunk: slotVal, fromSlot: slotIdx })
                           }
                         >
                           <div className="text-[10px] font-extrabold uppercase tracking-wider mb-0.5 flex items-center gap-1">
@@ -918,17 +1097,17 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {(currentQuestion.scrambledChunks || currentQuestion.options).map((chunk, idx) => {
-                        const slots = getSlotsForQuestion(currentQuestion.questionNumber);
+                        const slots = getSlotsForQuestion(currentQuestion.id);
                         const isPlaced = slots.includes(chunk);
                         return (
                           <button
                             key={idx}
                             draggable={!isPlaced}
                             onDragStart={() =>
-                              setDraggedChunk({ qNum: currentQuestion.questionNumber, chunk })
+                              setDraggedChunk({ qId: currentQuestion.id, chunk })
                             }
                             onClick={() => handleTapChunk(currentQuestion, chunk)}
-                            className={`px-3 py-2.5 rounded-xl border font-jp text-sm font-bold transition-all text-center ${
+                            className={`min-h-[48px] px-3 py-2.5 rounded-xl border font-jp text-sm font-bold transition-all text-center ${
                               isPlaced
                                 ? 'bg-stone-200/70 dark:bg-sumi-800/60 border-stone-300 dark:border-sumi-700 text-stone-400 line-through'
                                 : 'bg-white dark:bg-sumi-850 border-washi-300 dark:border-sumi-700 text-stone-900 dark:text-stone-100 hover:border-vermilion-500 hover:shadow-sm'
@@ -943,15 +1122,15 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                 </div>
               ) : null}
 
-              {/* Standard Options List [1][2][3][4] (Synced with Mark Sheet & Star Slot) */}
+              {/* Standard Options List [1][2][3][4] (Synced with Mark Sheet & Star Slot, keyed by q.id) */}
               <div className="space-y-2.5">
                 {currentQuestion.options.map((opt, idx) => {
-                  const isSelected = answers[currentQuestion.questionNumber] === opt;
+                  const isSelected = answers[currentQuestion.id] === opt;
                   return (
                     <button
                       key={idx}
-                      onClick={() => handleSelectOption(currentQuestion.questionNumber, opt)}
-                      className={`w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-center gap-3 ${
+                      onClick={() => handleSelectOption(currentQuestion.id, opt)}
+                      className={`w-full min-h-[48px] text-left p-3.5 sm:p-4 rounded-xl border transition-all flex items-center gap-3 ${
                         isSelected
                           ? 'border-vermilion-500 bg-vermilion-500/5 ring-2 ring-vermilion-500/20 shadow-sm'
                           : 'border-washi-300 dark:border-sumi-800 bg-white dark:bg-sumi-850 hover:border-stone-400 dark:hover:border-sumi-600'
@@ -981,20 +1160,20 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                     onClick={() =>
                       setRevealedExplanation(prev => ({
                         ...prev,
-                        [currentQuestion.questionNumber]: !prev[currentQuestion.questionNumber]
+                        [currentQuestion.id]: !prev[currentQuestion.id]
                       }))
                     }
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>
-                      {revealedExplanation[currentQuestion.questionNumber]
+                      {revealedExplanation[currentQuestion.id]
                         ? language === 'id' ? 'Tutup Pembahasan' : 'Hide Explanation'
                         : language === 'id' ? 'Lihat Pembahasan & Kunci Jawaban' : 'Reveal Explanation & Answer'}
                     </span>
                   </button>
 
-                  {revealedExplanation[currentQuestion.questionNumber] && (
+                  {revealedExplanation[currentQuestion.id] && (
                     <div className="mt-2.5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800/50 text-xs space-y-1.5">
                       <div className="font-bold text-emerald-800 dark:text-emerald-300">
                         {language === 'id' ? 'Kunci Resmi:' : 'Answer Key:'}{' '}
@@ -1007,6 +1186,15 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                             : currentQuestion.explanation
                         )}
                       </p>
+                      {(currentQuestion.trapNoteId || currentQuestion.trapNoteEn) && (
+                        <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium pt-1">
+                          {renderText(
+                            language === 'id'
+                              ? `Catatan Jebakan: ${currentQuestion.trapNoteId || currentQuestion.trapNoteEn}`
+                              : `Distractor Trap: ${currentQuestion.trapNoteEn || currentQuestion.trapNoteId}`
+                          )}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1075,9 +1263,10 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
             {/* Interactive Numbered Bubble Grid */}
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {questions.map((q, qIdx) => {
-                const chosenAns = answers[q.questionNumber];
-                const isFlagged = Boolean(flagged[q.questionNumber]);
+                const chosenAns = answers[q.id];
+                const isFlagged = Boolean(flagged[q.id]);
                 const isActive = qIdx === currentIdx;
+                const displayNum = q.displayNumber ?? qIdx + 1;
 
                 return (
                   <div
@@ -1100,7 +1289,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                           isActive ? 'text-vermilion-600 dark:text-vermilion-400' : 'text-stone-700 dark:text-stone-300'
                         }`}
                       >
-                        {q.questionNumber}.
+                        {displayNum}.
                       </span>
                       {!chosenAns ? (
                         <span
@@ -1122,7 +1311,7 @@ export const JLPTExamRunnerView: React.FC<JLPTExamRunnerViewProps> = ({
                         return (
                           <button
                             key={bIdx}
-                            onClick={() => handleMarkSheetBubbleClick(qIdx, q.questionNumber, opt)}
+                            onClick={() => handleMarkSheetBubbleClick(qIdx, q.id, opt)}
                             className={`w-7 h-5 rounded-full border text-[11px] font-bold flex items-center justify-center transition-all ${
                               isBubbleFilled
                                 ? 'bg-stone-900 dark:bg-stone-100 border-stone-900 dark:border-stone-100 text-white dark:text-stone-900 shadow-xs'

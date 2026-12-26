@@ -1,34 +1,36 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { LevelCode } from '../../../shared/types';
 import { useLanguage } from '../context/LanguageContext';
-import { fetchListeningPackages, evaluateListening } from '../api';
+import {
+  fetchListeningPackageById,
+  evaluateListening,
+  getSeenGroupIds,
+  recordSeenGroupIds
+} from '../api';
+import { generateSeedString } from '../lib/examRandomizer';
+import {
+  ListeningScriptLine,
+  ListeningBankQuestion,
+  LISTENING_MOCK_PACKAGES
+} from '../data/listeningMockBank';
 import {
   Headphones,
   Play,
   Pause,
   RotateCcw,
   Volume2,
-  VolumeX,
-  FastForward,
-  Rewind,
-  Clock,
   Compass,
   CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   MapPin,
-  HelpCircle,
-  Award,
-  Layers,
-  Sparkles,
-  BarChart3,
   Bookmark,
-  FileText,
   Volume1,
   Lock,
   Unlock,
   Radio,
-  Sliders
+  Sliders,
+  Shuffle,
+  Link2
 } from 'lucide-react';
 
 interface ListeningStudioViewProps {
@@ -37,11 +39,16 @@ interface ListeningStudioViewProps {
 
 export type ListeningBatteryMode = 'full_simulation' | 'social_survival' | 'academic_focus';
 export type ListeningExamType = 'exam' | 'practice';
-export type AccentCode = 'british_rp' | 'australian' | 'scottish' | 'general_american';
+export type AccentCode = 'british_rp' | 'australian' | 'scottish' | 'general_american' | 'canadian';
 
 export interface QuestionDef {
+  id?: string;
   number: number;
+  displayNumber?: number;
   section: 1 | 2 | 3 | 4;
+  groupId?: string;
+  groupOrder?: number;
+  groupTitle?: string;
   type: 'form_completion' | 'map_labelling' | 'multiple_choice' | 'voice_attribution' | 'note_completion';
   promptEn: string;
   promptId: string;
@@ -58,6 +65,62 @@ export interface QuestionDef {
   pedagogicalReasonId: string;
   timestampSec: number;
   accent: AccentCode;
+}
+
+type HydratedQuestionDef = QuestionDef & { id: string; displayNumber: number };
+
+function normalizeListeningQuestionType(rawType?: string): QuestionDef['type'] {
+  const t = String(rawType || '').toLowerCase();
+  if (t.includes('map')) return 'map_labelling';
+  if (t.includes('voice') || t.includes('attribution')) return 'voice_attribution';
+  if (t.includes('choice') || t.includes('mcq')) return 'multiple_choice';
+  if (t.includes('note') || t.includes('summary') || t.includes('sentence')) return 'note_completion';
+  return 'form_completion';
+}
+
+function mapBankQuestionToDef(q: ListeningBankQuestion, idx: number): HydratedQuestionDef {
+  const normalizedOptions = Array.isArray(q.options)
+    ? q.options.map((o, oIdx) => {
+        if (typeof o === 'string') {
+          const m = o.match(/^([A-H])[:\.\)]\s*(.+)$/);
+          return {
+            key: m ? m[1] : String.fromCharCode(65 + oIdx),
+            labelEn: m ? m[2] : o,
+            labelId: m ? m[2] : o
+          };
+        }
+        return {
+          key: String(o.key || o.id || String.fromCharCode(65 + oIdx)),
+          labelEn: String(o.labelEn || o.text || o.label || ''),
+          labelId: String(o.labelId || o.labelEn || o.text || o.label || '')
+        };
+      })
+    : undefined;
+
+  return {
+    id: q.id || `lsn_q_${q.questionNumber}`,
+    number: q.questionNumber,
+    displayNumber: q.displayNumber ?? idx + 1,
+    section: Math.min(4, Math.max(1, Number(q.sectionNumber || 1))) as 1 | 2 | 3 | 4,
+    groupId: q.groupId,
+    groupOrder: q.groupOrder,
+    groupTitle: q.groupTitle,
+    type: normalizeListeningQuestionType(q.type),
+    promptEn: q.prompt,
+    promptId: q.promptId || q.prompt,
+    wordLimit: q.wordLimit,
+    wordLimitId: q.wordLimitId || q.wordLimit,
+    options: normalizedOptions,
+    attributionSpeakers: q.attributionSpeakers,
+    correctAnswer: q.correctAnswer,
+    acceptableAnswers: q.acceptedAnswers || [],
+    distractorTrapEn: q.distractorAnalysis?.deceptiveTrapToken || q.distractorAnalysis?.correctExplanation || '',
+    distractorTrapId: q.distractorAnalysis?.explanationId || q.distractorAnalysis?.correctExplanation || '',
+    pedagogicalReasonEn: q.distractorAnalysis?.correctExplanation || '',
+    pedagogicalReasonId: q.distractorAnalysis?.explanationId || q.distractorAnalysis?.correctExplanation || '',
+    timestampSec: q.audioTimestampSeconds || (idx * 25 + 30),
+    accent: (q.targetAccent as AccentCode) || 'british_rp'
+  };
 }
 
 // 40 Comprehensive Official Cambridge / British Council CD-IELTS Question Items
@@ -866,10 +929,22 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
   const [previewingAccent, setPreviewingAccent] = useState<AccentCode | null>(null);
   const [chimeTested, setChimeTested] = useState<boolean>(false);
 
-  // Student Answers & UI States
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [flaggedQuestions, setFlaggedQuestions] = useState<Record<number, boolean>>({});
+  // Student Answers & UI States (strictly keyed by q.id)
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [flaggedQuestions, setFlaggedQuestions] = useState<Record<string, boolean>>({});
   const [selectedMapHotspot, setSelectedMapHotspot] = useState<string | null>(null);
+
+  // Randomized Listening Package State (Set A + Set B = 80 Q pool)
+  const [attemptSeed, setAttemptSeed] = useState<string>(() => generateSeedString());
+  const [loadedPackageId, setLoadedPackageId] = useState<string>('pkg_listening_01');
+  const [loadedSections, setLoadedSections] = useState<Record<number, {
+    title: string;
+    contextDescription: string;
+    audioScript: ListeningScriptLine[];
+    spatialMapConfig?: any;
+  }>>({});
+  const [bankQuestions, setBankQuestions] = useState<HydratedQuestionDef[]>([]);
+  const [loadingPackage, setLoadingPackage] = useState<boolean>(false);
 
   // Canvas Waveform Visualizer
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -880,12 +955,137 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
   const [evaluationResult, setEvaluationResult] = useState<any>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'mistakes'>('all');
 
-  // Filtered Questions based on Battery Mode
-  const activeQuestions = IELTS_LISTENING_QUESTIONS.filter(q => {
-    if (selectedBattery === 'social_survival') return q.section === 1 || q.section === 2;
-    if (selectedBattery === 'academic_focus') return q.section === 3 || q.section === 4;
-    return true; // full_simulation (all 40)
-  });
+  const loadListeningSet = async (explicitSeed?: string, resetToSelect = false) => {
+    setLoadingPackage(true);
+    const seed = explicitSeed || generateSeedString();
+    const excludeGroupIds = getSeenGroupIds('ielts_listening');
+    try {
+      const resp = await fetchListeningPackageById('pkg_listening_01', {
+        seed,
+        excludeGroupIds,
+        shuffleOptions: true,
+        poolScope: 'all',
+        randomize: true
+      });
+      const pkg = resp?.package || resp;
+      if (pkg && Array.isArray(pkg.sections) && pkg.sections.length > 0) {
+        const secMap: Record<number, { title: string; contextDescription: string; audioScript: ListeningScriptLine[]; spatialMapConfig?: any }> = {};
+        const flat: HydratedQuestionDef[] = [];
+        pkg.sections.forEach((sec: any) => {
+          secMap[sec.sectionNumber] = {
+            title: sec.title || `Section ${sec.sectionNumber}`,
+            contextDescription: sec.contextDescription || '',
+            audioScript: Array.isArray(sec.audioScript) ? sec.audioScript : [],
+            spatialMapConfig: sec.spatialMapConfig
+          };
+          (sec.questions || []).forEach((q: ListeningBankQuestion) => {
+            flat.push(mapBankQuestionToDef(q, flat.length));
+          });
+        });
+
+        setLoadedPackageId(pkg.id || 'pkg_listening_01');
+        setAttemptSeed(pkg.seed || seed);
+        setLoadedSections(secMap);
+        setBankQuestions(flat);
+        if (pkg.totalDurationSeconds) setTotalDurationSec(pkg.totalDurationSeconds);
+        const groups = Array.isArray(pkg.selectedGroupIds) && pkg.selectedGroupIds.length > 0
+          ? pkg.selectedGroupIds
+          : Array.from(new Set(flat.map(q => q.groupId).filter((g): g is string => Boolean(g))));
+        if (groups.length > 0) {
+          recordSeenGroupIds('ielts_listening', groups, Boolean(pkg.excludedFallbackUsed));
+        }
+      }
+      setAnswers({});
+      setFlaggedQuestions({});
+      setSelectedMapHotspot(null);
+      setEvaluationResult(null);
+      setCurrentTimeSec(0);
+      setActiveSection(1);
+      activeSectionRef.current = 1;
+      speechQueueIndexRef.current = 0;
+      if (resetToSelect) setStage('battery_select');
+    } catch (err) {
+      console.warn('Listening package load fallback:', err);
+    } finally {
+      setLoadingPackage(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadListeningSet();
+  }, []);
+
+  // Fallback question pool if bankQuestions hasn't hydrated yet
+  const fallbackMappedQuestions = useMemo<HydratedQuestionDef[]>(() => {
+    const pkgA = LISTENING_MOCK_PACKAGES[0];
+    if (pkgA) {
+      const list: HydratedQuestionDef[] = [];
+      pkgA.sections.forEach(s => s.questions.forEach(q => list.push(mapBankQuestionToDef(q, list.length))));
+      return list;
+    }
+    return IELTS_LISTENING_QUESTIONS.map((q, idx) => ({
+      ...q,
+      id: `lsn_a_q${String(q.number).padStart(2, '0')}`,
+      displayNumber: idx + 1
+    }));
+  }, []);
+
+  const allLoadedQuestions = bankQuestions.length > 0 ? bankQuestions : fallbackMappedQuestions;
+
+  // Filtered Questions based on Battery Mode (assign sequential displayNumber per active battery)
+  const activeQuestions = useMemo(() => {
+    const filtered = allLoadedQuestions.filter(q => {
+      if (selectedBattery === 'social_survival') return q.section === 1 || q.section === 2;
+      if (selectedBattery === 'academic_focus') return q.section === 3 || q.section === 4;
+      return true;
+    });
+    return filtered.map((q, idx) => ({ ...q, displayNumber: idx + 1 }));
+  }, [allLoadedQuestions, selectedBattery]);
+
+  // Build plain-language linked audio block ranges (e.g. "Audio 1 · Q1–Q5") preserving chronological order
+  const groupRangeMap = useMemo(() => {
+    const map = new Map<string, { start: number; end: number; count: number; section: number }>();
+    activeQuestions.forEach(q => {
+      if (!q.groupId) return;
+      const existing = map.get(q.groupId);
+      if (!existing) {
+        map.set(q.groupId, { start: q.displayNumber, end: q.displayNumber, count: 1, section: q.section });
+      } else {
+        existing.start = Math.min(existing.start, q.displayNumber);
+        existing.end = Math.max(existing.end, q.displayNumber);
+        existing.count += 1;
+      }
+    });
+    return map;
+  }, [activeQuestions]);
+
+  const getGroupBadge = (q: HydratedQuestionDef): string | null => {
+    if (!q.groupId) return null;
+    const info = groupRangeMap.get(q.groupId);
+    if (!info || info.count < 2) return null;
+    const range = `${info.start}–${info.end}`;
+    return language === 'id'
+      ? `Audio ${info.section} · Soal ${range}`
+      : `Audio ${info.section} · Q${range}`;
+  };
+
+  // Resolve active inline script for a section (returned API/bank inline audioScript FIRST; Set A fallback only if empty)
+  const getSectionAudioScript = (secNum: 1 | 2 | 3 | 4): ListeningScriptLine[] => {
+    const dynamicScript = loadedSections[secNum]?.audioScript;
+    if (Array.isArray(dynamicScript) && dynamicScript.length > 0) {
+      return dynamicScript;
+    }
+    return SECTION_AUDIO_SCRIPTS[secNum] || [];
+  };
+
+  // Detect whether Section 2 is Set B (Kelvin Botanic) or Set A (Riverside Arts)
+  const sec2Title = loadedSections[2]?.title || '';
+  const sec2IsSetB = /kelvin|botanic|glasshouse/i.test(sec2Title) ||
+    activeQuestions.some(q => q.section === 2 && q.id.startsWith('lsn_b_'));
+  const sec2Hotspots: Array<{ letter: string; label: string; x: number; y: number; radius?: number }> =
+    Array.isArray(loadedSections[2]?.spatialMapConfig?.hotspots)
+      ? loadedSections[2].spatialMapConfig.hotspots
+      : [];
 
   // Calculate current active section from audio timecode
   useEffect(() => {
@@ -989,7 +1189,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
     window.speechSynthesis.cancel();
     const samplePhrases: Record<AccentCode, { text: string; lang: string }> = {
       british_rp: {
-        text: 'Good morning and welcome to Lakeview Eco-Lodge reception. May I have your surname, please?',
+        text: 'Good morning and welcome to reception. May I have your surname, please?',
         lang: 'en-GB'
       },
       australian: {
@@ -997,12 +1197,16 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
         lang: 'en-AU'
       },
       scottish: {
-        text: 'Welcome to the Riverside Arts Complex. The main ceramics studio is located directly through the West corridor.',
+        text: 'Welcome to the orientation tour. The main annex is located directly through the West corridor.',
         lang: 'en-GB'
       },
       general_american: {
-        text: 'Our collaborative research indicates subterranean salt caverns offer optimal sealing integrity for hydrogen.',
+        text: 'Our collaborative research indicates structural measurements confirm the revised proposal.',
         lang: 'en-US'
+      },
+      canadian: {
+        text: "Hi there! I'm calling to reserve a group booking for our coastal trip next month.",
+        lang: 'en-CA'
       }
     };
 
@@ -1016,39 +1220,46 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
     window.speechSynthesis.speak(utterance);
   };
 
-  // Answer handler
-  const handleAnswerChange = (qNum: number, value: string) => {
-    setAnswers(prev => ({ ...prev, [qNum]: value }));
+  // Answer handler keyed strictly by q.id
+  const handleAnswerChange = (qId: string, value: string) => {
+    setAnswers(prev => ({ ...prev, [qId]: value }));
   };
 
-  const toggleFlagQuestion = (qNum: number) => {
-    setFlaggedQuestions(prev => ({ ...prev, [qNum]: !prev[qNum] }));
+  const toggleFlagQuestion = (qId: string) => {
+    setFlaggedQuestions(prev => ({ ...prev, [qId]: !prev[qId] }));
   };
 
   // Start Streaming Session
   const handleStartListening = () => {
+    const startSec = selectedBattery === 'academic_focus' ? 3 : 1;
+    setActiveSection(startSec as 1 | 2 | 3 | 4);
+    activeSectionRef.current = startSec as 1 | 2 | 3 | 4;
+    prevActiveSectionRef.current = startSec as 1 | 2 | 3 | 4;
     setStage('listening_stream');
-    setCurrentTimeSec(0);
+    setCurrentTimeSec(startSec === 3 ? 760 : 0);
     setIsPlaying(true);
     isPlayingRef.current = true;
     setTimeout(() => {
-      playSectionAudio(1, 0);
+      playSectionAudio(startSec as 1 | 2 | 3 | 4, 0);
     }, 400);
   };
 
-  // Submit and Calculate Official Band Diagnostics
+  // Submit and Calculate Official Band Diagnostics (ID-based)
   const handleSubmitTest = async () => {
     setIsPlaying(false);
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
 
+    const questionIds = activeQuestions.map(q => q.id);
     const payload = {
-      packageId: 'pkg_listening_01',
+      packageId: loadedPackageId || 'pkg_listening_01',
       batteryMode: selectedBattery,
       examType,
+      seed: attemptSeed,
+      questionIds,
       answers,
-      timeSpentSec: currentTimeSec
+      timeSpentSeconds: currentTimeSec
     };
 
     try {
@@ -1057,7 +1268,6 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
       setStage('scorecard');
     } catch (err) {
       console.warn('API error, computing local deterministic scorecard', err);
-      // Fallback local evaluation
       let correctCount = 0;
       const sectionScores: Record<number, { correct: number; total: number }> = {
         1: { correct: 0, total: 0 },
@@ -1068,7 +1278,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
 
       activeQuestions.forEach(q => {
         sectionScores[q.section].total++;
-        const userAns = (answers[q.number] || '').trim().toLowerCase();
+        const userAns = (answers[q.id] || '').trim().toLowerCase();
         const correctNorm = q.correctAnswer.toLowerCase();
         const acceptableNorms = (q.acceptableAnswers || []).map(a => a.toLowerCase());
 
@@ -1078,19 +1288,19 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
         }
       });
 
-      // Official 40-item IELTS Listening Band Score conversion curve
-      let overallBand = 5.0;
-      const raw = correctCount;
-      if (raw >= 39) overallBand = 9.0;
-      else if (raw >= 37) overallBand = 8.5;
-      else if (raw >= 35) overallBand = 8.0;
-      else if (raw >= 32) overallBand = 7.5;
-      else if (raw >= 30) overallBand = 7.0;
-      else if (raw >= 26) overallBand = 6.5;
-      else if (raw >= 23) overallBand = 6.0;
-      else if (raw >= 19) overallBand = 5.5;
-      else if (raw >= 16) overallBand = 5.0;
-      else overallBand = 4.5;
+      const scaled = activeQuestions.length > 0 && activeQuestions.length !== 40
+        ? Math.round((correctCount / activeQuestions.length) * 40)
+        : correctCount;
+      let overallBand = 4.5;
+      if (scaled >= 39) overallBand = 9.0;
+      else if (scaled >= 37) overallBand = 8.5;
+      else if (scaled >= 35) overallBand = 8.0;
+      else if (scaled >= 32) overallBand = 7.5;
+      else if (scaled >= 30) overallBand = 7.0;
+      else if (scaled >= 26) overallBand = 6.5;
+      else if (scaled >= 23) overallBand = 6.0;
+      else if (scaled >= 19) overallBand = 5.5;
+      else if (scaled >= 16) overallBand = 5.0;
 
       setEvaluationResult({
         rawScore: correctCount,
@@ -1099,12 +1309,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
         cefrLevel: overallBand >= 8.5 ? 'C2 Mastery' : overallBand >= 7.0 ? 'C1 Effective Operational' : 'B2 Vantage',
         sectionScores,
         answers,
-        accentAccuracy: {
-          british_rp: 88,
-          australian: 75,
-          scottish: 70,
-          general_american: 90
-        }
+        accentVulnerabilities: []
       });
       setStage('scorecard');
     }
@@ -1133,12 +1338,12 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
     }
   }, [activeSection, isPlaying, stage]);
 
-  // Audio Playback Engine via SpeechSynthesis with Accent Modeling
+  // Audio Playback Engine via SpeechSynthesis using returned section's inline audioScript
   const playSectionAudio = (secNum: 1 | 2 | 3 | 4, startIndex: number = 0) => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
 
-    const lines = SECTION_AUDIO_SCRIPTS[secNum];
+    const lines = getSectionAudioScript(secNum);
     if (!lines || lines.length === 0) return;
 
     speechQueueIndexRef.current = startIndex;
@@ -1159,7 +1364,6 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           setTimeout(() => {
             if (isPlayingRef.current && activeSectionRef.current === secNum) {
               const nextSec = (secNum + 1) as 1 | 2 | 3 | 4;
-              console.log(`[ListeningStudio] Section ${secNum} dialogue finished, auto-advancing to Section ${nextSec}`);
               handleJumpSection(nextSec);
             }
           }, 2000);
@@ -1170,7 +1374,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
       const item = lines[idx];
       setCurrentSpeaker({ name: item.speaker, text: item.text });
       const utterance = new SpeechSynthesisUtterance(item.text);
-      utterance.lang = item.lang;
+      utterance.lang = item.lang || 'en-GB';
       utterance.rate = (playbackSpeedRef.current || 1.0) * 0.95;
 
       utterance.onend = () => {
@@ -1179,8 +1383,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
         setTimeout(speakNext, 400); // 400ms conversational gap
       };
 
-      utterance.onerror = (e) => {
-        console.warn('SpeechSynthesis error:', e);
+      utterance.onerror = () => {
         idx++;
         speechQueueIndexRef.current = idx;
         setTimeout(speakNext, 400);
@@ -1192,18 +1395,31 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
     speakNext();
   };
 
-  // Play clip for specific question
-  const playQuestionClip = (qNum: number) => {
+  // Play clip for specific question using inline audioScript of its section
+  const playQuestionClip = (q: HydratedQuestionDef) => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
-    
-    // Find matching script line
-    for (const [sec, lines] of Object.entries(SECTION_AUDIO_SCRIPTS) as [string, AudioScriptLine[]][]) {
-      const match = lines.find(l => l.questionRef === qNum);
-      if (match) {
-        setCurrentSpeaker({ name: match.speaker, text: match.text });
-        const utterance = new SpeechSynthesisUtterance(match.text);
-        utterance.lang = match.lang;
+
+    const secLines = getSectionAudioScript(q.section);
+    const match = secLines.find(l => l.questionRef === q.number);
+    if (match) {
+      setCurrentSpeaker({ name: match.speaker, text: match.text });
+      const utterance = new SpeechSynthesisUtterance(match.text);
+      utterance.lang = match.lang || 'en-GB';
+      utterance.rate = 0.95;
+      utterance.onend = () => setCurrentSpeaker(null);
+      utterance.onerror = () => setCurrentSpeaker(null);
+      window.speechSynthesis.speak(utterance);
+      return;
+    }
+
+    // Fallback: search across loaded sections
+    for (const sNum of [1, 2, 3, 4] as const) {
+      const altMatch = getSectionAudioScript(sNum).find(l => l.questionRef === q.number);
+      if (altMatch) {
+        setCurrentSpeaker({ name: altMatch.speaker, text: altMatch.text });
+        const utterance = new SpeechSynthesisUtterance(altMatch.text);
+        utterance.lang = altMatch.lang || 'en-GB';
         utterance.rate = 0.95;
         utterance.onend = () => setCurrentSpeaker(null);
         utterance.onerror = () => setCurrentSpeaker(null);
@@ -1230,14 +1446,14 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  // Jump to specific question
-  const scrollToQuestion = (qNum: number) => {
-    const targetQ = activeQuestions.find(q => q.number === qNum);
+  // Jump to specific question by q.id
+  const scrollToQuestion = (qId: string) => {
+    const targetQ = activeQuestions.find(q => q.id === qId);
     if (targetQ && targetQ.section !== activeSection) {
       handleJumpSection(targetQ.section);
     }
     setTimeout(() => {
-      const el = document.getElementById(`q_item_${qNum}`);
+      const el = document.getElementById(`q_item_${qId}`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.classList.add('ring-2', 'ring-indigo-500');
@@ -1457,10 +1673,22 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-end border-t border-washi-200 dark:border-sumi-800">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-washi-200 dark:border-sumi-800">
+            <button
+              onClick={() => void loadListeningSet(generateSeedString(), true)}
+              disabled={loadingPackage}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center gap-2 transition-all disabled:opacity-60"
+            >
+              <Shuffle className="w-4 h-4" />
+              <span>
+                {loadingPackage
+                  ? (language === 'id' ? 'Menyiapkan...' : 'Loading...')
+                  : (language === 'id' ? 'Acak Paket Baru' : 'New Random Set')}
+              </span>
+            </button>
             <button
               onClick={() => setStage('audio_setup')}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all"
+              className="min-h-[48px] px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all"
             >
               <span>{t('listening.btn_proceed_audio_setup')}</span>
               <ArrowRight className="w-4 h-4" />
@@ -1683,10 +1911,15 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                     )}
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate max-w-sm">
-                    {activeSection === 1 && (language === 'id' ? 'Bag. 1: Pemesanan Lakeview Eco-Lodge (Aksen UK + AU)' : 'Sec 1: Lakeview Eco-Lodge Booking (UK + AU Accents)')}
-                    {activeSection === 2 && (language === 'id' ? 'Bag. 2: Denah Riverside Arts Complex (Aksen Skotlandia)' : 'Sec 2: Riverside Arts Complex Map (Scottish Accent)')}
-                    {activeSection === 3 && (language === 'id' ? 'Bag. 3: Tutorial Penyimpanan Hidrogen (RP + US)' : 'Sec 3: Subterranean Hydrogen Storage Tutorial (RP + US)')}
-                    {activeSection === 4 && (language === 'id' ? 'Bag. 4: Kuliah Bioakustik Paus Orca (British RP)' : 'Sec 4: Cetacean Bioacoustics Lecture (British RP)')}
+                    {loadedSections[activeSection]?.title || (
+                      activeSection === 1
+                        ? (language === 'id' ? 'Bag. 1: Percakapan Pemesanan' : 'Sec 1: Booking Conversation')
+                        : activeSection === 2
+                        ? (language === 'id' ? 'Bag. 2: Orientasi & Denah Lokasi' : 'Sec 2: Orientation & Layout Map')
+                        : activeSection === 3
+                        ? (language === 'id' ? 'Bag. 3: Diskusi Akademik' : 'Sec 3: Academic Tutorial')
+                        : (language === 'id' ? 'Bag. 4: Kuliah Akademik' : 'Sec 4: Academic Lecture')
+                    )}
                   </h3>
                 </div>
               </div>
@@ -1828,103 +2061,122 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             {/* SECTION 2 MAP DISPLAY IF ACTIVE SECTION IS 2 */}
             {activeSection === 2 && (
               <div className="bg-white/90 dark:bg-sumi-850/90 p-5 rounded-2xl border border-washi-300 dark:border-sumi-750 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4" />
+                    <MapPin className="w-4 h-4 shrink-0" />
                     <span>
-                      {language === 'id'
-                        ? 'Riverside Community Arts Complex • Denah Tata Ruang Arsitektur'
-                        : 'Riverside Community Arts Complex • Architectural Layout Plan'}
+                      {sec2IsSetB
+                        ? (language === 'id'
+                            ? 'Kelvin Botanic Glasshouse & Arboretum • Denah Tata Ruang'
+                            : 'Kelvin Botanic Glasshouse & Arboretum • Layout Plan')
+                        : (language === 'id'
+                            ? 'Riverside Community Arts Complex • Denah Tata Ruang Arsitektur'
+                            : 'Riverside Community Arts Complex • Architectural Layout Plan')}
                     </span>
                   </span>
                   <span className="text-[11px] font-mono text-stone-400">
-                    {language === 'id' ? 'Pin Denah Soal 11–15 (A–G)' : 'Questions 11–15 Map Pins (A–G)'}
+                    {language === 'id' ? 'Pin Denah (A–G)' : 'Map Pins (A–G)'}
                   </span>
                 </div>
 
-                {/* Interactive SVG Floorplan */}
+                {/* Interactive SVG Floorplan matching loaded Set A or Set B */}
                 <div className="w-full bg-stone-50 dark:bg-sumi-900 rounded-xl p-3 border border-washi-200 dark:border-sumi-800 flex justify-center overflow-x-auto">
-                  <svg viewBox="0 0 700 380" className="w-full max-w-2xl h-auto font-sans text-xs">
-                    {/* Background River */}
-                    <path d="M 0 40 Q 350 20 700 45 L 700 0 L 0 0 Z" fill="#93c5fd" opacity="0.4" />
-                    <text x="320" y="25" fill="#1e40af" fontWeight="bold" fontSize="12">RIVER WATERWAY (NORTH)</text>
+                  {sec2IsSetB && sec2Hotspots.length > 0 ? (
+                    <svg viewBox="0 0 1000 750" className="w-full max-w-2xl h-auto font-sans text-xs">
+                      <rect x="60" y="60" width="880" height="630" rx="28" fill="#f0fdf4" stroke="#86efac" strokeWidth="4" />
+                      <path d="M 500 660 L 500 260 M 200 400 L 800 460 M 220 180 L 820 240" stroke="#94a3b8" strokeWidth="10" strokeDasharray="12 8" fill="none" />
+                      {sec2Hotspots.map(hs => {
+                        const isSel = selectedMapHotspot === hs.letter;
+                        return (
+                          <g key={hs.letter} className="cursor-pointer" onClick={() => setSelectedMapHotspot(hs.letter)}>
+                            <circle cx={hs.x} cy={hs.y} r={hs.radius || 42} fill={isSel ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="4" />
+                            <text x={hs.x} y={hs.y + 8} textAnchor="middle" fontWeight="bold" fontSize="28" fill={isSel ? '#ffffff' : '#4338ca'}>
+                              {hs.letter}
+                            </text>
+                            <text x={hs.x} y={hs.y + (hs.radius || 42) + 26} textAnchor="middle" fill="#334155" fontSize="20" fontWeight="600">
+                              {hs.label}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      <g transform="translate(900, 120)">
+                        <circle cx="0" cy="0" r="32" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
+                        <text x="0" y="-10" textAnchor="middle" fontWeight="bold" fontSize="18" fill="#dc2626">N</text>
+                        <text x="0" y="22" textAnchor="middle" fontSize="14" fill="#64748b">S</text>
+                      </g>
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 700 380" className="w-full max-w-2xl h-auto font-sans text-xs">
+                      {/* Background River */}
+                      <path d="M 0 40 Q 350 20 700 45 L 700 0 L 0 0 Z" fill="#93c5fd" opacity="0.4" />
+                      <text x="320" y="25" fill="#1e40af" fontWeight="bold" fontSize="12">RIVER WATERWAY (NORTH)</text>
 
-                    {/* Complex Border */}
-                    <rect x="50" y="60" width="600" height="300" rx="16" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
+                      {/* Complex Border */}
+                      <rect x="50" y="60" width="600" height="300" rx="16" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
 
-                    {/* Entrance */}
-                    <rect x="290" y="340" width="120" height="20" rx="4" fill="#64748b" />
-                    <text x="315" y="355" fill="#ffffff" fontWeight="bold" fontSize="11">MAIN ENTRANCE</text>
+                      {/* Entrance */}
+                      <rect x="290" y="340" width="120" height="20" rx="4" fill="#64748b" />
+                      <text x="315" y="355" fill="#ffffff" fontWeight="bold" fontSize="11">MAIN ENTRANCE</text>
 
-                    {/* Corridors */}
-                    <path d="M 350 340 L 350 160 M 150 220 L 550 220" stroke="#94a3b8" strokeWidth="6" strokeDasharray="6 4" />
+                      {/* Corridors */}
+                      <path d="M 350 340 L 350 160 M 150 220 L 550 220" stroke="#94a3b8" strokeWidth="6" strokeDasharray="6 4" />
 
-                    {/* Hotspots A to G */}
-                    {/* Location A: Cafe & Terrace */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('A')}>
-                      <circle cx="150" cy="120" r="24" fill={selectedMapHotspot === 'A' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="144" y="126" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'A' ? '#ffffff' : '#4338ca'}>A</text>
-                      <text x="110" y="158" fill="#475569" fontSize="10">West Lawn</text>
-                    </g>
+                      {/* Hotspots A to F */}
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('A')}>
+                        <circle cx="150" cy="120" r="24" fill={selectedMapHotspot === 'A' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="144" y="126" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'A' ? '#ffffff' : '#4338ca'}>A</text>
+                        <text x="110" y="158" fill="#475569" fontSize="10">West Lawn</text>
+                      </g>
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('B')}>
+                        <circle cx="160" cy="280" r="24" fill={selectedMapHotspot === 'B' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="154" y="286" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'B' ? '#ffffff' : '#4338ca'}>B</text>
+                        <text x="120" y="318" fill="#475569" fontSize="10">West Gallery Corridor</text>
+                      </g>
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('C')}>
+                        <circle cx="350" cy="100" r="24" fill={selectedMapHotspot === 'C' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="344" y="106" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'C' ? '#ffffff' : '#4338ca'}>C</text>
+                        <text x="310" y="136" fill="#475569" fontSize="10">River Promenade</text>
+                      </g>
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('D')}>
+                        <circle cx="480" cy="120" r="24" fill={selectedMapHotspot === 'D' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="474" y="126" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'D' ? '#ffffff' : '#4338ca'}>D</text>
+                        <text x="440" y="158" fill="#475569" fontSize="10">North Courtyard</text>
+                      </g>
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('E')}>
+                        <circle cx="560" cy="250" r="24" fill={selectedMapHotspot === 'E' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="554" y="256" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'E' ? '#ffffff' : '#4338ca'}>E</text>
+                        <text x="525" y="288" fill="#475569" fontSize="10">East Wing Pavilion</text>
+                      </g>
+                      <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('F')}>
+                        <circle cx="350" cy="220" r="24" fill={selectedMapHotspot === 'F' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
+                        <text x="344" y="226" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'F' ? '#ffffff' : '#4338ca'}>F</text>
+                        <text x="305" y="258" fill="#475569" fontSize="10">Central Lower Atrium</text>
+                      </g>
 
-                    {/* Location B: Ceramics Studio */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('B')}>
-                      <circle cx="160" cy="280" r="24" fill={selectedMapHotspot === 'B' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="154" y="286" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'B' ? '#ffffff' : '#4338ca'}>B</text>
-                      <text x="120" y="318" fill="#475569" fontSize="10">West Gallery Corridor</text>
-                    </g>
-
-                    {/* Location C: Sculpture Garden */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('C')}>
-                      <circle cx="350" cy="100" r="24" fill={selectedMapHotspot === 'C' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="344" y="106" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'C' ? '#ffffff' : '#4338ca'}>C</text>
-                      <text x="310" y="136" fill="#475569" fontSize="10">River Promenade</text>
-                    </g>
-
-                    {/* Location D: Main Amphitheater */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('D')}>
-                      <circle cx="480" cy="120" r="24" fill={selectedMapHotspot === 'D' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="474" y="126" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'D' ? '#ffffff' : '#4338ca'}>D</text>
-                      <text x="440" y="158" fill="#475569" fontSize="10">North Courtyard</text>
-                    </g>
-
-                    {/* Location E: Printmaking Studio */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('E')}>
-                      <circle cx="560" cy="250" r="24" fill={selectedMapHotspot === 'E' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="554" y="256" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'E' ? '#ffffff' : '#4338ca'}>E</text>
-                      <text x="525" y="288" fill="#475569" fontSize="10">East Wing Pavilion</text>
-                    </g>
-
-                    {/* Location F: Audio-Visual Sound Archive */}
-                    <g className="cursor-pointer" onClick={() => setSelectedMapHotspot('F')}>
-                      <circle cx="350" cy="220" r="24" fill={selectedMapHotspot === 'F' ? '#4f46e5' : '#e0e7ff'} stroke="#4f46e5" strokeWidth="2" />
-                      <text x="344" y="226" fontWeight="bold" fontSize="16" fill={selectedMapHotspot === 'F' ? '#ffffff' : '#4338ca'}>F</text>
-                      <text x="305" y="258" fill="#475569" fontSize="10">Central Lower Atrium</text>
-                    </g>
-
-                    {/* Compass Rose */}
-                    <g transform="translate(600, 100)">
-                      <circle cx="0" cy="0" r="22" fill="#ffffff" stroke="#94a3b8" />
-                      <text x="-4" y="-7" fontWeight="bold" fontSize="11" fill="#dc2626">N</text>
-                      <text x="-3" y="18" fontSize="9" fill="#64748b">S</text>
-                      <text x="10" y="4" fontSize="9" fill="#64748b">E</text>
-                      <text x="-18" y="4" fontSize="9" fill="#64748b">W</text>
-                    </g>
-                  </svg>
+                      {/* Compass Rose */}
+                      <g transform="translate(600, 100)">
+                        <circle cx="0" cy="0" r="22" fill="#ffffff" stroke="#94a3b8" />
+                        <text x="-4" y="-7" fontWeight="bold" fontSize="11" fill="#dc2626">N</text>
+                        <text x="-3" y="18" fontSize="9" fill="#64748b">S</text>
+                        <text x="10" y="4" fontSize="9" fill="#64748b">E</text>
+                        <text x="-18" y="4" fontSize="9" fill="#64748b">W</text>
+                      </g>
+                    </svg>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* Questions Group List */}
+            {/* Questions Group List (keyed strictly by q.id with sequential displayNumber) */}
             <div className="space-y-4">
               {activeQuestions.map(q => {
-                const isAnswered = !!(answers[q.number] && answers[q.number].trim().length > 0);
-                const isFlagged = !!flaggedQuestions[q.number];
+                const isFlagged = Boolean(flaggedQuestions[q.id]);
+                const groupBadge = getGroupBadge(q);
 
                 return (
                   <div
-                    key={q.number}
-                    id={`q_item_${q.number}`}
+                    key={q.id}
+                    id={`q_item_${q.id}`}
                     className={`bg-white/80 dark:bg-sumi-850/80 p-5 rounded-2xl border transition-all ${
                       q.section === activeSection
                         ? 'border-indigo-500/50 shadow-sm'
@@ -1932,9 +2184,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold font-mono text-xs flex items-center justify-center shrink-0">
-                          {q.number}
+                          {q.displayNumber}
                         </span>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 dark:bg-sumi-750 font-mono text-stone-500">
                           {language === 'id'
@@ -1949,6 +2201,12 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                               : 'LENGKAPI CATATAN'
                             : q.type.replace('_', ' ').toUpperCase()}
                         </span>
+                        {groupBadge && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300">
+                            <Link2 className="w-2.5 h-2.5 shrink-0" />
+                            <span>{groupBadge}</span>
+                          </span>
+                        )}
                         {q.wordLimit && (
                           <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
                             {language === 'id' ? q.wordLimitId : q.wordLimit}
@@ -1957,8 +2215,8 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       </div>
 
                       <button
-                        onClick={() => toggleFlagQuestion(q.number)}
-                        className={`p-1.5 rounded-lg border transition-all ${
+                        onClick={() => toggleFlagQuestion(q.id)}
+                        className={`min-h-[36px] min-w-[36px] p-1.5 rounded-lg border transition-all flex items-center justify-center ${
                           isFlagged
                             ? 'bg-amber-500/10 border-amber-500 text-amber-600'
                             : 'border-washi-200 dark:border-sumi-700 text-stone-400 hover:text-stone-600'
@@ -1969,20 +2227,19 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       </button>
                     </div>
 
-                    
                     {/* Audio Clip Button */}
                     <div className="mb-2">
                       <button
-                        onClick={() => playQuestionClip(q.number)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-sumi-800 hover:bg-indigo-100 dark:hover:bg-sumi-750 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition-all border border-indigo-200 dark:border-sumi-700"
+                        onClick={() => playQuestionClip(q)}
+                        className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-sumi-800 hover:bg-indigo-100 dark:hover:bg-sumi-750 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold transition-all border border-indigo-200 dark:border-sumi-700"
                         title={language === 'id' ? 'Dengarkan petunjuk audio untuk soal ini' : 'Listen to audio clue for this question'}
                       >
                         <Volume2 className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                        <span>{language === 'id' ? 'Dengarkan Audio Soal #' + q.number : 'Listen Audio Clue #' + q.number}</span>
+                        <span>{language === 'id' ? `Dengarkan Audio Soal #${q.displayNumber}` : `Listen Audio Clue #${q.displayNumber}`}</span>
                       </button>
                     </div>
 
-{/* Question Prompt */}
+                    {/* Question Prompt */}
                     <div className="text-xs sm:text-sm font-semibold text-stone-900 dark:text-stone-100 mb-3 leading-relaxed">
                       {language === 'id' ? q.promptId : q.promptEn}
                     </div>
@@ -1992,23 +2249,23 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       <div className="flex items-center gap-2 max-w-md">
                         <input
                           type="text"
-                          value={answers[q.number] || ''}
-                          onChange={(e) => handleAnswerChange(q.number, e.target.value)}
+                          value={answers[q.id] || ''}
+                          onChange={(e) => handleAnswerChange(q.id, e.target.value)}
                           placeholder={language === 'id' ? 'Ketik jawaban Anda di sini...' : 'Type answer here...'}
-                          className="w-full px-3 py-2 rounded-xl border border-washi-300 dark:border-sumi-700 bg-washi-50 dark:bg-sumi-900 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-washi-300 dark:border-sumi-700 bg-washi-50 dark:bg-sumi-900 text-xs sm:text-sm font-mono text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                         />
                       </div>
                     )}
 
                     {/* Map Labelling Pin Selector */}
                     {q.type === 'map_labelling' && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(letter => (
                           <button
                             key={letter}
-                            onClick={() => handleAnswerChange(q.number, letter)}
-                            className={`w-9 h-9 rounded-xl font-bold text-xs font-mono transition-all border ${
-                              answers[q.number] === letter
+                            onClick={() => handleAnswerChange(q.id, letter)}
+                            className={`w-10 h-10 rounded-xl font-bold text-xs font-mono transition-all border ${
+                              answers[q.id] === letter
                                 ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
                                 : 'bg-washi-100 dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-700 dark:text-stone-300 hover:border-indigo-500'
                             }`}
@@ -2025,18 +2282,18 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                         {q.options.map(opt => (
                           <label
                             key={opt.key}
-                            className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-3 ${
-                              answers[q.number] === opt.key
+                            className={`min-h-[48px] p-3 rounded-xl border cursor-pointer transition-all flex items-center gap-3 ${
+                              answers[q.id] === opt.key
                                 ? 'bg-indigo-500/10 border-indigo-600 text-indigo-900 dark:text-indigo-200 font-semibold'
                                 : 'bg-washi-50 dark:bg-sumi-900 border-washi-200 dark:border-sumi-750 text-stone-700 dark:text-stone-300 hover:border-stone-400'
                             }`}
                           >
                             <input
                               type="radio"
-                              name={`mcq_${q.number}`}
+                              name={`mcq_${q.id}`}
                               value={opt.key}
-                              checked={answers[q.number] === opt.key}
-                              onChange={() => handleAnswerChange(q.number, opt.key)}
+                              checked={answers[q.id] === opt.key}
+                              onChange={() => handleAnswerChange(q.id, opt.key)}
                               className="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
                             />
                             <span className="text-xs sm:text-sm">
@@ -2053,9 +2310,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                         {q.attributionSpeakers.map(spk => (
                           <button
                             key={spk}
-                            onClick={() => handleAnswerChange(q.number, spk)}
-                            className={`px-3 py-1.5 rounded-xl font-medium text-xs transition-all border ${
-                              answers[q.number] === spk
+                            onClick={() => handleAnswerChange(q.id, spk)}
+                            className={`min-h-[44px] px-3 py-1.5 rounded-xl font-medium text-xs transition-all border ${
+                              answers[q.id] === spk
                                 ? 'bg-indigo-600 border-indigo-600 text-white font-bold shadow-sm'
                                 : 'bg-washi-100 dark:bg-sumi-800 border-washi-300 dark:border-sumi-700 text-stone-700 dark:text-stone-300 hover:border-indigo-500'
                             }`}
@@ -2071,9 +2328,9 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             </div>
           </div>
 
-          {/* Bottom 40-Item Question Jump Palette */}
+          {/* Bottom Question Jump Palette (keyed by q.id, displays sequential displayNumber) */}
           <div className="bg-washi-50/95 dark:bg-sumi-900/95 backdrop-blur-md border border-washi-300 dark:border-sumi-800 rounded-2xl p-4 shadow-sm space-y-3">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-stone-800 dark:text-stone-200">
                 {t('listening.palette_title')} ({activeQuestions.length} {language === 'id' ? 'Soal' : 'Questions'})
               </span>
@@ -2092,14 +2349,14 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
 
             <div className="flex flex-wrap items-center gap-1.5">
               {activeQuestions.map(q => {
-                const isAnswered = !!(answers[q.number] && answers[q.number].trim().length > 0);
-                const isFlagged = !!flaggedQuestions[q.number];
+                const isAnswered = Boolean(answers[q.id] && answers[q.id].trim().length > 0);
+                const isFlagged = Boolean(flaggedQuestions[q.id]);
 
                 return (
                   <button
-                    key={q.number}
-                    onClick={() => scrollToQuestion(q.number)}
-                    className={`w-7 h-7 rounded-lg text-[11px] font-mono font-bold transition-all border ${
+                    key={q.id}
+                    onClick={() => scrollToQuestion(q.id)}
+                    className={`w-8 h-8 rounded-lg text-[11px] font-mono font-bold transition-all border ${
                       isFlagged
                         ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
                         : isAnswered
@@ -2107,7 +2364,7 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                         : 'bg-washi-100 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 border-washi-300 dark:border-sumi-700 hover:border-stone-400'
                     }`}
                   >
-                    {q.number}
+                    {q.displayNumber}
                   </button>
                 );
               })}
@@ -2175,52 +2432,41 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                   </div>
 
                   <span className="text-[11px] text-stone-400 block truncate">
-                    {secNum === 1 && (language === 'id' ? 'Pemesanan Lakeview Lodge' : 'Lakeview Lodge Booking')}
-                    {secNum === 2 && (language === 'id' ? 'Denah Riverside Arts Complex' : 'Riverside Arts Complex Map')}
-                    {secNum === 3 && (language === 'id' ? 'Diskusi Penyimpanan Hidrogen' : 'Hydrogen Storage Colloquium')}
-                    {secNum === 4 && (language === 'id' ? 'Kuliah Bioakustik Cetacea' : 'Cetacean Bioacoustics Lecture')}
+                    {loadedSections[secNum]?.title?.replace(/^Section\s+\d+:\s*/i, '') || `Section ${secNum}`}
                   </span>
                 </div>
               );
             })}
           </div>
 
-          {/* Regional Accent Vulnerability Radar / Metric Cards */}
-          <div className="p-5 rounded-2xl border border-washi-300 dark:border-sumi-750 bg-white/80 dark:bg-sumi-850/80 space-y-3 shadow-sm">
-            <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
-              {language === 'id' ? 'Diagnostik Kerentanan Aksen Regional:' : 'Multi-Regional Accent Vulnerability Diagnostics:'}
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
-              <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">British RP</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                  88% {language === 'id' ? 'Akurasi' : 'Accuracy'}
-                </span>
-              </div>
-              <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Australia' : 'Australian'}</span>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
-                  75% {language === 'id' ? 'Akurasi' : 'Accuracy'}
-                </span>
-              </div>
-              <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Skotlandia' : 'Scottish'}</span>
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
-                  70% {language === 'id' ? 'Akurasi' : 'Accuracy'}
-                </span>
-              </div>
-              <div className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
-                <span className="text-[10px] text-stone-400 block">{language === 'id' ? 'Amerika Utara' : 'North American'}</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                  90% {language === 'id' ? 'Akurasi' : 'Accuracy'}
-                </span>
+          {/* Regional Accent Vulnerability Radar / Metric Cards (computed from real answers) */}
+          {Array.isArray(evaluationResult.accentVulnerabilities) && evaluationResult.accentVulnerabilities.length > 0 && (
+            <div className="p-5 rounded-2xl border border-washi-300 dark:border-sumi-750 bg-white/80 dark:bg-sumi-850/80 space-y-3 shadow-sm">
+              <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
+                {language === 'id' ? 'Diagnostik Kerentanan Aksen Regional:' : 'Multi-Regional Accent Vulnerability Diagnostics:'}
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
+                {evaluationResult.accentVulnerabilities.map((av: any) => (
+                  <div key={av.accent} className="p-3 rounded-xl bg-washi-100 dark:bg-sumi-800 border border-washi-200 dark:border-sumi-700">
+                    <span className="text-[10px] text-stone-400 block">{av.accentName || av.accent}</span>
+                    <span className={`text-sm font-bold ${
+                      av.accuracyPct >= 80
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : av.accuracyPct >= 60
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}>
+                      {av.accuracyPct}% {language === 'id' ? 'Akurasi' : 'Accuracy'}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Distractor Trap Audit & Replay Markers */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-stone-800 dark:text-stone-200 uppercase tracking-wider block">
                 {language === 'id' ? 'Tinjauan Butir Soal & Analisis Jebakan Pengecoh:' : 'Comprehensive Distractor Disarmament & Item Review:'}
               </span>
@@ -2243,20 +2489,29 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
             <div className="space-y-3">
               {activeQuestions
                 .filter(q => {
+                  const resRow = Array.isArray(evaluationResult.questionResults)
+                    ? evaluationResult.questionResults.find((r: any) => r.questionId === q.id)
+                    : undefined;
                   if (reviewFilter === 'all') return true;
-                  const userAns = (answers[q.number] || '').trim().toLowerCase();
+                  if (resRow) return !resRow.isCorrect;
+                  const userAns = (answers[q.id] || '').trim().toLowerCase();
                   const correctNorm = q.correctAnswer.toLowerCase();
                   const acceptableNorms = (q.acceptableAnswers || []).map(a => a.toLowerCase());
                   return !(userAns === correctNorm || acceptableNorms.includes(userAns));
                 })
                 .map(q => {
-                  const userAns = (answers[q.number] || '').trim();
-                  const isCorrect = userAns.toLowerCase() === q.correctAnswer.toLowerCase() ||
-                    (q.acceptableAnswers || []).map(a => a.toLowerCase()).includes(userAns.toLowerCase());
+                  const resRow = Array.isArray(evaluationResult.questionResults)
+                    ? evaluationResult.questionResults.find((r: any) => r.questionId === q.id)
+                    : undefined;
+                  const userAns = (answers[q.id] || '').trim();
+                  const isCorrect = resRow
+                    ? Boolean(resRow.isCorrect)
+                    : userAns.toLowerCase() === q.correctAnswer.toLowerCase() ||
+                      (q.acceptableAnswers || []).map(a => a.toLowerCase()).includes(userAns.toLowerCase());
 
                   return (
                     <div
-                      key={q.number}
+                      key={q.id}
                       className={`p-4 rounded-xl border transition-all ${
                         isCorrect
                           ? 'bg-white/80 dark:bg-sumi-850/80 border-emerald-500/30'
@@ -2265,16 +2520,16 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                     >
                       <div className="flex items-start justify-between gap-3 mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className={`w-6 h-6 rounded-md font-bold text-xs font-mono flex items-center justify-center ${
+                          <span className={`w-6 h-6 rounded-md font-bold text-xs font-mono flex items-center justify-center shrink-0 ${
                             isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
                           }`}>
-                            {q.number}
+                            {q.displayNumber}
                           </span>
                           <span className="text-xs font-bold text-stone-900 dark:text-stone-100">
                             {language === 'id' ? q.promptId : q.promptEn}
                           </span>
                         </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono shrink-0 ${
                           isCorrect ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-600'
                         }`}>
                           {isCorrect ? (language === 'id' ? 'BENAR' : 'CORRECT') : (language === 'id' ? 'SALAH' : 'INCORRECT')}
@@ -2302,14 +2557,16 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
                       </div>
 
                       {/* Distractor Trap Pedagogical Explanation */}
-                      <div className="mt-2 p-2.5 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/30 text-xs text-stone-700 dark:text-stone-300 space-y-1">
-                        <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 block uppercase font-mono">
-                          {language === 'id' ? 'Jebakan Pengecoh & Alasan Pedagogis:' : 'Distractor Trap & Rationale:'}
-                        </span>
-                        <p className="text-[11px] leading-relaxed">
-                          {language === 'id' ? q.pedagogicalReasonId : q.pedagogicalReasonEn}
-                        </p>
-                      </div>
+                      {(q.pedagogicalReasonId || q.pedagogicalReasonEn) && (
+                        <div className="mt-2 p-2.5 rounded-lg bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/30 text-xs text-stone-700 dark:text-stone-300 space-y-1">
+                          <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 block uppercase font-mono">
+                            {language === 'id' ? 'Jebakan Pengecoh & Alasan Pedagogis:' : 'Distractor Trap & Rationale:'}
+                          </span>
+                          <p className="text-[11px] leading-relaxed">
+                            {language === 'id' ? q.pedagogicalReasonId : q.pedagogicalReasonEn}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -2317,10 +2574,18 @@ export const ListeningStudioView: React.FC<ListeningStudioViewProps> = ({ active
           </div>
 
           {/* Action Row */}
-          <div className="pt-2 flex items-center justify-between">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <button
+              onClick={() => void loadListeningSet(generateSeedString(), true)}
+              disabled={loadingPackage}
+              className="min-h-[44px] px-5 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 flex items-center gap-2 transition-all shadow-sm disabled:opacity-60"
+            >
+              <Shuffle className="w-4 h-4" />
+              <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+            </button>
             <button
               onClick={() => { setStage('battery_select'); setEvaluationResult(null); }}
-              className="px-5 py-2.5 rounded-xl border border-washi-300 dark:border-sumi-700 bg-washi-100 dark:bg-sumi-800 text-stone-800 dark:text-stone-200 text-xs font-semibold hover:border-indigo-500 flex items-center gap-2 transition-all shadow-sm"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl border border-washi-300 dark:border-sumi-700 bg-washi-100 dark:bg-sumi-800 text-stone-800 dark:text-stone-200 text-xs font-semibold hover:border-indigo-500 flex items-center gap-2 transition-all shadow-sm"
             >
               <RotateCcw className="w-4 h-4" />
               <span>{t('listening.btn_retake_test')}</span>

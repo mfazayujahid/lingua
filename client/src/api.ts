@@ -33,8 +33,85 @@ import joyoCatalogData from './data/joyoCatalogData.json';
 import { KANA_SEEDS } from './data/kanaSeeds';
 import { KANJI_SEEDS } from './data/kanjiSeeds';
 import { getCachedOrPreloadedVector, loadKanjiVgVector } from './lib/kanjiVgLoader';
+import {
+  assembleRandomizedExam,
+  generateSeedString,
+  stripOptionPrefix,
+  extractOptionPrefix
+} from './lib/examRandomizer';
+import {
+  getJLPTQuestionPool,
+  getJLPTPassagePool,
+  JLPT_LEVEL_SPECS,
+  JLPTLevelTier
+} from './data/jlptMockBank';
+import {
+  LISTENING_MOCK_PACKAGES,
+  ALL_LISTENING_BANK_QUESTIONS,
+  ListeningBankPackage,
+  ListeningBankQuestion,
+  ListeningScriptLine
+} from './data/listeningMockBank';
+import {
+  IELTS_ACADEMIC_FALLBACK_POOL,
+  IELTS_GENERAL_FALLBACK_POOL,
+  MockExamPackItem
+} from './data/multiMockExamPacks';
+import { stripFurigana } from '../../shared/furigana';
 
 export const BASE_URL = '/api';
+
+// ==========================================
+// Anti-Repeat Seen Group Storage Helpers
+// ==========================================
+const SEEN_GROUPS_PREFIX = 'lingua_seen_groups_';
+const MAX_SEEN_GROUPS = 60;
+
+export function getSeenGroupIds(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(`${SEEN_GROUPS_PREFIX}${key}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordSeenGroupIds(
+  key: string,
+  groupIds: string[],
+  resetFirst = false
+): void {
+  if (!Array.isArray(groupIds) || groupIds.length === 0) return;
+  try {
+    const cleanIncoming = groupIds.filter(id => typeof id === 'string' && id.trim().length > 0);
+    const existing = resetFirst ? [] : getSeenGroupIds(key);
+    const merged = Array.from(new Set([...cleanIncoming, ...existing])).slice(0, MAX_SEEN_GROUPS);
+    localStorage.setItem(`${SEEN_GROUPS_PREFIX}${key}`, JSON.stringify(merged));
+  } catch {
+    // Ignore quota / privacy mode errors
+  }
+}
+
+export function clearSeenGroupIds(key: string): void {
+  try {
+    localStorage.removeItem(`${SEEN_GROUPS_PREFIX}${key}`);
+  } catch {
+    // Ignore errors
+  }
+}
+
+export interface ExamRandomizeOptions {
+  seed?: string;
+  excludeGroupIds?: string[];
+  shuffleOptions?: boolean;
+  poolScope?: 'pack' | 'all';
+  randomize?: boolean;
+  drawCount?: number;
+}
 
 let backendAvailableCache: boolean | null = null;
 let backendProbePromise: Promise<boolean> | null = null;
@@ -1634,21 +1711,380 @@ export async function fetchListeningPackages(): Promise<any> {
   } catch (err) {
     console.warn('Backend listening packages error, fallback', err);
   }
-  return (staticDatabase as any).listeningPackages || { status: 'ok', packages: [] };
+  const fallbackList = LISTENING_MOCK_PACKAGES.map(pkg => {
+    const actualCount = pkg.sections.reduce((sum, s) => sum + s.questions.length, 0);
+    return {
+      id: pkg.id,
+      title: pkg.title,
+      description: pkg.description,
+      levelCode: pkg.levelCode,
+      totalDurationSeconds: pkg.totalDurationSeconds,
+      totalQuestions: actualCount,
+      sectionCount: pkg.sections.length,
+      sections: pkg.sections.map(s => ({
+        sectionNumber: s.sectionNumber,
+        title: s.title,
+        contextDescription: s.contextDescription,
+        durationSeconds: s.durationSeconds,
+        speakers: s.speakers,
+        scriptLineCount: s.audioScript.length,
+        questionCount: s.questions.length
+      }))
+    };
+  });
+  return { status: 'ok', packages: fallbackList };
+}
+
+function getListeningQuestionSetId(qId?: string, groupId?: string): 'pkg_listening_01' | 'pkg_listening_02' {
+  if (qId?.startsWith('lsn_b_') || groupId?.includes('setB')) return 'pkg_listening_02';
+  return 'pkg_listening_01';
+}
+
+function buildSectionScriptForQuestions(
+  secNum: number,
+  secQuestions: ListeningBankQuestion[],
+  preferredPkg: ListeningBankPackage
+): {
+  title: string;
+  contextDescription: string;
+  speakers: ListeningBankPackage['sections'][number]['speakers'];
+  spatialMapConfig?: Record<string, unknown>;
+  audioScript: ListeningScriptLine[];
+} {
+  const pkgA = LISTENING_MOCK_PACKAGES.find(p => p.id === 'pkg_listening_01') || preferredPkg;
+  const pkgB = LISTENING_MOCK_PACKAGES.find(p => p.id === 'pkg_listening_02') || preferredPkg;
+  const secA = pkgA.sections.find(s => s.sectionNumber === secNum);
+  const secB = pkgB.sections.find(s => s.sectionNumber === secNum);
+
+  const uniqueSets = Array.from(
+    new Set(secQuestions.map(q => getListeningQuestionSetId(q.id, q.groupId)))
+  );
+
+  if (uniqueSets.length === 1) {
+    const srcSec = uniqueSets[0] === 'pkg_listening_02' ? (secB || secA) : (secA || secB);
+    return {
+      title: srcSec?.title || `Section ${secNum}`,
+      contextDescription: srcSec?.contextDescription || '',
+      speakers: srcSec?.speakers || [],
+      spatialMapConfig: srcSec?.spatialMapConfig,
+      audioScript: srcSec?.audioScript ? srcSec.audioScript.slice() : []
+    };
+  }
+
+  // Mixed section (e.g., first block from Set A, second block from Set B):
+  // Splice inline script lines matching each drawn question group's original question numbers.
+  const blocksInOrder: Array<{ setId: 'pkg_listening_01' | 'pkg_listening_02'; qNums: Set<number> }> = [];
+  for (const q of secQuestions) {
+    const setId = getListeningQuestionSetId(q.id, q.groupId);
+    const last = blocksInOrder[blocksInOrder.length - 1];
+    if (last && last.setId === setId) {
+      last.qNums.add(q.questionNumber);
+    } else {
+      blocksInOrder.push({ setId, qNums: new Set([q.questionNumber]) });
+    }
+  }
+
+  const primarySec = blocksInOrder[0]?.setId === 'pkg_listening_02' ? (secB || secA) : (secA || secB);
+  const secondarySec = blocksInOrder[0]?.setId === 'pkg_listening_02' ? secA : secB;
+  const combinedScript: ListeningScriptLine[] = [];
+
+  blocksInOrder.forEach((blk, blkIdx) => {
+    const src = blk.setId === 'pkg_listening_02' ? secB : secA;
+    if (!src?.audioScript) return;
+    const minQ = Math.min(...Array.from(blk.qNums));
+    const maxQ = Math.max(...Array.from(blk.qNums));
+    const lines = src.audioScript.filter(line => {
+      if (typeof line.questionRef === 'number') {
+        return line.questionRef >= minQ && line.questionRef <= maxQ;
+      }
+      // Keep intro/transition announcer cues lightly anchored to their half
+      if (line.speaker === 'Announcer') {
+        return blkIdx === 0
+          ? !/rest of the|end of section|end of the listening/i.test(line.text)
+          : /end of section|end of the listening/i.test(line.text);
+      }
+      return false;
+    });
+    if (lines.length > 0) {
+      combinedScript.push(...lines);
+    }
+  });
+
+  return {
+    title: primarySec && secondarySec
+      ? `Section ${secNum}: ${primarySec.title.replace(/^Section\s+\d+:\s*/i, '')} + ${secondarySec.title.replace(/^Section\s+\d+:\s*/i, '')}`
+      : (primarySec?.title || `Section ${secNum}`),
+    contextDescription: primarySec?.contextDescription || '',
+    speakers: [...(primarySec?.speakers || []), ...(secondarySec?.speakers || [])],
+    spatialMapConfig: primarySec?.spatialMapConfig || secondarySec?.spatialMapConfig,
+    audioScript: combinedScript.length > 0 ? combinedScript : (primarySec?.audioScript || [])
+  };
+}
+
+export async function fetchListeningPackageById(
+  packageId = 'pkg_listening_01',
+  opts: ExamRandomizeOptions = {}
+): Promise<any> {
+  const shouldRandomize = opts.randomize !== false;
+  const seed = shouldRandomize ? (opts.seed || generateSeedString()) : opts.seed;
+  const poolScope = opts.poolScope || 'all';
+  const shuffleOptions = opts.shuffleOptions !== false;
+  const excludeGroupIds =
+    opts.excludeGroupIds !== undefined
+      ? opts.excludeGroupIds
+      : (shouldRandomize ? getSeenGroupIds('ielts_listening') : []);
+
+  const params = new URLSearchParams();
+  if (seed) params.set('seed', seed);
+  if (excludeGroupIds.length > 0) params.set('excludeGroupIds', excludeGroupIds.join(','));
+  params.set('shuffleOptions', String(shuffleOptions));
+  params.set('poolScope', poolScope);
+  if (shouldRandomize) params.set('randomize', 'true');
+
+  try {
+    const res = await apiFetch(`${BASE_URL}/listening/packages/${encodeURIComponent(packageId)}?${params.toString()}`);
+    if (res.ok) {
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        const data = await res.json();
+        const rawPkg = data.package || data;
+        if (rawPkg && Array.isArray(rawPkg.sections) && rawPkg.sections.length > 0) {
+          // Ensure each section carries exact audioScript, title, speakers & spatialMapConfig matching its drawn questions
+          const baseFallback =
+            LISTENING_MOCK_PACKAGES.find(p => p.id === rawPkg.id) || LISTENING_MOCK_PACKAGES[0];
+          const enrichedSections = rawPkg.sections.map((sec: any) => {
+            const secQs: ListeningBankQuestion[] = sec.questions || [];
+            const matchedMeta = buildSectionScriptForQuestions(sec.sectionNumber, secQs, baseFallback);
+            const hasMixedSets =
+              new Set(secQs.map(q => getListeningQuestionSetId(q.id, q.groupId))).size > 1;
+            const firstSetId = secQs.length > 0 ? getListeningQuestionSetId(secQs[0].id, secQs[0].groupId) : 'pkg_listening_01';
+            const serverScriptMatchesFirst =
+              Array.isArray(sec.audioScript) && sec.audioScript.length > 0;
+            return {
+              ...sec,
+              title: firstSetId === 'pkg_listening_02' || hasMixedSets ? matchedMeta.title : (sec.title || matchedMeta.title),
+              contextDescription:
+                firstSetId === 'pkg_listening_02' || hasMixedSets
+                  ? matchedMeta.contextDescription
+                  : (sec.contextDescription || matchedMeta.contextDescription),
+              speakers:
+                firstSetId === 'pkg_listening_02' || hasMixedSets
+                  ? matchedMeta.speakers
+                  : (sec.speakers || matchedMeta.speakers),
+              spatialMapConfig:
+                firstSetId === 'pkg_listening_02'
+                  ? matchedMeta.spatialMapConfig
+                  : (sec.spatialMapConfig || matchedMeta.spatialMapConfig),
+              audioScript:
+                hasMixedSets || !serverScriptMatchesFirst
+                  ? matchedMeta.audioScript
+                  : sec.audioScript
+            };
+          });
+          const flatQs = enrichedSections.flatMap((s: any) => s.questions || []);
+          const pkg = {
+            ...rawPkg,
+            totalQuestions: flatQs.length,
+            sections: enrichedSections,
+            questions: flatQs
+          };
+          return { package: pkg, ...pkg };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Backend fetchListeningPackageById error, using offline randomizer', err);
+  }
+
+  // Offline / static parity using listeningMockBank.ts + examRandomizer.ts
+  const basePkg =
+    LISTENING_MOCK_PACKAGES.find(p => p.id === packageId) || LISTENING_MOCK_PACKAGES[0];
+  const useAllSets = poolScope === 'all' || excludeGroupIds.length > 0;
+  const sourcePkgs = useAllSets ? LISTENING_MOCK_PACKAGES : [basePkg];
+  const poolQuestions: ListeningBankQuestion[] = sourcePkgs.flatMap(p =>
+    p.sections.flatMap(s =>
+      s.questions.map(q => ({ ...q, id: q.id || `${p.id}_q${q.questionNumber}` }))
+    )
+  );
+
+  if (shouldRandomize) {
+    const assembled = assembleRandomizedExam(poolQuestions as any, {
+      seed: seed || generateSeedString(),
+      excludeGroupIds,
+      sectionDrawCounts: useAllSets ? { 1: 10, 2: 10, 3: 10, 4: 10 } : undefined,
+      shuffleOptions,
+      preserveSectionOrder: true
+    });
+    const assembledQs = assembled.questions as unknown as ListeningBankQuestion[];
+    const sections = basePkg.sections.map(sec => {
+      const secQs = assembledQs.filter(q => q.sectionNumber === sec.sectionNumber);
+      const matched = buildSectionScriptForQuestions(sec.sectionNumber, secQs, basePkg);
+      return {
+        ...sec,
+        title: matched.title,
+        contextDescription: matched.contextDescription,
+        speakers: matched.speakers,
+        spatialMapConfig: matched.spatialMapConfig,
+        audioScript: matched.audioScript,
+        questions: secQs
+      };
+    });
+    const offlinePkg = {
+      ...basePkg,
+      totalQuestions: assembledQs.length,
+      poolSize: poolQuestions.length,
+      seed: assembled.seed,
+      selectedGroupIds: assembled.selectedGroupIds,
+      excludedFallbackUsed: assembled.excludedFallbackUsed,
+      sections,
+      questions: assembledQs
+    };
+    return { package: offlinePkg, ...offlinePkg };
+  }
+
+  const flatQs: ListeningBankQuestion[] = [];
+  const hydratedSections = basePkg.sections.map(sec => ({
+    ...sec,
+    questions: sec.questions.map(q => {
+      const item = { ...q, id: q.id || `${basePkg.id}_q${q.questionNumber}`, displayNumber: flatQs.length + 1 };
+      flatQs.push(item);
+      return item;
+    })
+  }));
+  const offlineStatic = {
+    ...basePkg,
+    totalQuestions: flatQs.length,
+    poolSize: poolQuestions.length,
+    sections: hydratedSections,
+    questions: flatQs
+  };
+  return { package: offlineStatic, ...offlineStatic };
+}
+
+function normalizeListeningAnswer(str: string): string {
+  return String(str || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const LISTENING_SPELLING_VARIANTS: Record<string, string> = {
+  theatre: 'theater',
+  theater: 'theatre',
+  colour: 'color',
+  color: 'colour',
+  favour: 'favor',
+  favor: 'favour',
+  centre: 'center',
+  center: 'centre',
+  programme: 'program',
+  program: 'programme',
+  analyse: 'analyze',
+  analyze: 'analyse',
+  dialogue: 'dialog',
+  dialog: 'dialogue',
+  practise: 'practice',
+  practice: 'practise',
+  travelling: 'traveling',
+  traveling: 'travelling'
+};
+
+function matchesListeningKey(
+  userAns: string,
+  correctAnswer: string,
+  acceptedAnswers: string[] = [],
+  options?: ListeningBankQuestion['options']
+): boolean {
+  const normUser = normalizeListeningAnswer(userAns);
+  if (!normUser) return false;
+
+  const acceptableList = [correctAnswer, ...acceptedAnswers].filter(Boolean);
+  if (options && options.length > 0) {
+    const keyUpper = String(correctAnswer).trim().toUpperCase();
+    const matchedOpt = options.find(
+      o => typeof o === 'object' && o !== null && String(o.key || o.id || '').toUpperCase() === keyUpper
+    );
+    if (matchedOpt && typeof matchedOpt === 'object') {
+      if (matchedOpt.labelEn) acceptableList.push(matchedOpt.labelEn);
+      if (matchedOpt.text) acceptableList.push(matchedOpt.text);
+    }
+  }
+
+  const normalizedKeys = acceptableList.map(normalizeListeningAnswer);
+  if (normalizedKeys.includes(normUser)) return true;
+
+  const compactUser = normUser.replace(/\s+/g, '');
+  if (normalizedKeys.some(k => compactUser === k.replace(/\s+/g, ''))) return true;
+
+  const numericUser = normUser.replace(/[^0-9]/g, '');
+  if (numericUser) {
+    for (const acc of normalizedKeys) {
+      const numericAcc = acc.replace(/[^0-9]/g, '');
+      if (numericAcc && numericAcc === numericUser && (normUser.includes(numericAcc) || acc.includes(numericUser))) {
+        return true;
+      }
+    }
+  }
+
+  const userWords = normUser.split(' ');
+  for (const acc of normalizedKeys) {
+    const accWords = acc.split(' ');
+    if (userWords.length === accWords.length) {
+      if (userWords.every((w, i) => w === accWords[i] || LISTENING_SPELLING_VARIANTS[w] === accWords[i])) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function rawToListeningBand(raw: number, total: number): number {
+  const scaled = total > 0 && total !== 40 ? Math.round((raw / total) * 40) : raw;
+  if (scaled >= 39) return 9.0;
+  if (scaled >= 37) return 8.5;
+  if (scaled >= 35) return 8.0;
+  if (scaled >= 32) return 7.5;
+  if (scaled >= 30) return 7.0;
+  if (scaled >= 26) return 6.5;
+  if (scaled >= 23) return 6.0;
+  if (scaled >= 19) return 5.5;
+  if (scaled >= 16) return 5.0;
+  if (scaled >= 13) return 4.5;
+  if (scaled >= 10) return 4.0;
+  return 3.5;
 }
 
 export async function evaluateListening(payload: {
   packageId?: string;
+  userId?: string;
   batteryMode: string;
   examType: string;
-  answers: Record<number, string>;
-  timeSpentSec: number;
+  seed?: string;
+  questionIds?: string[];
+  answers: Record<string | number, string>;
+  timeSpentSeconds?: number;
+  timeSpentSec?: number;
 }): Promise<any> {
+  const timeSpentSeconds = payload.timeSpentSeconds ?? payload.timeSpentSec ?? 0;
+  const reqBody = {
+    packageId: payload.packageId || 'pkg_listening_01',
+    userId: payload.userId || 'user_001',
+    mode: payload.examType === 'practice' ? 'practice' : 'strict',
+    batteryMode: payload.batteryMode,
+    seed: payload.seed,
+    questionIds: payload.questionIds,
+    answers: payload.answers,
+    timeSpentSeconds
+  };
+
   try {
     const res = await apiFetch(`${BASE_URL}/listening/evaluate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(reqBody)
     });
     if (res.ok) {
       const data = await res.json();
@@ -1659,10 +2095,16 @@ export async function evaluateListening(payload: {
         3: { correct: ev.sectionalScores?.section3?.raw ?? ev.sectionScores?.[3]?.correct ?? 0, total: ev.sectionalScores?.section3?.total ?? ev.sectionScores?.[3]?.total ?? 10 },
         4: { correct: ev.sectionalScores?.section4?.raw ?? ev.sectionScores?.[4]?.correct ?? 0, total: ev.sectionalScores?.section4?.total ?? ev.sectionScores?.[4]?.total ?? 10 }
       };
+      const totalQuestions =
+        payload.questionIds?.length ||
+        ev.questionResults?.length ||
+        ev.totalQuestions ||
+        (sectionScores[1].total + sectionScores[2].total + sectionScores[3].total + sectionScores[4].total);
+      recordLocalStudyActivity();
       return {
         ...ev,
         rawScore: ev.rawScore,
-        totalQuestions: ev.totalQuestions || 40,
+        totalQuestions,
         overallBand: ev.overallBand,
         cefrLevel: ev.cefrLevel,
         sectionScores,
@@ -1670,9 +2112,105 @@ export async function evaluateListening(payload: {
       };
     }
   } catch (err) {
-    console.warn('Backend listening evaluation error, fallback to client computation', err);
+    console.warn('Backend listening evaluation error, using local bank evaluation', err);
   }
-  throw new Error('Fallback to local calculation');
+
+  // Offline / static parity evaluation across Set A + Set B by canonical q.id
+  const bankById = new Map<string, ListeningBankQuestion>(
+    ALL_LISTENING_BANK_QUESTIONS.map(q => [q.id, q])
+  );
+  const targetQuestions: ListeningBankQuestion[] =
+    Array.isArray(payload.questionIds) && payload.questionIds.length > 0
+      ? payload.questionIds
+          .map(id => bankById.get(id))
+          .filter((q): q is ListeningBankQuestion => Boolean(q))
+      : ALL_LISTENING_BANK_QUESTIONS.filter(q => payload.answers[q.id] !== undefined || q.id.startsWith('lsn_a_'));
+
+  let rawScore = 0;
+  const sectionScores: Record<number, { correct: number; total: number }> = {
+    1: { correct: 0, total: 0 },
+    2: { correct: 0, total: 0 },
+    3: { correct: 0, total: 0 },
+    4: { correct: 0, total: 0 }
+  };
+  const accentMap: Record<string, { name: string; section: number; correct: number; total: number }> = {};
+  const questionResults: any[] = [];
+
+  targetQuestions.forEach((q, idx) => {
+    const secNum = q.sectionNumber;
+    if (!sectionScores[secNum]) sectionScores[secNum] = { correct: 0, total: 0 };
+    sectionScores[secNum].total++;
+
+    const userAns = String(
+      payload.answers[q.id] ?? payload.answers[q.questionNumber] ?? payload.answers[String(q.questionNumber)] ?? ''
+    ).trim();
+    const isCorrect = matchesListeningKey(userAns, q.correctAnswer, q.acceptedAnswers, q.options);
+    if (isCorrect) {
+      rawScore++;
+      sectionScores[secNum].correct++;
+    }
+
+    const accentKey = q.targetAccent || 'british_rp';
+    if (!accentMap[accentKey]) {
+      const labelMap: Record<string, string> = {
+        british_rp: 'British RP',
+        australian: 'Australian',
+        scottish: 'Scottish',
+        general_american: 'North American',
+        canadian: 'Canadian'
+      };
+      accentMap[accentKey] = {
+        name: labelMap[accentKey] || accentKey,
+        section: secNum,
+        correct: 0,
+        total: 0
+      };
+    }
+    accentMap[accentKey].total++;
+    if (isCorrect) accentMap[accentKey].correct++;
+
+    questionResults.push({
+      questionId: q.id,
+      questionNumber: q.questionNumber,
+      displayNumber: idx + 1,
+      sectionNumber: secNum,
+      userAnswer: userAns,
+      correctAnswer: q.correctAnswer,
+      acceptedAnswers: q.acceptedAnswers,
+      isCorrect,
+      distractorAnalysis: q.distractorAnalysis
+    });
+  });
+
+  const totalQuestions = targetQuestions.length;
+  const overallBand = rawToListeningBand(rawScore, totalQuestions);
+  const cefrLevel =
+    overallBand >= 8.5 ? 'C2 Mastery' : overallBand >= 7.0 ? 'C1 Effective Operational' : overallBand >= 5.5 ? 'B2 Vantage' : 'B1 Threshold';
+
+  const accentVulnerabilities = Object.entries(accentMap).map(([accent, stat]) => {
+    const accuracyPct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+    return {
+      accent,
+      accentName: stat.name,
+      sectionNumber: stat.section,
+      correctCount: stat.correct,
+      totalCount: stat.total,
+      accuracyPct,
+      riskLevel: accuracyPct >= 80 ? 'LOW' : accuracyPct >= 60 ? 'MODERATE' : 'HIGH'
+    };
+  });
+
+  recordLocalStudyActivity();
+  return {
+    rawScore,
+    totalQuestions,
+    overallBand,
+    cefrLevel,
+    sectionScores,
+    accentVulnerabilities,
+    questionResults,
+    answers: payload.answers
+  };
 }
 
 // ==========================================
@@ -1692,7 +2230,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'diagnostic',
       totalDurationMinutes: 60,
       passThresholdScore: 6.5,
-      questionCount: 40
+      questionCount: 40,
+      totalQuestions: 40
     },
     {
       id: 'ielts_acad_mock_02',
@@ -1705,7 +2244,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'standard',
       totalDurationMinutes: 60,
       passThresholdScore: 7.0,
-      questionCount: 40
+      questionCount: 24,
+      totalQuestions: 24
     },
     {
       id: 'ielts_acad_mock_03',
@@ -1718,7 +2258,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'challenging',
       totalDurationMinutes: 60,
       passThresholdScore: 7.5,
-      questionCount: 40
+      questionCount: 24,
+      totalQuestions: 24
     },
     {
       id: 'ielts_acad_mock_04',
@@ -1731,7 +2272,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'advanced',
       totalDurationMinutes: 60,
       passThresholdScore: 7.5,
-      questionCount: 40
+      questionCount: 24,
+      totalQuestions: 24
     },
     {
       id: 'ielts_acad_mock_05',
@@ -1744,7 +2286,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'mastery',
       totalDurationMinutes: 60,
       passThresholdScore: 8.0,
-      questionCount: 40
+      questionCount: 24,
+      totalQuestions: 24
     }
   ],
   ielts_general: [
@@ -1759,7 +2302,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'diagnostic',
       totalDurationMinutes: 60,
       passThresholdScore: 6.0,
-      questionCount: 40
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
       id: 'ielts_gt_mock_02',
@@ -1772,7 +2316,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'standard',
       totalDurationMinutes: 60,
       passThresholdScore: 6.5,
-      questionCount: 40
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
       id: 'ielts_gt_mock_03',
@@ -1785,7 +2330,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'challenging',
       totalDurationMinutes: 60,
       passThresholdScore: 7.0,
-      questionCount: 40
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
       id: 'ielts_gt_mock_04',
@@ -1798,7 +2344,8 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'advanced',
       totalDurationMinutes: 60,
       passThresholdScore: 7.5,
-      questionCount: 40
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
       id: 'ielts_gt_mock_05',
@@ -1811,12 +2358,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       difficultyTier: 'mastery',
       totalDurationMinutes: 60,
       passThresholdScore: 8.0,
-      questionCount: 40
+      questionCount: 12,
+      totalQuestions: 12
     }
   ],
   jlpt_n5: [
     {
-      id: 'jlpt_n5_mock_01',
+      id: 'jlpt_n5_mock_pack_01',
       levelCode: 'jlpt_n5',
       packNumber: 1,
       titleEn: 'JLPT N5 Official Simulation Pack 1',
@@ -1824,12 +2372,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Essential Verbal Conjugations & Campus Daily Schedules',
       thematicFocusId: 'Konjugasi Dasar Kata Kerja & Jadwal Harian Kampus',
       difficultyTier: 'diagnostic',
-      totalDurationMinutes: 20,
+      totalDurationMinutes: 90,
       passThresholdScore: 80,
-      questionCount: 25
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
-      id: 'jlpt_n5_mock_02',
+      id: 'jlpt_n5_mock_pack_02',
       levelCode: 'jlpt_n5',
       packNumber: 2,
       titleEn: 'JLPT N5 Official Simulation Pack 2',
@@ -1837,12 +2386,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Te-Form Chains, Sequential Actions & Department Store Shopping',
       thematicFocusId: 'Rangkaian Bentuk Te, Urutan Tindakan & Belanja Toserba',
       difficultyTier: 'standard',
-      totalDurationMinutes: 25,
+      totalDurationMinutes: 90,
       passThresholdScore: 80,
-      questionCount: 25
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
-      id: 'jlpt_n5_mock_03',
+      id: 'jlpt_n5_mock_pack_03',
       levelCode: 'jlpt_n5',
       packNumber: 3,
       titleEn: 'JLPT N5 Official Simulation Pack 3',
@@ -1850,12 +2400,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Short Notice Board Bulletins & Train Transfer Information',
       thematicFocusId: 'Papan Pengumuman Singkat & Informasi Transit Kereta',
       difficultyTier: 'challenging',
-      totalDurationMinutes: 25,
-      passThresholdScore: 90,
-      questionCount: 25
+      totalDurationMinutes: 90,
+      passThresholdScore: 80,
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
-      id: 'jlpt_n5_mock_04',
+      id: 'jlpt_n5_mock_pack_04',
       levelCode: 'jlpt_n5',
       packNumber: 4,
       titleEn: 'JLPT N5 Official Simulation Pack 4',
@@ -1863,12 +2414,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Star Sentence Reordering (★) & Social Gathering Invitations',
       thematicFocusId: 'Rekonstruksi Kalimat Bintang (★) & Undangan Pertemuan',
       difficultyTier: 'advanced',
-      totalDurationMinutes: 30,
-      passThresholdScore: 95,
-      questionCount: 25
+      totalDurationMinutes: 90,
+      passThresholdScore: 80,
+      questionCount: 12,
+      totalQuestions: 12
     },
     {
-      id: 'jlpt_n5_mock_05',
+      id: 'jlpt_n5_mock_pack_05',
       levelCode: 'jlpt_n5',
       packNumber: 5,
       titleEn: 'JLPT N5 Official Simulation Pack 5',
@@ -1876,14 +2428,15 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Full-Length Standardized JEES Diagnostic Simulation',
       thematicFocusId: 'Simulasi Komprehensif Penuh Standar JEES N5',
       difficultyTier: 'mastery',
-      totalDurationMinutes: 35,
-      passThresholdScore: 100,
-      questionCount: 30
+      totalDurationMinutes: 90,
+      passThresholdScore: 80,
+      questionCount: 12,
+      totalQuestions: 12
     }
   ],
   jlpt_n4: [
     {
-      id: 'jlpt_n4_mock_01',
+      id: 'jlpt_n4_mock_pack_01',
       levelCode: 'jlpt_n4',
       packNumber: 1,
       titleEn: 'JLPT N4 Official Simulation Pack 1',
@@ -1891,12 +2444,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Complex Clause Connectors & Giving/Receiving Verbs',
       thematicFocusId: 'Penghubung Klausa Majemuk & Verba Memberi/Menerima',
       difficultyTier: 'diagnostic',
-      totalDurationMinutes: 25,
+      totalDurationMinutes: 115,
       passThresholdScore: 90,
-      questionCount: 25
+      questionCount: 8,
+      totalQuestions: 8
     },
     {
-      id: 'jlpt_n4_mock_02',
+      id: 'jlpt_n4_mock_pack_02',
       levelCode: 'jlpt_n4',
       packNumber: 2,
       titleEn: 'JLPT N4 Official Simulation Pack 2',
@@ -1904,12 +2458,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Conditional Forms (〜たら, 〜ば) & Workplace Circulars',
       thematicFocusId: 'Bentuk Pengandaian & Surat Edaran Kerja',
       difficultyTier: 'standard',
-      totalDurationMinutes: 30,
+      totalDurationMinutes: 115,
       passThresholdScore: 90,
-      questionCount: 25
+      questionCount: 8,
+      totalQuestions: 8
     },
     {
-      id: 'jlpt_n4_mock_03',
+      id: 'jlpt_n4_mock_pack_03',
       levelCode: 'jlpt_n4',
       packNumber: 3,
       titleEn: 'JLPT N4 Official Simulation Pack 3',
@@ -1917,12 +2472,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Daily Practical Notices & Neighborhood Waste Guidelines',
       thematicFocusId: 'Pengumuman Praktis Harian & Aturan Pemilahan Sampah',
       difficultyTier: 'challenging',
-      totalDurationMinutes: 30,
-      passThresholdScore: 95,
-      questionCount: 25
+      totalDurationMinutes: 115,
+      passThresholdScore: 90,
+      questionCount: 8,
+      totalQuestions: 8
     },
     {
-      id: 'jlpt_n4_mock_04',
+      id: 'jlpt_n4_mock_pack_04',
       levelCode: 'jlpt_n4',
       packNumber: 4,
       titleEn: 'JLPT N4 Official Simulation Pack 4',
@@ -1930,12 +2486,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Complex Sentence Synthesis & Star Drills (★)',
       thematicFocusId: 'Sintesis Kalimat Majemuk & Latihan Bintang (★)',
       difficultyTier: 'advanced',
-      totalDurationMinutes: 35,
-      passThresholdScore: 100,
-      questionCount: 25
+      totalDurationMinutes: 115,
+      passThresholdScore: 90,
+      questionCount: 8,
+      totalQuestions: 8
     },
     {
-      id: 'jlpt_n4_mock_05',
+      id: 'jlpt_n4_mock_pack_05',
       levelCode: 'jlpt_n4',
       packNumber: 5,
       titleEn: 'JLPT N4 Official Simulation Pack 5',
@@ -1943,14 +2500,15 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Full Standardized JEES N4 Simulation',
       thematicFocusId: 'Simulasi Standar Penuh JEES N4',
       difficultyTier: 'mastery',
-      totalDurationMinutes: 40,
-      passThresholdScore: 105,
-      questionCount: 30
+      totalDurationMinutes: 115,
+      passThresholdScore: 90,
+      questionCount: 8,
+      totalQuestions: 8
     }
   ],
   jlpt_n3: [
     {
-      id: 'jlpt_n3_mock_01',
+      id: 'jlpt_n3_mock_pack_01',
       levelCode: 'jlpt_n3',
       packNumber: 1,
       titleEn: 'JLPT N3 Official Simulation Pack 1',
@@ -1958,12 +2516,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Nuanced Contrastive Grammar & Intermediate Modality',
       thematicFocusId: 'Tata Bahasa Kontras Bernuansa & Modalitas Menengah',
       difficultyTier: 'diagnostic',
-      totalDurationMinutes: 30,
+      totalDurationMinutes: 140,
       passThresholdScore: 95,
-      questionCount: 28
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n3_mock_02',
+      id: 'jlpt_n3_mock_pack_02',
       levelCode: 'jlpt_n3',
       packNumber: 2,
       titleEn: 'JLPT N3 Official Simulation Pack 2',
@@ -1971,12 +2530,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Passive, Causative & Formal Written Registers',
       thematicFocusId: 'Bentuk Pasif, Kausatif & Ragam Tulis Formal',
       difficultyTier: 'standard',
-      totalDurationMinutes: 35,
+      totalDurationMinutes: 140,
       passThresholdScore: 95,
-      questionCount: 28
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n3_mock_03',
+      id: 'jlpt_n3_mock_pack_03',
       levelCode: 'jlpt_n3',
       packNumber: 3,
       titleEn: 'JLPT N3 Official Simulation Pack 3',
@@ -1984,12 +2544,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Editorial Articles & Complex Paragraph Cohesion',
       thematicFocusId: 'Artikel Tajuk Rencana & Kohesi Paragraf Kompleks',
       difficultyTier: 'challenging',
-      totalDurationMinutes: 35,
-      passThresholdScore: 100,
-      questionCount: 28
+      totalDurationMinutes: 140,
+      passThresholdScore: 95,
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n3_mock_04',
+      id: 'jlpt_n3_mock_pack_04',
       levelCode: 'jlpt_n3',
       packNumber: 4,
       titleEn: 'JLPT N3 Official Simulation Pack 4',
@@ -1997,12 +2558,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Advanced Sentence Order (★) & Conversational Subtleties',
       thematicFocusId: 'Urutan Kalimat Lanjutan (★) & Nuansa Percakapan',
       difficultyTier: 'advanced',
-      totalDurationMinutes: 40,
-      passThresholdScore: 105,
-      questionCount: 28
+      totalDurationMinutes: 140,
+      passThresholdScore: 95,
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n3_mock_05',
+      id: 'jlpt_n3_mock_pack_05',
       levelCode: 'jlpt_n3',
       packNumber: 5,
       titleEn: 'JLPT N3 Official Simulation Pack 5',
@@ -2010,14 +2572,15 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Full Official N3 JEES Examination Simulation',
       thematicFocusId: 'Simulasi Resmi Ujian JEES N3 Lengkap',
       difficultyTier: 'mastery',
-      totalDurationMinutes: 45,
-      passThresholdScore: 110,
-      questionCount: 32
+      totalDurationMinutes: 140,
+      passThresholdScore: 95,
+      questionCount: 6,
+      totalQuestions: 6
     }
   ],
   jlpt_n2: [
     {
-      id: 'jlpt_n2_mock_01',
+      id: 'jlpt_n2_mock_pack_01',
       levelCode: 'jlpt_n2',
       packNumber: 1,
       titleEn: 'JLPT N2 Official Simulation Pack 1',
@@ -2025,12 +2588,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Professional Keigo Registers & Business Communication',
       thematicFocusId: 'Ragam Keigo Profesional & Komunikasi Bisnis',
       difficultyTier: 'diagnostic',
-      totalDurationMinutes: 35,
+      totalDurationMinutes: 155,
       passThresholdScore: 90,
-      questionCount: 30
+      questionCount: 7,
+      totalQuestions: 7
     },
     {
-      id: 'jlpt_n2_mock_02',
+      id: 'jlpt_n2_mock_pack_02',
       levelCode: 'jlpt_n2',
       packNumber: 2,
       titleEn: 'JLPT N2 Official Simulation Pack 2',
@@ -2038,12 +2602,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Formal Discourse Markers & Abstract Exposition',
       thematicFocusId: 'Penanda Wacana Formal & Eksposisi Abstrak',
       difficultyTier: 'standard',
-      totalDurationMinutes: 40,
-      passThresholdScore: 95,
-      questionCount: 30
+      totalDurationMinutes: 155,
+      passThresholdScore: 90,
+      questionCount: 7,
+      totalQuestions: 7
     },
     {
-      id: 'jlpt_n2_mock_03',
+      id: 'jlpt_n2_mock_pack_03',
       levelCode: 'jlpt_n2',
       packNumber: 3,
       titleEn: 'JLPT N2 Official Simulation Pack 3',
@@ -2051,12 +2616,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Critical Essay Argumentation & Editorial Critiques',
       thematicFocusId: 'Argumentasi Esai Kritis & Kritik Redaksional',
       difficultyTier: 'challenging',
-      totalDurationMinutes: 45,
-      passThresholdScore: 100,
-      questionCount: 30
+      totalDurationMinutes: 155,
+      passThresholdScore: 90,
+      questionCount: 7,
+      totalQuestions: 7
     },
     {
-      id: 'jlpt_n2_mock_04',
+      id: 'jlpt_n2_mock_pack_04',
       levelCode: 'jlpt_n2',
       packNumber: 4,
       titleEn: 'JLPT N2 Official Simulation Pack 4',
@@ -2064,12 +2630,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'High-Speed Academic Listening & Dokkai Synthesis',
       thematicFocusId: 'Menyimak Akademik Cepat & Sintesis Dokkai',
       difficultyTier: 'advanced',
-      totalDurationMinutes: 45,
-      passThresholdScore: 105,
-      questionCount: 30
+      totalDurationMinutes: 155,
+      passThresholdScore: 90,
+      questionCount: 7,
+      totalQuestions: 7
     },
     {
-      id: 'jlpt_n2_mock_05',
+      id: 'jlpt_n2_mock_pack_05',
       levelCode: 'jlpt_n2',
       packNumber: 5,
       titleEn: 'JLPT N2 Official Simulation Pack 5',
@@ -2077,14 +2644,15 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Full Official N2 JEES Exam Benchmark',
       thematicFocusId: 'Tolok Ukur Ujian Resmi Penuh JEES N2',
       difficultyTier: 'mastery',
-      totalDurationMinutes: 50,
-      passThresholdScore: 110,
-      questionCount: 35
+      totalDurationMinutes: 155,
+      passThresholdScore: 90,
+      questionCount: 7,
+      totalQuestions: 7
     }
   ],
   jlpt_n1: [
     {
-      id: 'jlpt_n1_mock_01',
+      id: 'jlpt_n1_mock_pack_01',
       levelCode: 'jlpt_n1',
       packNumber: 1,
       titleEn: 'JLPT N1 Official Simulation Pack 1',
@@ -2092,12 +2660,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Supreme Literary Syntactic Ordering & Classical Registers',
       thematicFocusId: 'Rekonstruksi Sintaksis Sastra Puncak & Ragam Klasik',
       difficultyTier: 'diagnostic',
-      totalDurationMinutes: 40,
+      totalDurationMinutes: 170,
       passThresholdScore: 100,
-      questionCount: 32
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n1_mock_02',
+      id: 'jlpt_n1_mock_pack_02',
       levelCode: 'jlpt_n1',
       packNumber: 2,
       titleEn: 'JLPT N1 Official Simulation Pack 2',
@@ -2105,12 +2674,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Philosophical Discourse & Abstract Epistemology',
       thematicFocusId: 'Wacana Filosofis & Epistemologi Abstrak',
       difficultyTier: 'standard',
-      totalDurationMinutes: 45,
+      totalDurationMinutes: 170,
       passThresholdScore: 100,
-      questionCount: 32
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n1_mock_03',
+      id: 'jlpt_n1_mock_pack_03',
       levelCode: 'jlpt_n1',
       packNumber: 3,
       titleEn: 'JLPT N1 Official Simulation Pack 3',
@@ -2118,12 +2688,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Socio-Legal Commentaries & Juridical Critiques',
       thematicFocusId: 'Komentar Sosio-Hukum & Kritik Yuridis',
       difficultyTier: 'challenging',
-      totalDurationMinutes: 50,
-      passThresholdScore: 105,
-      questionCount: 32
+      totalDurationMinutes: 170,
+      passThresholdScore: 100,
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n1_mock_04',
+      id: 'jlpt_n1_mock_pack_04',
       levelCode: 'jlpt_n1',
       packNumber: 4,
       titleEn: 'JLPT N1 Official Simulation Pack 4',
@@ -2131,12 +2702,13 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Advanced Cultural Discourse & High Cognitive Chokai',
       thematicFocusId: 'Wacana Kultural Lanjut & Chokai Kognitif Tinggi',
       difficultyTier: 'advanced',
-      totalDurationMinutes: 50,
-      passThresholdScore: 110,
-      questionCount: 32
+      totalDurationMinutes: 170,
+      passThresholdScore: 100,
+      questionCount: 6,
+      totalQuestions: 6
     },
     {
-      id: 'jlpt_n1_mock_05',
+      id: 'jlpt_n1_mock_pack_05',
       levelCode: 'jlpt_n1',
       packNumber: 5,
       titleEn: 'JLPT N1 Official Simulation Pack 5',
@@ -2144,9 +2716,10 @@ export const DEFAULT_EXAM_PACKAGES: Record<string, MasterExamPackageSummary[]> =
       thematicFocusEn: 'Full Official N1 JEES Mastery Simulation',
       thematicFocusId: 'Simulasi Penguasaan Mutlak Resmi JEES N1',
       difficultyTier: 'mastery',
-      totalDurationMinutes: 55,
-      passThresholdScore: 115,
-      questionCount: 35
+      totalDurationMinutes: 170,
+      passThresholdScore: 100,
+      questionCount: 6,
+      totalQuestions: 6
     }
   ]
 };
@@ -2191,7 +2764,15 @@ export async function fetchExamPackages(track: LevelCode): Promise<{ packages: M
     if (res.ok) {
       const data = await res.json();
       if (data.packages && data.packages.length > 0) {
-        return data;
+        const normalized = data.packages.map((p: MasterExamPackageSummary) => {
+          const count = p.totalQuestions ?? p.questionCount ?? 0;
+          return {
+            ...p,
+            totalQuestions: count,
+            questionCount: count
+          };
+        });
+        return { ...data, packages: normalized };
       }
     }
   } catch (err) {
@@ -2203,55 +2784,237 @@ export async function fetchExamPackages(track: LevelCode): Promise<{ packages: M
   const attempts = getLocalStoredAttempts().filter(a => a.levelCode === track);
 
   const decorated = basePackages.map(pkg => {
+    const count = pkg.totalQuestions ?? pkg.questionCount ?? 0;
     const pkgAttempts = attempts.filter(a => a.packageId === pkg.id || a.packNumber === pkg.packNumber);
     if (pkgAttempts.length > 0) {
       const best = pkgAttempts.reduce((prev, curr) => curr.scaledScore > prev.scaledScore ? curr : prev, pkgAttempts[0]);
       return {
         ...pkg,
+        totalQuestions: count,
+        questionCount: count,
         completed: true,
         bestScore: best.scaledScore,
         bestBand: best.scaledScore,
         lastAttemptAt: best.completedAt
       };
     }
-    return pkg;
+    return { ...pkg, totalQuestions: count, questionCount: count };
   });
 
   return { packages: decorated };
 }
 
-export async function fetchExamPackageById(packageId: string): Promise<any> {
+function resolveLevelFromPackageId(packageId: string): {
+  levelCode: string;
+  packNumber: number;
+  isJLPT: boolean;
+  isGT: boolean;
+  tier: JLPTLevelTier;
+} {
+  const lower = String(packageId || '').toLowerCase();
+  const packMatch = lower.match(/(?:pack_0?|mock_0?)(\d+)/);
+  const packNumber = packMatch ? Math.max(1, parseInt(packMatch[1], 10) || 1) : 1;
+
+  if (lower.includes('jlpt_') || /^n[1-5]/.test(lower)) {
+    let tier: JLPTLevelTier = 'n5';
+    if (lower.includes('n1')) tier = 'n1';
+    else if (lower.includes('n2')) tier = 'n2';
+    else if (lower.includes('n3')) tier = 'n3';
+    else if (lower.includes('n4')) tier = 'n4';
+    return { levelCode: `jlpt_${tier}`, packNumber, isJLPT: true, isGT: false, tier };
+  }
+  if (lower.includes('gt') || lower.includes('general') || lower.includes('les_ig')) {
+    return { levelCode: 'ielts_general', packNumber, isJLPT: false, isGT: true, tier: 'n5' };
+  }
+  return { levelCode: 'ielts_academic', packNumber, isJLPT: false, isGT: false, tier: 'n5' };
+}
+
+export function matchCanonicalOptionAnswer(
+  userAnswer: string,
+  correctAnswer: string,
+  canonicalAnswer?: string,
+  options?: Array<string | { key?: string; id?: string; text?: string; labelEn?: string }>
+): boolean {
+  const rawUser = stripFurigana(String(userAnswer || '')).trim();
+  if (!rawUser) return false;
+  const userNorm = stripOptionPrefix(rawUser).trim().toLowerCase();
+  const targetCanonical = stripFurigana(String(canonicalAnswer || correctAnswer || '')).trim();
+  const targetNorm = stripOptionPrefix(targetCanonical).trim().toLowerCase();
+
+  if (rawUser.toLowerCase() === stripFurigana(String(correctAnswer || '')).trim().toLowerCase()) {
+    return true;
+  }
+  if (userNorm.length > 0 && targetNorm.length > 0 && userNorm === targetNorm) {
+    return true;
+  }
+  // Check bare letter key ("A".."H") against selected option's prefix
+  const rawCorrectTrim = String(correctAnswer || '').trim();
+  if (/^[A-H]$/i.test(rawCorrectTrim)) {
+    const userPref = extractOptionPrefix(rawUser);
+    if (userPref && userPref.key.toUpperCase() === rawCorrectTrim.toUpperCase()) {
+      return true;
+    }
+    if (options) {
+      const matched = options.find(o => {
+        if (typeof o === 'string') return extractOptionPrefix(o)?.key.toUpperCase() === rawCorrectTrim.toUpperCase();
+        return String(o.key || o.id || '').toUpperCase() === rawCorrectTrim.toUpperCase();
+      });
+      if (matched) {
+        const body = typeof matched === 'string'
+          ? stripOptionPrefix(matched).trim().toLowerCase()
+          : String(matched.text || matched.labelEn || '').trim().toLowerCase();
+        if (body && userNorm === body) return true;
+      }
+    }
+  }
+  return false;
+}
+
+export async function fetchExamPackageById(
+  packageId: string,
+  opts: ExamRandomizeOptions = {}
+): Promise<any> {
+  const meta = resolveLevelFromPackageId(packageId);
+  const shouldRandomize = opts.randomize !== false;
+  const seed = shouldRandomize ? (opts.seed || generateSeedString()) : opts.seed;
+  const poolScope = opts.poolScope || 'all';
+  const shuffleOptions = opts.shuffleOptions !== false;
+  const excludeGroupIds =
+    opts.excludeGroupIds !== undefined
+      ? opts.excludeGroupIds
+      : (shouldRandomize ? getSeenGroupIds(meta.levelCode) : []);
+
+  const params = new URLSearchParams();
+  if (seed) params.set('seed', seed);
+  if (excludeGroupIds.length > 0) params.set('excludeGroupIds', excludeGroupIds.join(','));
+  params.set('shuffleOptions', String(shuffleOptions));
+  params.set('poolScope', poolScope);
+  if (shouldRandomize) params.set('randomize', 'true');
+  if (opts.drawCount && opts.drawCount > 0) params.set('drawCount', String(opts.drawCount));
+
   try {
-    const res = await apiFetch(`${BASE_URL}/exams/packages/${packageId}`);
+    const res = await apiFetch(`${BASE_URL}/exams/packages/${encodeURIComponent(packageId)}?${params.toString()}`);
     if (res.ok) {
-      return await res.json();
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        const data = await res.json();
+        const pkg = data.package || data;
+        if (pkg && Array.isArray(pkg.questions) && pkg.questions.length > 0) {
+          const normalized = {
+            ...pkg,
+            totalQuestions: pkg.questions.length,
+            questionCount: pkg.questions.length
+          };
+          return { package: normalized, ...normalized };
+        }
+      }
     }
   } catch (err) {
-    console.warn('Backend fetchExamPackageById error, fallback', err);
+    console.warn('Backend fetchExamPackageById error, using offline randomizer', err);
   }
 
-  // Fallback: If it's an IELTS mock package, map to lesson or mock items
-  if (packageId.startsWith('ielts_acad_mock') || packageId === 'les_ia_mock_full_1') {
-    return {
-      package: {
-        id: packageId,
-        titleEn: 'Official Computer-Delivered IELTS Academic Practice Exam',
-        titleId: 'Ujian Resmi Computer-Delivered IELTS Akademik',
-        levelCode: 'ielts_academic',
-        totalDurationMinutes: 60,
-        questionCount: 40
+  // Offline / static parity matching server/src/routes/exams.ts exactly
+  const summaryDefaults = DEFAULT_EXAM_PACKAGES[meta.levelCode] || DEFAULT_EXAM_PACKAGES.ielts_academic;
+  const pkgMeta = summaryDefaults.find(p => p.id === packageId || p.packNumber === meta.packNumber) || summaryDefaults[0];
+  const effectiveSeed = seed || generateSeedString();
+
+  if (meta.isJLPT) {
+    const spec = JLPT_LEVEL_SPECS[meta.tier];
+    const fullPool = getJLPTQuestionPool(meta.levelCode);
+    const allPassages = getJLPTPassagePool(meta.levelCode);
+    const targetCount = opts.drawCount || spec.packSize;
+
+    const assembled = assembleRandomizedExam(
+      fullPool.map(q => ({ ...q, sectionNumber: q.sessionNumber || 1 })) as any,
+      {
+        seed: effectiveSeed,
+        excludeGroupIds,
+        drawCount: targetCount,
+        shuffleOptions,
+        preserveSectionOrder: true
       }
+    );
+    const assembledQs = assembled.questions as any[];
+    const usedIds = new Set(
+      assembledQs.map(q => q.passageId).filter((id): id is string => Boolean(id))
+    );
+    const passages = usedIds.size > 0
+      ? allPassages.filter(p => usedIds.has(p.id)).map(pas => ({
+          ...pas,
+          title: pas.titleJp || pas.titleEn,
+          text: pas.textJp
+        }))
+      : allPassages.map(pas => ({ ...pas, title: pas.titleJp || pas.titleEn, text: pas.textJp }));
+
+    const offlinePkg = {
+      id: pkgMeta?.id || packageId,
+      levelCode: meta.levelCode,
+      packNumber: meta.packNumber,
+      titleEn: pkgMeta?.titleEn || `${spec.label} Official Simulation Pack ${meta.packNumber}`,
+      titleId: pkgMeta?.titleId || `Simulasi Resmi ${spec.label} Paket ${meta.packNumber}`,
+      totalDurationMinutes: spec.totalDurationMinutes,
+      passThresholdScore: spec.passThreshold,
+      totalQuestions: assembledQs.length,
+      questionCount: assembledQs.length,
+      poolSize: fullPool.length,
+      seed: assembled.seed,
+      selectedGroupIds: assembled.selectedGroupIds,
+      excludedFallbackUsed: assembled.excludedFallbackUsed,
+      passages,
+      questions: assembledQs
     };
+    return { package: offlinePkg, ...offlinePkg };
   }
 
-  return {
-    package: {
-      id: packageId,
-      levelCode: 'jlpt_n5',
-      totalDurationMinutes: 25,
-      questionCount: 25
+  // IELTS Academic or General offline fallback
+  const fullPool: MockExamPackItem[] = meta.isGT
+    ? IELTS_GENERAL_FALLBACK_POOL
+    : IELTS_ACADEMIC_FALLBACK_POOL;
+  const targetCount = opts.drawCount || (meta.isGT ? 12 : (meta.packNumber === 1 ? 40 : 24));
+
+  const assembled = assembleRandomizedExam(fullPool as any, {
+    seed: effectiveSeed,
+    excludeGroupIds,
+    drawCount: targetCount,
+    sectionDrawCounts: meta.isGT && !opts.drawCount ? { 1: 4, 2: 4, 3: 4 } : undefined,
+    shuffleOptions,
+    preserveSectionOrder: meta.isGT ? true : false
+  });
+  const assembledQs = assembled.questions as any[];
+  const passageMap = new Map<string, any>();
+  for (const q of assembledQs) {
+    const pKey = q.passageId || `part_${q.passagePart || q.sectionNumber || 1}`;
+    if (!passageMap.has(pKey) && q.passageText) {
+      passageMap.set(pKey, {
+        id: q.passageId,
+        partNumber: q.passagePart || q.sectionNumber || 1,
+        title: q.passageTitle || pKey,
+        titleId: q.passageTitle || pKey,
+        wordCount: String(q.passageText).trim().split(/\s+/).length,
+        text: q.passageText
+      });
     }
+  }
+  const passages = Array.from(passageMap.values()).sort((a, b) => a.partNumber - b.partNumber);
+
+  const offlineIeltsPkg = {
+    id: pkgMeta?.id || packageId,
+    levelCode: meta.levelCode,
+    packNumber: meta.packNumber,
+    titleEn: pkgMeta?.titleEn || (meta.isGT ? 'IELTS General Training Mock Exam' : 'Official Computer-Delivered IELTS Academic Practice Exam'),
+    titleId: pkgMeta?.titleId || (meta.isGT ? 'Simulasi Resmi IELTS General Training' : 'Ujian Resmi Computer-Delivered IELTS Akademik'),
+    totalDurationMinutes: pkgMeta?.totalDurationMinutes || 60,
+    passThresholdScore: pkgMeta?.passThresholdScore || (meta.isGT ? 6.0 : 6.5),
+    totalQuestions: assembledQs.length,
+    questionCount: assembledQs.length,
+    poolSize: fullPool.length,
+    seed: assembled.seed,
+    selectedGroupIds: assembled.selectedGroupIds,
+    excludedFallbackUsed: assembled.excludedFallbackUsed,
+    passages,
+    questions: assembledQs
   };
+  return { package: offlineIeltsPkg, ...offlineIeltsPkg };
 }
 
 export async function submitExamAttempt(payload: {
@@ -2264,10 +3027,14 @@ export async function submitExamAttempt(payload: {
   passed: boolean;
   sectionalBreakdown: Record<string, { correct: number; total: number; percentage: number }>;
   timeSpentSeconds: number;
-}): Promise<UserExamAttemptRecord> {
+  seed?: string;
+  questionIds?: string[];
+  answers?: Record<string, string>;
+  userId?: string;
+}): Promise<any> {
   const record: UserExamAttemptRecord = {
     id: `attempt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-    userId: 'default_user',
+    userId: payload.userId || 'user_001',
     packageId: payload.packageId,
     levelCode: payload.levelCode,
     packNumber: payload.packNumber,
@@ -2288,7 +3055,12 @@ export async function submitExamAttempt(payload: {
     const res = await apiFetch(`${BASE_URL}/exams/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(record)
+      body: JSON.stringify({
+        ...record,
+        seed: payload.seed,
+        questionIds: payload.questionIds,
+        answers: payload.answers || {}
+      })
     });
     const ct = res.headers.get('content-type');
     if (res.ok && ct && ct.includes('application/json')) {

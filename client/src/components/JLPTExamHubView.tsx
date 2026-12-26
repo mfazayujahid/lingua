@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { LevelCode, MasterExamPackageSummary } from '../../../shared/types';
-import { fetchExamPackages, fetchExamPackageById, BASE_URL, DEFAULT_EXAM_PACKAGES, apiFetch } from '../api';
+import {
+  fetchExamPackages,
+  fetchExamPackageById,
+  BASE_URL,
+  DEFAULT_EXAM_PACKAGES,
+  apiFetch,
+  getSeenGroupIds
+} from '../api';
 import {
   JLPT_LEVEL_SPECS,
   JLPTLevelTier,
   JLPTFullExamPackage,
   getJLPTMockPackage
 } from '../data/jlptMockBank';
+import { generateSeedString } from '../lib/examRandomizer';
 import {
   Clock,
   Award,
@@ -24,9 +32,15 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useFurigana } from '../context/FuriganaContext';
 
+export interface RandomizedJLPTExamPackage extends JLPTFullExamPackage {
+  seed?: string;
+  selectedGroupIds?: string[];
+  excludedFallbackUsed?: boolean;
+}
+
 interface JLPTExamHubViewProps {
   activeTrack: LevelCode;
-  onStartExam: (pkg: JLPTFullExamPackage, mode: 'strict' | 'practice') => void;
+  onStartExam: (pkg: RandomizedJLPTExamPackage, mode: 'strict' | 'practice') => void;
   onOpenLessonDrill?: () => void;
 }
 
@@ -108,21 +122,29 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
       ? packagesByTier[currentTierKey]
       : DEFAULT_EXAM_PACKAGES[currentTierKey] || DEFAULT_EXAM_PACKAGES.jlpt_n5;
 
-  const handleLaunchExam = async () => {
+  const handleLaunchExam = async (useFreshRandom = true) => {
     setLaunching(true);
     try {
       const localTemplate = getJLPTMockPackage(currentTierKey, selectedPackNumber);
       const selectedSummary = currentTierPackages.find(p => p.packNumber === selectedPackNumber);
       const targetId = selectedSummary?.id || localTemplate.id;
+      const attemptSeed = generateSeedString();
+      const excludeGroupIds = useFreshRandom ? getSeenGroupIds(currentTierKey) : [];
 
       try {
-        const remote = await fetchExamPackageById(targetId);
+        const remote = await fetchExamPackageById(targetId, {
+          seed: attemptSeed,
+          excludeGroupIds,
+          shuffleOptions: true,
+          poolScope: 'all',
+          randomize: true
+        });
         const remotePkg = remote?.package || remote;
-        if (remotePkg && Array.isArray(remotePkg.questions) && remotePkg.questions.length >= 10) {
-          // Normalize remote questions into JLPTFullExamPackage while preserving canonical Mondai fields
+        if (remotePkg && Array.isArray(remotePkg.questions) && remotePkg.questions.length > 0) {
           const mergedQuestions = remotePkg.questions.map((q: any, idx: number) => ({
             id: q.id || `${targetId}_q${idx + 1}`,
             questionNumber: q.questionNumber || idx + 1,
+            displayNumber: q.displayNumber || idx + 1,
             sessionNumber: q.sessionNumber || (idx < 6 ? 1 : currentSpec.sessions.length),
             mondaiNumber: q.mondaiNumber || 1,
             mondaiTitleJp: q.mondaiTitleJp || `{問題|もんだい}${idx + 1}`,
@@ -139,6 +161,9 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
             prompt: q.prompt,
             stimulusText: q.stimulusText,
             passageId: q.passageId || (q.passagePart ? `pas_${q.passagePart}` : undefined),
+            groupId: q.groupId,
+            groupOrder: q.groupOrder,
+            groupTitle: q.groupTitle,
             audioScriptJp: q.audioScriptJp,
             audioSpeakers: q.audioSpeakers,
             audioDurationSec: q.audioDurationSec || 25,
@@ -146,10 +171,13 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
             starPosition: q.starPosition || 3,
             options: q.options || [],
             correctAnswer: String(q.correctAnswer),
+            canonicalAnswer: q.canonicalAnswer,
+            optionsShuffled: Boolean(q.optionsShuffled),
             explanation: q.explanation || '',
             explanationId: q.explanationId || q.explanation || '',
-            trapNoteId: q.distractorAnalysis?.explanationId,
-            trapNoteEn: q.distractorAnalysis?.correctExplanation
+            trapType: q.trapType || q.distractorAnalysis?.trapType,
+            trapNoteId: q.trapNoteId || q.distractorAnalysis?.explanationId,
+            trapNoteEn: q.trapNoteEn || q.distractorAnalysis?.correctExplanation
           }));
 
           const mergedPassages =
@@ -173,7 +201,11 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
               titleEn: remotePkg.titleEn || localTemplate.titleEn,
               titleId: remotePkg.titleId || localTemplate.titleId,
               passages: mergedPassages,
-              questions: mergedQuestions
+              questions: mergedQuestions,
+              poolSize: remotePkg.poolSize ?? localTemplate.poolSize,
+              seed: remotePkg.seed || attemptSeed,
+              selectedGroupIds: remotePkg.selectedGroupIds || [],
+              excludedFallbackUsed: Boolean(remotePkg.excludedFallbackUsed)
             },
             examMode
           );
@@ -183,7 +215,17 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
         // Fallback smoothly to canonical local bank
       }
 
-      onStartExam(localTemplate, examMode);
+      onStartExam(
+        {
+          ...localTemplate,
+          seed: attemptSeed,
+          selectedGroupIds: Array.from(
+            new Set(localTemplate.questions.map(q => q.groupId).filter((g): g is string => Boolean(g)))
+          ),
+          excludedFallbackUsed: false
+        },
+        examMode
+      );
     } finally {
       setLaunching(false);
     }
@@ -408,6 +450,9 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
                           ? language === 'id' ? 'Ujian Final' : 'Final Mock'
                           : language === 'id' ? `Simulasi ${num}` : `Mock ${num}`}
                     </div>
+                    <div className={`text-[10px] font-mono ${isPackSelected ? 'text-white/85' : 'text-stone-400'}`}>
+                      {packSummary?.totalQuestions ?? packSummary?.questionCount ?? currentSpec.packSize} {language === 'id' ? 'soal' : 'items'}
+                    </div>
                     {hasBest && (
                       <div className={`text-[10px] font-bold ${isPackSelected ? 'text-white' : 'text-indigo-600 dark:text-indigo-400'}`}>
                         {packSummary?.attemptSummary?.latestScaledScore ?? packSummary?.attemptSummary?.bestScore}
@@ -511,11 +556,11 @@ export const JLPTExamHubView: React.FC<JLPTExamHubViewProps> = ({
           </div>
 
           <button
-            onClick={handleLaunchExam}
+            onClick={() => handleLaunchExam(true)}
             disabled={launching}
-            className="w-full py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 disabled:opacity-60 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 disabled:opacity-60 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
           >
-            <Play className="w-4 h-4 fill-current" />
+            <Play className="w-4 h-4 fill-current shrink-0" />
             <span>
               {launching
                 ? language === 'id' ? 'Mempersiapkan Lembar Ujian...' : 'Preparing Exam Booklet...'

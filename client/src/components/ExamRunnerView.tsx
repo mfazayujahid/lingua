@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   fetchLesson,
   startSession,
@@ -7,16 +7,18 @@ import {
   fetchExamPackageById,
   submitExamAttempt,
   enqueueLocalWeakSrsItems,
-  DEFAULT_EXAM_PACKAGES
+  DEFAULT_EXAM_PACKAGES,
+  getSeenGroupIds,
+  recordSeenGroupIds,
+  matchCanonicalOptionAnswer
 } from '../api';
 import { recordLocalStudyActivity } from '../utils/studyActivity';
 import { LevelCode, MasterExamPackageSummary } from '../../../shared/types';
-import { generateIeltsAcademicPackItems, generateJlptN5PackItems } from '../data/multiMockExamPacks';
+import { generateSeedString } from '../lib/examRandomizer';
 import {
   Clock,
   CheckCircle2,
   AlertCircle,
-  HelpCircle,
   BookOpen,
   ArrowRight,
   RotateCcw,
@@ -26,14 +28,14 @@ import {
   ChevronLeft,
   Flag,
   ShieldAlert,
-  ZoomIn,
-  ZoomOut,
   AlertTriangle,
   X,
   Check,
   Award,
   Play,
-  Timer
+  Timer,
+  Shuffle,
+  Link2
 } from 'lucide-react';
 import { useFurigana } from '../context/FuriganaContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -259,6 +261,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   const [currentLessonId, setCurrentLessonId] = useState<string>(targetLessonId);
   const [lessonInfo, setLessonInfo] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
+  const [attemptSeed, setAttemptSeed] = useState<string>(() => generateSeedString());
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [flaggedItems, setFlaggedItems] = useState<Record<string, boolean>>({});
   const [currentIdx, setCurrentIdx] = useState<number>(0);
@@ -268,6 +271,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
   const [loading, setLoading] = useState<boolean>(isJapaneseTrack);
   const [hasStarted, setHasStarted] = useState<boolean>(isJapaneseTrack);
   const [result, setResult] = useState<any>(null);
+  const [pendingSeedOverride, setPendingSeedOverride] = useState<string | undefined>(undefined);
 
   // Phase 3 Multi-Mock Engine State
   const [packages, setPackages] = useState<MasterExamPackageSummary[]>([]);
@@ -284,7 +288,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
   const passageScrollRef = useRef<HTMLDivElement>(null);
 
-  const isFullMockExam = currentLessonId.includes('mock') || currentLessonId === 'les_ia_mock_full_1' || items.length >= 40;
+  const isFullMockExam = currentLessonId.includes('mock') || currentLessonId === 'les_ia_mock_full_1' || items.length >= 12;
   const isIELTSTrack = !isJapaneseTrack;
 
   const loadPackages = async () => {
@@ -342,7 +346,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
   useEffect(() => {
     if (!hasStarted) return;
-    initExam(currentLessonId);
+    initExam(currentLessonId, pendingSeedOverride);
+    if (pendingSeedOverride) setPendingSeedOverride(undefined);
   }, [currentLessonId, hasStarted]);
 
   // Tab switching / Proctoring violation detection (Strict Mode only)
@@ -376,7 +381,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     };
   }, [hasStarted, loading, result, examMode]);
 
-  const initExam = async (idToLoad: string) => {
+  const initExam = async (idToLoad: string, explicitSeed?: string) => {
     setLoading(true);
     setResult(null);
     setAnswers({});
@@ -387,70 +392,100 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     setShowFinishConfirmModal(false);
     setShowTabWarningModal(false);
 
+    const activeSeed = explicitSeed || generateSeedString();
+    const excludeGroupIds = getSeenGroupIds(activeTrack || 'ielts_academic');
+
     try {
       let loadedItems: any[] = [];
       let loadedLessonInfo: any = null;
+      let loadedGroupIds: string[] = [];
+      let loadedFallbackUsed = false;
+      let resolvedSeed = activeSeed;
 
-      const isIeltsMockPack = idToLoad.startsWith('ielts_acad_mock_');
-      const isJlptMockPack = idToLoad.startsWith('jlpt_n5_mock_');
+      const isIeltsMockPack =
+        idToLoad.startsWith('ielts_acad_mock_') ||
+        idToLoad.startsWith('ielts_gt_mock_') ||
+        idToLoad === 'les_ia_mock_full_1';
+      const isJlptMockPack = idToLoad.startsWith('jlpt_') && idToLoad.includes('mock');
 
       if (isIeltsMockPack) {
-        const packNum = (parseInt(idToLoad.replace('ielts_acad_mock_0', '').replace('ielts_acad_mock_', '')) || selectedPackNumber) as 1 | 2 | 3 | 4 | 5;
+        const packMatch = idToLoad.match(/mock_0?(\d+)/);
+        const packNum = Math.min(5, Math.max(1, packMatch ? parseInt(packMatch[1], 10) : selectedPackNumber)) as 1 | 2 | 3 | 4 | 5;
         setSelectedPackNumber(packNum);
-        if (packNum === 1) {
-          try {
-            const lessonData = await fetchLesson('les_ia_mock_full_1');
-            loadedLessonInfo = lessonData.lesson;
-            if (lessonData.items && lessonData.items.length > 0) {
-              loadedItems = (lessonData.items || []).map((it: any) => ({
-                ...it,
-                passageText: it.passageText || it.passage_text,
-                itemType: it.itemType || it.item_type,
-                options: it.options || (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : it.options_json),
-                correctAnswer: it.correctAnswer || (typeof it.correct_answer_json === 'string' ? JSON.parse(it.correct_answer_json) : it.correct_answer_json)
-              }));
-            }
-          } catch {
-            loadedItems = [];
-          }
-          if (!loadedItems || loadedItems.length === 0) {
-            loadedItems = generateIeltsAcademicPackItems(1);
-          }
-        } else {
-          loadedItems = generateIeltsAcademicPackItems(packNum);
+        const targetPkgId =
+          idToLoad === 'les_ia_mock_full_1'
+            ? (activeTrack === 'ielts_general' ? `ielts_gt_mock_0${packNum}` : `ielts_acad_mock_0${packNum}`)
+            : idToLoad;
+
+        const pkgRes = await fetchExamPackageById(targetPkgId, {
+          seed: activeSeed,
+          excludeGroupIds,
+          shuffleOptions: true,
+          poolScope: 'all',
+          randomize: true
+        });
+        const pkgData = pkgRes?.package || pkgRes;
+        if (pkgData && Array.isArray(pkgData.questions) && pkgData.questions.length > 0) {
+          loadedItems = pkgData.questions.map((it: any, idx: number) => ({
+            ...it,
+            id: it.id || `${targetPkgId}_q${idx + 1}`,
+            displayNumber: it.displayNumber ?? idx + 1,
+            passageText: it.passageText || it.passage_text,
+            itemType: it.itemType || it.item_type,
+            options: Array.isArray(it.options)
+              ? it.options
+              : (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : []),
+            correctAnswer: it.correctAnswer ?? (typeof it.correct_answer_json === 'string' ? JSON.parse(it.correct_answer_json) : '')
+          }));
+          loadedLessonInfo = {
+            id: pkgData.id || targetPkgId,
+            title: language === 'id' ? (pkgData.titleId || pkgData.titleEn) : (pkgData.titleEn || pkgData.titleId),
+            estimatedMinutes: pkgData.totalDurationMinutes || 60
+          };
+          resolvedSeed = pkgData.seed || activeSeed;
+          loadedGroupIds = pkgData.selectedGroupIds || [];
+          loadedFallbackUsed = Boolean(pkgData.excludedFallbackUsed);
         }
       } else if (isJlptMockPack) {
-        const packNum = (parseInt(idToLoad.replace('jlpt_n5_mock_0', '').replace('jlpt_n5_mock_', '')) || selectedPackNumber) as 1 | 2 | 3 | 4 | 5;
+        const packMatch = idToLoad.match(/(?:pack_0?|mock_0?)(\d+)/);
+        const packNum = Math.min(5, Math.max(1, packMatch ? parseInt(packMatch[1], 10) : selectedPackNumber)) as 1 | 2 | 3 | 4 | 5;
         setSelectedPackNumber(packNum);
-        if (packNum === 1) {
-          try {
-            const lessonData = await fetchLesson('les_n5_gram_1');
-            loadedLessonInfo = lessonData.lesson;
-            if (lessonData.items && lessonData.items.length > 0) {
-              loadedItems = (lessonData.items || []).map((it: any) => ({
-                ...it,
-                passageText: it.passageText || it.passage_text,
-                itemType: it.itemType || it.item_type,
-                options: it.options || (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : it.options_json),
-                correctAnswer: it.correctAnswer || (typeof it.correct_answer_json === 'string' ? JSON.parse(it.correct_answer_json) : it.correct_answer_json)
-              }));
-            }
-          } catch {
-            loadedItems = [];
-          }
-          if (!loadedItems || loadedItems.length === 0) {
-            loadedItems = generateJlptN5PackItems(1);
-          }
-        } else {
-          loadedItems = generateJlptN5PackItems(packNum);
+
+        const pkgRes = await fetchExamPackageById(idToLoad, {
+          seed: activeSeed,
+          excludeGroupIds,
+          shuffleOptions: true,
+          poolScope: 'all',
+          randomize: true
+        });
+        const pkgData = pkgRes?.package || pkgRes;
+        if (pkgData && Array.isArray(pkgData.questions) && pkgData.questions.length > 0) {
+          loadedItems = pkgData.questions.map((it: any, idx: number) => ({
+            ...it,
+            id: it.id || `${idToLoad}_q${idx + 1}`,
+            displayNumber: it.displayNumber ?? idx + 1,
+            passageText: it.passageText || it.passage_text,
+            itemType: it.itemType || it.item_type,
+            options: Array.isArray(it.options) ? it.options : [],
+            correctAnswer: it.correctAnswer ?? ''
+          }));
+          loadedLessonInfo = {
+            id: pkgData.id || idToLoad,
+            title: language === 'id' ? (pkgData.titleId || pkgData.titleEn) : (pkgData.titleEn || pkgData.titleId),
+            estimatedMinutes: pkgData.totalDurationMinutes || 25
+          };
+          resolvedSeed = pkgData.seed || activeSeed;
+          loadedGroupIds = pkgData.selectedGroupIds || [];
+          loadedFallbackUsed = Boolean(pkgData.excludedFallbackUsed);
         }
       } else {
         try {
           const lessonData = await fetchLesson(idToLoad);
           loadedLessonInfo = lessonData.lesson;
           if (lessonData.items && lessonData.items.length > 0) {
-            loadedItems = (lessonData.items || []).map((it: any) => ({
+            loadedItems = (lessonData.items || []).map((it: any, idx: number) => ({
               ...it,
+              displayNumber: it.displayNumber ?? idx + 1,
               passageText: it.passageText || it.passage_text,
               itemType: it.itemType || it.item_type,
               options: it.options || (typeof it.options_json === 'string' ? JSON.parse(it.options_json) : it.options_json),
@@ -461,19 +496,49 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
           loadedItems = [];
         }
         if (!loadedItems || loadedItems.length === 0) {
-          if (!isJapaneseTrack) {
-            loadedItems = generateIeltsAcademicPackItems(selectedPackNumber);
-          } else {
-            loadedItems = generateJlptN5PackItems(selectedPackNumber);
+          const fallbackId = isJapaneseTrack
+            ? `${activeTrack}_mock_pack_0${selectedPackNumber}`
+            : (activeTrack === 'ielts_general' ? `ielts_gt_mock_0${selectedPackNumber}` : `ielts_acad_mock_0${selectedPackNumber}`);
+          const pkgRes = await fetchExamPackageById(fallbackId, {
+            seed: activeSeed,
+            excludeGroupIds,
+            shuffleOptions: true,
+            poolScope: 'all',
+            randomize: true
+          });
+          const pkgData = pkgRes?.package || pkgRes;
+          if (pkgData && Array.isArray(pkgData.questions)) {
+            loadedItems = pkgData.questions.map((it: any, idx: number) => ({
+              ...it,
+              displayNumber: it.displayNumber ?? idx + 1
+            }));
+            loadedLessonInfo = {
+              id: pkgData.id || fallbackId,
+              title: language === 'id' ? (pkgData.titleId || pkgData.titleEn) : (pkgData.titleEn || pkgData.titleId),
+              estimatedMinutes: pkgData.totalDurationMinutes || 60
+            };
+            resolvedSeed = pkgData.seed || activeSeed;
+            loadedGroupIds = pkgData.selectedGroupIds || [];
+            loadedFallbackUsed = Boolean(pkgData.excludedFallbackUsed);
           }
         }
+      }
+
+      if (loadedGroupIds.length === 0) {
+        loadedGroupIds = Array.from(
+          new Set(loadedItems.map(it => it.groupId).filter((g): g is string => Boolean(g)))
+        );
+      }
+      setAttemptSeed(resolvedSeed);
+      if (loadedGroupIds.length > 0) {
+        recordSeenGroupIds(activeTrack || 'ielts_academic', loadedGroupIds, loadedFallbackUsed);
       }
 
       setLessonInfo(loadedLessonInfo);
       setItems(loadedItems);
 
-      const duration = (idToLoad.includes('mock') || loadedItems.length >= 40)
-        ? 3600
+      const duration = (idToLoad.includes('mock') || loadedItems.length >= 12)
+        ? (loadedLessonInfo?.estimatedMinutes || 60) * 60
         : (loadedLessonInfo?.estimatedMinutes || 25) * 60;
       setTimeRemaining(duration);
       setInitialDuration(duration);
@@ -482,14 +547,14 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
       const trackCode = isJLPT ? 'jlpt' : 'ielts';
       const levelCode = isJLPT
         ? (idToLoad.includes('n5') ? 'n5' : idToLoad.includes('n4') ? 'n4' : idToLoad.includes('n3') ? 'n3' : idToLoad.includes('n2') ? 'n2' : 'n1')
-        : (idToLoad.includes('gen') ? 'general' : 'academic');
+        : (activeTrack === 'ielts_general' || idToLoad.includes('gt') || idToLoad.includes('gen') ? 'general' : 'academic');
 
       try {
         const session = await startSession({
           userId: 'user_001',
           trackCode,
           levelCode,
-          sessionType: loadedItems.length >= 40 ? 'official_mock_exam' : 'exam_simulation'
+          sessionType: loadedItems.length >= 12 ? 'official_mock_exam' : 'exam_simulation'
         });
         setSessionId(session.sessionId);
       } catch {
@@ -531,8 +596,41 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
     if (result) return;
     try {
       const timeSpent = Math.max(1, initialDuration - timeRemaining);
+      const totalCount = items.length || 1;
+      const questionIds = items.map(it => it.id);
+
+      const computeCorrectLocal = () => {
+        if (isAbandoned) return 0;
+        return items.filter(it =>
+          matchCanonicalOptionAnswer(
+            answers[it.id] || '',
+            String(it.correctAnswer || ''),
+            it.canonicalAnswer,
+            it.options
+          )
+        ).length;
+      };
+
+      const computeBand = (correct: number, total: number) => {
+        if (isAbandoned) return 0;
+        if (!isJapaneseTrack) {
+          const scaled40 = total > 0 && total !== 40 ? Math.round((correct / total) * 40) : correct;
+          if (scaled40 >= 39) return 9.0;
+          if (scaled40 >= 37) return 8.5;
+          if (scaled40 >= 35) return 8.0;
+          if (scaled40 >= 32) return 7.5;
+          if (scaled40 >= 30) return 7.0;
+          if (scaled40 >= 26) return 6.5;
+          if (scaled40 >= 23) return 6.0;
+          if (scaled40 >= 19) return 5.5;
+          if (scaled40 >= 15) return 5.0;
+          return 4.5;
+        }
+        return total > 0 ? Math.round((correct / total) * 180) : 0;
+      };
+
       let submissionResult: any = null;
-      if (sessionId && !sessionId.startsWith('local_')) {
+      if (sessionId && !sessionId.startsWith('local_') && !currentLessonId.includes('mock')) {
         try {
           submissionResult = await submitSession(sessionId, answers, timeSpent, isAbandoned);
         } catch (e) {
@@ -540,58 +638,55 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         }
       }
 
-      // Local fallback calculation if server failed or offline
-      if (!submissionResult) {
-        const correctCount = items.filter(
-          it => stripFurigana(String(answers[it.id] || '')) === stripFurigana(String(it.correctAnswer || ''))
-        ).length;
-        const totalCount = items.length || 40;
-        const pct = Math.round((correctCount / totalCount) * 100);
-        let band = 0;
-        if (!isJapaneseTrack) {
-          if (correctCount >= 39) band = 9.0;
-          else if (correctCount >= 37) band = 8.5;
-          else if (correctCount >= 35) band = 8.0;
-          else if (correctCount >= 32) band = 7.5;
-          else if (correctCount >= 30) band = 7.0;
-          else if (correctCount >= 26) band = 6.5;
-          else if (correctCount >= 23) band = 6.0;
-          else if (correctCount >= 19) band = 5.5;
-          else if (correctCount >= 15) band = 5.0;
-          else band = 4.5;
-        } else {
-          band = Math.round((correctCount / totalCount) * 180);
-        }
+      const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
+      const currentPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
 
-        submissionResult = {
-          sessionId: sessionId || `session_${Date.now()}`,
-          rawScore: correctCount,
-          totalQuestions: totalCount,
-          percentage: pct,
-          estimatedScore: band,
-          band: band,
-          verdict: (isJapaneseTrack ? band >= 80 : band >= 6.5) ? 'PASSED' : 'NEEDS_REVIEW',
-          answers,
-          itemAnalyses: items.map(it => ({
-            itemId: it.id,
-            userAnswer: answers[it.id] || '',
-            correctAnswer: it.correctAnswer,
-            isCorrect: stripFurigana(String(answers[it.id] || '')) === stripFurigana(String(it.correctAnswer || '')),
-            explanation: it.explanation
-          }))
-        };
-      }
+      const localCorrect = computeCorrectLocal();
+      const localPct = Math.round((localCorrect / totalCount) * 100);
+      const localBand = computeBand(localCorrect, totalCount);
+      const threshold = currentPkg?.passThresholdScore || (isJapaneseTrack ? 80 : 6.5);
 
-      setResult(submissionResult);
-      setShowFinishConfirmModal(false);
-      setShowExitConfirmModal(false);
+      const resolvedRaw = submissionResult?.rawScore ?? submissionResult?.correctCount ?? localCorrect;
+      const resolvedTotal = submissionResult?.totalQuestions ?? totalCount;
+      const resolvedPct = submissionResult?.accuracyPct ?? submissionResult?.percentage ?? localPct;
+      const resolvedScaled = submissionResult?.scaledScore ?? submissionResult?.estimatedScore ?? submissionResult?.bandEstimate ?? submissionResult?.band ?? localBand;
+      const resolvedPassed = isAbandoned ? false : Boolean(submissionResult?.passed ?? (resolvedScaled >= threshold));
+
+      const finalResult: any = {
+        sessionId: sessionId || `session_${Date.now()}`,
+        disqualified: isAbandoned,
+        rawScore: isAbandoned ? 0 : resolvedRaw,
+        correctCount: isAbandoned ? 0 : resolvedRaw,
+        totalQuestions: resolvedTotal,
+        percentage: isAbandoned ? 0 : resolvedPct,
+        accuracyPct: isAbandoned ? 0 : resolvedPct,
+        estimatedScore: isAbandoned ? 0 : resolvedScaled,
+        scaledScore: isAbandoned ? 0 : resolvedScaled,
+        bandEstimate: isAbandoned ? '0.0' : (isJapaneseTrack ? String(resolvedScaled) : Number(resolvedScaled).toFixed(1)),
+        band: isAbandoned ? 0 : resolvedScaled,
+        passed: resolvedPassed,
+        verdict: isAbandoned ? 'DISQUALIFIED' : (resolvedPassed ? 'PASSED' : 'NEEDS_REVIEW'),
+        answers,
+        itemAnalyses: items.map(it => ({
+          itemId: it.id,
+          userAnswer: answers[it.id] || '',
+          correctAnswer: it.correctAnswer,
+          isCorrect: !isAbandoned && matchCanonicalOptionAnswer(
+            answers[it.id] || '',
+            String(it.correctAnswer || ''),
+            it.canonicalAnswer,
+            it.options
+          ),
+          explanation: it.explanation
+        }))
+      };
 
       // Update daily streak and enqueue missed/weak questions locally for static/CF mode
       if (!isAbandoned) {
         const wrongItems = items.filter(it => {
           const ans = answers[it.id];
           return ans !== undefined && String(ans).trim() !== '' &&
-            stripFurigana(String(ans)) !== stripFurigana(String(it.correctAnswer || ''));
+            !matchCanonicalOptionAnswer(String(ans), String(it.correctAnswer || ''), it.canonicalAnswer, it.options);
         });
         const weakToQueue = wrongItems.length > 0
           ? wrongItems.slice(0, 10)
@@ -600,9 +695,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
           enqueueLocalWeakSrsItems(
             weakToQueue.map(it => ({
               prompt: stripFurigana(String(it.prompt || '')).slice(0, 220),
-              itemType: isJapaneseTrack ? 'vocab' : 'vocab',
+              itemType: 'vocab',
               referenceId: it.id,
-              meaning: String(it.correctAnswer || ''),
+              meaning: String(it.canonicalAnswer || it.correctAnswer || ''),
               explanation: it.explanation || ''
             })),
             activeTrack || (isJapaneseTrack ? 'jlpt_n5' : 'ielts_academic')
@@ -611,30 +706,41 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         recordLocalStudyActivity();
       }
 
-      // Record to multi-mock exam attempt store
+      // Record to multi-mock exam attempt store WITH seed + questionIds + ID-keyed answers
       try {
-        const activeList = packages.length > 0 ? packages : (DEFAULT_EXAM_PACKAGES[activeTrack] || DEFAULT_EXAM_PACKAGES.ielts_academic);
-        const currentPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
-        const rawScore = submissionResult.rawScore || 0;
-        const totalQ = items.length || 40;
-        const scaled = submissionResult.estimatedScore || submissionResult.band || 0;
-        await submitExamAttempt({
+        const attemptResp = await submitExamAttempt({
           packageId: currentPkg?.id || currentLessonId,
           levelCode: activeTrack || 'ielts_academic',
           packNumber: selectedPackNumber,
-          rawScore,
-          totalQuestions: totalQ,
-          scaledScore: scaled,
-          passed: submissionResult.verdict === 'PASSED' || scaled >= (currentPkg?.passThresholdScore || 6.5),
+          rawScore: finalResult.rawScore,
+          totalQuestions: finalResult.totalQuestions,
+          scaledScore: finalResult.scaledScore,
+          passed: finalResult.passed,
           sectionalBreakdown: {
-            reading: { correct: rawScore, total: totalQ, percentage: Math.round((rawScore / totalQ) * 100) }
+            reading: { correct: finalResult.rawScore, total: finalResult.totalQuestions, percentage: finalResult.accuracyPct }
           },
-          timeSpentSeconds: timeSpent
+          timeSpentSeconds: timeSpent,
+          seed: attemptSeed,
+          questionIds,
+          answers
         });
+        if (!isAbandoned && attemptResp && typeof attemptResp.rawScore === 'number' && typeof attemptResp.scaledScore === 'number') {
+          finalResult.rawScore = attemptResp.rawScore;
+          finalResult.correctCount = attemptResp.rawScore;
+          finalResult.totalQuestions = attemptResp.totalQuestions || finalResult.totalQuestions;
+          finalResult.scaledScore = attemptResp.scaledScore;
+          finalResult.bandEstimate = isJapaneseTrack ? String(attemptResp.scaledScore) : Number(attemptResp.scaledScore).toFixed(1);
+          finalResult.accuracyPct = attemptResp.accuracyPct ?? Math.round((attemptResp.rawScore / Math.max(1, finalResult.totalQuestions)) * 100);
+          finalResult.passed = Boolean(attemptResp.passed);
+        }
         loadPackages();
       } catch (err) {
         console.warn('Failed to record exam attempt for trajectory', err);
       }
+
+      setResult(finalResult);
+      setShowFinishConfirmModal(false);
+      setShowExitConfirmModal(false);
     } catch (err) {
       console.error('Failed to submit exam', err);
     }
@@ -652,10 +758,54 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
 
   const currentItem = items[currentIdx];
 
-  // Derive active part for IELTS (Part 1: 1-13, Part 2: 14-26, Part 3: 27-40)
-  const currentPart = currentIdx < 13 ? 1 : currentIdx < 26 ? 2 : 3;
+  // Dynamically derive parts/sections from actual items (no hardcoded 13/26/40 assumptions)
+  const dynamicParts = useMemo(() => {
+    const map = new Map<number, { part: number; startIdx: number; endIdx: number }>();
+    items.forEach((it, idx) => {
+      const partNum = Number(it.passagePart || it.sectionNumber || 1);
+      const existing = map.get(partNum);
+      if (!existing) {
+        map.set(partNum, { part: partNum, startIdx: idx, endIdx: idx });
+      } else {
+        existing.endIdx = idx;
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => a.part - b.part);
+  }, [items]);
 
-  const answeredCount = items.filter(it => answers[it.id] !== undefined && answers[it.id].trim() !== '').length;
+  const currentPart = Number(currentItem?.passagePart || currentItem?.sectionNumber || 1);
+  const totalPartsCount = Math.max(1, dynamicParts.length);
+
+  // Build plain-language linked-set / passage group ranges using displayNumber
+  const groupRangeMap = useMemo(() => {
+    const map = new Map<string, { start: number; end: number; count: number; part: number }>();
+    items.forEach((it, idx) => {
+      if (!it.groupId) return;
+      const num = it.displayNumber ?? idx + 1;
+      const part = Number(it.passagePart || it.sectionNumber || 1);
+      const existing = map.get(it.groupId);
+      if (!existing) {
+        map.set(it.groupId, { start: num, end: num, count: 1, part });
+      } else {
+        existing.start = Math.min(existing.start, num);
+        existing.end = Math.max(existing.end, num);
+        existing.count += 1;
+      }
+    });
+    return map;
+  }, [items]);
+
+  const currentLinkedBadge = useMemo(() => {
+    if (!currentItem?.groupId) return null;
+    const info = groupRangeMap.get(currentItem.groupId);
+    if (!info || info.count < 2) return null;
+    const range = `${info.start}–${info.end}`;
+    return language === 'id'
+      ? `Bagian ${info.part} · Soal ${range}`
+      : `Passage ${info.part} · Q${range}`;
+  }, [currentItem, groupRangeMap, language]);
+
+  const answeredCount = items.filter(it => answers[it.id] !== undefined && String(answers[it.id]).trim() !== '').length;
   const unansweredCount = items.length - answeredCount;
   const flaggedCount = items.filter(it => flaggedItems[it.id]).length;
 
@@ -934,7 +1084,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 <div className="pt-3 border-t border-washi-200 dark:border-sumi-800 mt-2 space-y-1.5">
                   <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono">
                     <span>{pkg.totalDurationMinutes} {language === 'id' ? 'mnt' : 'min'}</span>
-                    <span>{pkg.questionCount} {language === 'id' ? 'soal' : 'items'}</span>
+                    <span>{pkg.totalQuestions ?? pkg.questionCount ?? 0} {language === 'id' ? 'soal' : 'items'}</span>
                   </div>
 
                   {/* Past Attempt Status Badge */}
@@ -980,7 +1130,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
         const selectedPkg = activeList.find(p => p.packNumber === selectedPackNumber) || activeList[0];
         const trackLabel = trackKey === 'ielts_general' ? 'IELTS General' : 'IELTS Academic';
         const durationMin = selectedPkg?.totalDurationMinutes || 60;
-        const qCount = selectedPkg?.questionCount || 40;
+        const qCount = selectedPkg?.totalQuestions ?? selectedPkg?.questionCount ?? (trackKey === 'ielts_general' ? 12 : 40);
         return (
           <div className="bg-washi-50 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
             <div className="space-y-2">
@@ -1055,20 +1205,32 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                 type="button"
                 data-testid="ielts-start-simulation-btn"
                 onClick={() => {
+                  setPendingSeedOverride(generateSeedString());
                   setHasStarted(true);
                 }}
-                className="flex-1 py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                className="flex-1 min-h-[48px] py-3.5 px-5 rounded-xl bg-vermilion-500 hover:bg-vermilion-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
                 <span>
                   {t('exam.launch_btn')} ({trackLabel} • {language === 'id' ? 'Paket' : 'Pack'} {selectedPackNumber})
                 </span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingSeedOverride(generateSeedString());
+                  setHasStarted(true);
+                }}
+                className="min-h-[48px] py-3.5 px-4 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Shuffle className="w-4 h-4 shrink-0" />
+                <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+              </button>
               {onNavigateBack && (
                 <button
                   type="button"
                   onClick={onNavigateBack}
-                  className="py-3.5 px-5 rounded-xl bg-washi-200 dark:bg-sumi-800 hover:bg-washi-300 dark:hover:bg-sumi-700 text-stone-700 dark:text-stone-200 font-bold text-xs sm:text-sm transition-colors"
+                  className="min-h-[48px] py-3.5 px-5 rounded-xl bg-washi-200 dark:bg-sumi-800 hover:bg-washi-300 dark:hover:bg-sumi-700 text-stone-700 dark:text-stone-200 font-bold text-xs sm:text-sm transition-colors"
                 >
                   {t('exam.back_curriculum')}
                 </button>
@@ -1153,44 +1315,25 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             </div>
           </div>
 
-          {/* Section Part Selector for IELTS (Part 1, Part 2, Part 3) */}
-          {isIELTSTrack && items.length >= 13 && (
-            <div className="flex items-center justify-between gap-2 bg-washi-100 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-2 text-xs">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button
-                  onClick={() => setCurrentIdx(0)}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-all ${
-                    currentPart === 1
-                      ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-sm'
-                      : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
-                  }`}
-                >
-                  {language === 'id' ? 'Bagian 1 (Soal 1–13)' : 'Part 1 (Q 1 - 13)'}
-                </button>
-                {items.length >= 26 && (
+          {/* Dynamic Section Part Selector for IELTS */}
+          {isIELTSTrack && dynamicParts.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-washi-100 dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-xl p-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                {dynamicParts.map(dp => (
                   <button
-                    onClick={() => setCurrentIdx(13)}
-                    className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-all ${
-                      currentPart === 2
+                    key={dp.part}
+                    onClick={() => setCurrentIdx(dp.startIdx)}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all ${
+                      currentPart === dp.part
                         ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-sm'
                         : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
                     }`}
                   >
-                    {language === 'id' ? 'Bagian 2 (Soal 14–26)' : 'Part 2 (Q 14 - 26)'}
+                    {language === 'id'
+                      ? `Bagian ${dp.part} (Soal ${dp.startIdx + 1}–${dp.endIdx + 1})`
+                      : `Part ${dp.part} (Q${dp.startIdx + 1}–${dp.endIdx + 1})`}
                   </button>
-                )}
-                {items.length >= 40 && (
-                  <button
-                    onClick={() => setCurrentIdx(26)}
-                    className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-all ${
-                      currentPart === 3
-                        ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-sm'
-                        : 'bg-washi-200 dark:bg-sumi-800 text-stone-600 dark:text-stone-400 hover:bg-washi-300'
-                    }`}
-                  >
-                    {language === 'id' ? 'Bagian 3 (Soal 27–40)' : 'Part 3 (Q 27 - 40)'}
-                  </button>
-                )}
+                ))}
               </div>
 
               {/* Font Resizer */}
@@ -1228,7 +1371,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                     <span>{currentItem.passageTitle ? renderWithFuriganaIfJapanese(currentItem.passageTitle) : t('exam.reference_title')}</span>
                   </div>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-washi-100 dark:bg-sumi-800 text-stone-500">
-                    {language === 'id' ? `Bagian ${currentPart} dari 3` : `Part ${currentPart} of 3`}
+                    {language === 'id' ? `Bagian ${currentPart} dari ${totalPartsCount}` : `Part ${currentPart} of ${totalPartsCount}`}
                   </span>
                 </div>
 
@@ -1247,10 +1390,20 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             <div className={`${(currentItem?.passageText || currentItem?.passage_text) ? 'lg:col-span-6' : 'lg:col-span-12'} bg-white dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 h-[560px] flex flex-col justify-between`}>
               <div className="space-y-4 overflow-y-auto pr-1">
                 {/* Question Top Metadata */}
-                <div className="flex items-center justify-between border-b border-washi-200 dark:border-sumi-800 pb-2.5">
-                  <span className="text-xs font-bold font-mono px-2.5 py-1 rounded-md bg-stone-100 dark:bg-sumi-850 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800">
-                    {language === 'id' ? `Soal ${currentIdx + 1} dari ${items.length}` : `Question ${currentIdx + 1} of ${items.length}`}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-washi-200 dark:border-sumi-800 pb-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold font-mono px-2.5 py-1 rounded-md bg-stone-100 dark:bg-sumi-850 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-800">
+                      {language === 'id'
+                        ? `Soal ${currentItem.displayNumber ?? currentIdx + 1} dari ${items.length}`
+                        : `Question ${currentItem.displayNumber ?? currentIdx + 1} of ${items.length}`}
+                    </span>
+                    {currentLinkedBadge && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                        <Link2 className="w-3 h-3 shrink-0" />
+                        <span>{currentLinkedBadge}</span>
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     onClick={() => handleToggleFlag(currentItem.id)}
@@ -1311,7 +1464,12 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         const rawKey = currentItem.correct_answer_json
                           ? JSON.parse(currentItem.correct_answer_json)
                           : currentItem.correctAnswer;
-                        const isCorrect = stripFurigana(String(rawKey || '')) === stripFurigana(opt);
+                        const isCorrect = matchCanonicalOptionAnswer(
+                          opt,
+                          String(rawKey || ''),
+                          currentItem.canonicalAnswer,
+                          opts
+                        );
                         if (isCorrect) {
                           optStyle = 'bg-emerald-500/10 border-emerald-500 text-emerald-700 dark:text-emerald-400 font-bold';
                         } else if (isSelected) {
@@ -1323,7 +1481,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                         <button
                           key={oIdx}
                           onClick={() => handleSelectAnswer(currentItem.id, opt)}
-                          className={`w-full p-3 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-center gap-3 ${optStyle}`}
+                          className={`w-full min-h-[48px] p-3 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-center gap-3 ${optStyle}`}
                         >
                           <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px] shrink-0 font-mono">
                             {String.fromCharCode(65 + oIdx)}
@@ -1376,11 +1534,13 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             </div>
           </div>
 
-          {/* Bottom 40-Question Navigator Ribbon */}
+          {/* Bottom Dynamic Question Navigator Ribbon */}
           <div className="bg-white dark:bg-sumi-900 border border-washi-300 dark:border-sumi-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-washi-200 dark:border-sumi-800 pb-2">
               <span className="font-bold text-stone-800 dark:text-stone-200">
-                {language === 'id' ? 'Navigasi Nomor Soal Ujian (1–40):' : 'Question Number Navigation (1–40):'}
+                {language === 'id'
+                  ? `Navigasi Nomor Soal Ujian (1–${items.length}):`
+                  : `Question Number Navigation (1–${items.length}):`}
               </span>
 
               <div className="flex items-center gap-4 text-[11px] text-stone-500">
@@ -1400,11 +1560,12 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
             </div>
 
             {/* Grid of Number Pills */}
-            <div className="grid grid-cols-10 sm:grid-cols-20 gap-1.5">
+            <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5">
               {items.map((item, qIdx) => {
                 const isSelected = qIdx === currentIdx;
                 const isAnswered = answers[item.id] !== undefined && String(answers[item.id]).trim() !== '';
                 const isFlagged = flaggedItems[item.id];
+                const shownNum = item.displayNumber ?? qIdx + 1;
 
                 let pillStyle = 'bg-washi-100 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-750';
                 if (isAnswered) {
@@ -1418,10 +1579,10 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
                   <button
                     key={item.id}
                     onClick={() => setCurrentIdx(qIdx)}
-                    className={`relative h-8 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center ${pillStyle}`}
-                    title={language === 'id' ? `Soal ${qIdx + 1}` : `Question ${qIdx + 1}`}
+                    className={`relative min-h-[40px] h-10 rounded-lg text-xs font-mono font-bold transition-all flex items-center justify-center ${pillStyle}`}
+                    title={language === 'id' ? `Soal ${shownNum}` : `Question ${shownNum}`}
                   >
-                    <span>{qIdx + 1}</span>
+                    <span>{shownNum}</span>
                     {isFlagged && (
                       <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full ring-1 ring-white" />
                     )}
@@ -1460,10 +1621,16 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
                 <div className="bg-white dark:bg-sumi-850 p-4 rounded-xl border border-washi-200 dark:border-sumi-800">
                   <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
-                    {language === 'id' ? 'SKOR BAND IELTS' : 'IELTS BAND SCORE'}
+                    {isJapaneseTrack
+                      ? (language === 'id' ? 'SKOR JLPT (0–180)' : 'JLPT SCORE (0–180)')
+                      : (language === 'id' ? 'SKOR BAND IELTS' : 'IELTS BAND SCORE')}
                   </span>
                   <span className="text-2xl sm:text-3xl font-bold text-vermilion-600 dark:text-vermilion-400 font-mono mt-0.5 block">
-                    {result.disqualified ? '0.0' : `Band ${result.bandEstimate || '6.0'}`}
+                    {result.disqualified
+                      ? '0.0'
+                      : isJapaneseTrack
+                        ? `${result.bandEstimate || '0'}`
+                        : `Band ${result.bandEstimate || '4.5'}`}
                   </span>
                 </div>
 
@@ -1506,10 +1673,17 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
-                  onClick={() => initExam(currentLessonId)}
-                  className="px-5 py-2.5 rounded-xl bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 font-bold text-xs hover:bg-washi-300 transition-all flex items-center gap-1.5"
+                  onClick={() => initExam(currentLessonId, generateSeedString())}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300 font-bold text-xs hover:bg-indigo-100 transition-all flex items-center gap-1.5"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>{language === 'id' ? 'Acak Paket Baru' : 'New Random Set'}</span>
+                </button>
+                <button
+                  onClick={() => initExam(currentLessonId, attemptSeed)}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-washi-200 dark:bg-sumi-800 text-stone-700 dark:text-stone-300 font-bold text-xs hover:bg-washi-300 transition-all flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{language === 'id' ? 'Ulangi Ujian Ini' : 'Retake Test'}</span>
